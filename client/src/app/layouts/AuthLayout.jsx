@@ -1,12 +1,17 @@
+import { Alert, Snackbar } from '@mui/material';
+
 export function AuthLayout({ children, error }) {
    return (
       <>
          {children}
-         {error && (
-            <div className="toast-error" role="alert">
+         <Snackbar
+            open={Boolean(error)}
+            autoHideDuration={8000}
+            anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+            <Alert severity="error" variant="filled" sx={{ width: '100%' }}>
                {error}
-            </div>
-         )}
+            </Alert>
+         </Snackbar>
       </>
    );
 }

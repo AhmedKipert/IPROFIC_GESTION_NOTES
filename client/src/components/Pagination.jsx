@@ -1,7 +1,5 @@
 import {
    Box,
-   FormControl,
-   InputLabel,
    MenuItem,
    Pagination as MuiPagination,
    Select,
@@ -33,23 +31,21 @@ export function Pagination({ pagination, label = 'éléments' }) {
 
          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>Par page</Typography>
-            <FormControl size="small" sx={{ minWidth: 76 }}>
-               <InputLabel id="pagination-size-label">Par page</InputLabel>
-               <Select
-                  labelId="pagination-size-label"
-                  value={size}
-                  label="Par page"
-                  onChange={(event) => {
-                     setSize(Number(event.target.value));
-                     setPage(1);
-                  }}>
-                  {PAGE_SIZES.map((value) => (
-                     <MenuItem key={value} value={value}>
-                        {value}
-                     </MenuItem>
-                  ))}
-               </Select>
-            </FormControl>
+            <Select
+               size="small"
+               value={size}
+               inputProps={{ 'aria-label': "Nombre d'éléments par page" }}
+               onChange={(event) => {
+                  setSize(Number(event.target.value));
+                  setPage(1);
+               }}
+               sx={{ height: 34, fontSize: 13 }}>
+               {PAGE_SIZES.map((value) => (
+                  <MenuItem key={value} value={value}>
+                     {value}
+                  </MenuItem>
+               ))}
+            </Select>
          </Box>
 
          <MuiPagination

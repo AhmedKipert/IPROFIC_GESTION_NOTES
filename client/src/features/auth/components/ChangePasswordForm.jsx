@@ -1,9 +1,20 @@
 import { useState } from 'react';
+import {
+   Alert,
+   Box,
+   Button,
+   IconButton,
+   InputAdornment,
+   TextField,
+   Typography,
+} from '@mui/material';
+import { Eye, EyeOff } from 'lucide-react';
 import { updatePassword } from '../../../api.js';
 
 function ChangePasswordForm({ token, onComplete, onLogout }) {
    const [currentPassword, setCurrentPassword] = useState('');
    const [newPassword, setNewPassword] = useState('');
+   const [showPassword, setShowPassword] = useState(false);
    const [error, setError] = useState('');
    const [busy, setBusy] = useState(false);
 
@@ -23,47 +34,77 @@ function ChangePasswordForm({ token, onComplete, onLogout }) {
    };
 
    return (
-      <main className="auth-layout single-layout">
-         <form className="auth-card" onSubmit={submit}>
-            <p className="eyebrow">ACTION REQUISE</p>
-            <h2>Choisissez un nouveau mot de passe</h2>
-            <p className="muted">
+      <Box component="main" className="auth-layout single-layout">
+         <Box component="form" className="auth-card" onSubmit={submit}>
+            <Typography
+               component="p"
+               sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.14em' }}>
+               ACTION REQUISE
+            </Typography>
+            <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
+               Choisissez un nouveau mot de passe
+            </Typography>
+            <Typography className="muted" sx={{ fontSize: 14 }}>
                Votre compte utilise un mot de passe temporaire. Modifiez-le pour
                continuer.
-            </p>
-            <label htmlFor="current-password">Mot de passe actuel</label>
-            <input
+            </Typography>
+            <TextField
                id="current-password"
-               type="password"
+               fullWidth
+               required
+               label="Mot de passe actuel"
+               type={showPassword ? 'text' : 'password'}
                autoComplete="current-password"
                value={currentPassword}
                onChange={(event) => setCurrentPassword(event.target.value)}
-               required
+               sx={{ mt: 2.5 }}
+               InputProps={{
+                  endAdornment: (
+                     <InputAdornment position="end">
+                        <IconButton
+                           aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                           onClick={() => setShowPassword((current) => !current)}
+                           edge="end">
+                           {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </IconButton>
+                     </InputAdornment>
+                  ),
+               }}
             />
-            <label htmlFor="new-password">Nouveau mot de passe</label>
-            <input
+            <TextField
                id="new-password"
-               type="password"
+               fullWidth
+               required
+               label="Nouveau mot de passe"
+               type={showPassword ? 'text' : 'password'}
                autoComplete="new-password"
-               minLength={8}
+               inputProps={{ minLength: 8 }}
                value={newPassword}
                onChange={(event) => setNewPassword(event.target.value)}
-               required
+               sx={{ mt: 2.5 }}
             />
-            {error && <p className="alert alert-error">{error}</p>}
-            <button
-               className="button button-primary button-wide"
-               disabled={busy}>
+            {error && (
+               <Alert severity="error" className="mt-4" role="alert">
+                  {error}
+               </Alert>
+            )}
+            <Button
+               type="submit"
+               variant="contained"
+               fullWidth
+               disabled={busy}
+               sx={{ mt: 3, py: 1.4, borderRadius: 2.5 }}>
                {busy ? 'Enregistrement…' : 'Mettre à jour le mot de passe'}
-            </button>
-            <button
-               className="button button-quiet button-wide"
-               type="button"
+            </Button>
+            <Button
+               fullWidth
+               color="inherit"
+               sx={{ mt: 1.5, borderRadius: 2.5 }}
                onClick={onLogout}>
                Se déconnecter
-            </button>
-         </form>
-      </main>
+            </Button>
+         </Box>
+      </Box>
    );
 }
 

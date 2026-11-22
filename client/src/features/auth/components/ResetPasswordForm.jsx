@@ -1,9 +1,20 @@
 import { useState } from 'react';
+import {
+   Alert,
+   Box,
+   Button,
+   IconButton,
+   InputAdornment,
+   TextField,
+   Typography,
+} from '@mui/material';
+import { Eye, EyeOff } from 'lucide-react';
 import { resetPassword } from '../../../api.js';
 
 function ResetPasswordForm({ token }) {
    const [password, setPassword] = useState('');
    const [confirmation, setConfirmation] = useState('');
+   const [showPassword, setShowPassword] = useState(false);
    const [error, setError] = useState('');
    const [busy, setBusy] = useState(false);
    const [done, setDone] = useState(false);
@@ -26,78 +37,98 @@ function ResetPasswordForm({ token }) {
       }
    };
 
+   const passwordAdornment = (
+      <InputAdornment position="end">
+         <IconButton
+            aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            onClick={() => setShowPassword((current) => !current)}
+            edge="end">
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+         </IconButton>
+      </InputAdornment>
+   );
+
    return (
-      <main className="auth-layout single-layout">
-         <section className="auth-main">
-            <form className="auth-card" onSubmit={submit}>
-               <p className="eyebrow">RÉCUPÉRATION DU COMPTE</p>
-               <h2>
+      <Box component="main" className="auth-layout single-layout">
+         <Box component="section" className="auth-main">
+            <Box component="form" className="auth-card" onSubmit={submit}>
+               <Typography
+                  component="p"
+                  sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.14em' }}>
+                  RÉCUPÉRATION DU COMPTE
+               </Typography>
+               <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
                   {done
                      ? 'Mot de passe modifié'
                      : 'Choisissez un nouveau mot de passe'}
-               </h2>
+               </Typography>
                {done ? (
                   <>
-                     <p className="muted">
+                     <Typography className="muted" sx={{ fontSize: 14 }}>
                         Votre mot de passe a été réinitialisé. Vous pouvez
                         maintenant vous connecter.
-                     </p>
-                     <button
-                        className="button button-primary button-wide"
+                     </Typography>
+                     <Button
+                        variant="contained"
+                        fullWidth
                         type="button"
-                        onClick={() =>
-                           window.location.assign(window.location.pathname)
-                        }>
+                        sx={{ mt: 3, py: 1.4, borderRadius: 2.5 }}
+                        onClick={() => window.location.assign(window.location.pathname)}>
                         Retour à la connexion
-                     </button>
+                     </Button>
                   </>
                ) : (
                   <>
-                     <p className="muted">
+                     <Typography className="muted" sx={{ fontSize: 14 }}>
                         Le lien est valable pendant une heure. Choisissez un mot
                         de passe de 8 caractères minimum.
-                     </p>
-                     <label htmlFor="reset-password">
-                        Nouveau mot de passe
-                     </label>
-                     <input
+                     </Typography>
+                     <TextField
                         id="reset-password"
-                        type="password"
+                        fullWidth
+                        required
+                        label="Nouveau mot de passe"
+                        type={showPassword ? 'text' : 'password'}
                         autoComplete="new-password"
-                        minLength="8"
-                        maxLength="128"
+                        inputProps={{ minLength: 8, maxLength: 128 }}
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
-                        required
+                        sx={{ mt: 2.5 }}
+                        InputProps={{ endAdornment: passwordAdornment }}
                      />
-                     <label htmlFor="reset-password-confirm">
-                        Confirmer le mot de passe
-                     </label>
-                     <input
+                     <TextField
                         id="reset-password-confirm"
-                        type="password"
-                        autoComplete="new-password"
-                        minLength="8"
-                        maxLength="128"
-                        value={confirmation}
-                        onChange={(event) =>
-                           setConfirmation(event.target.value)
-                        }
+                        fullWidth
                         required
+                        label="Confirmer le mot de passe"
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        inputProps={{ minLength: 8, maxLength: 128 }}
+                        value={confirmation}
+                        onChange={(event) => setConfirmation(event.target.value)}
+                        sx={{ mt: 2.5 }}
+                        InputProps={{ endAdornment: passwordAdornment }}
                      />
-                     {error && <p className="alert alert-error">{error}</p>}
-                     <button
-                        className="button button-primary button-wide"
-                        disabled={busy}>
+                     {error && (
+                        <Alert severity="error" className="mt-4" role="alert">
+                           {error}
+                        </Alert>
+                     )}
+                     <Button
+                        type="submit"
+                        variant="contained"
+                        fullWidth
+                        disabled={busy}
+                        sx={{ mt: 3, py: 1.4, borderRadius: 2.5 }}>
                         {busy
                            ? 'Enregistrement…'
                            : 'Réinitialiser le mot de passe'}
-                     </button>
+                     </Button>
                   </>
                )}
-            </form>
-         </section>
-      </main>
+            </Box>
+         </Box>
+      </Box>
    );
 }
 
