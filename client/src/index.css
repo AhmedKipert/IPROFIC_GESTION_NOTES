@@ -324,7 +324,7 @@ textarea:focus {
    font-weight: 650;
 }
 
-.nav-item span {
+.nav-item .nav-icon {
    width: 17px;
    color: #7d9697;
    font-size: 16px;
@@ -1263,7 +1263,7 @@ tr:last-child td {
       padding: 11px 5px;
    }
 
-   .nav-item span {
+   .nav-item .nav-icon {
       font-size: 17px;
    }
 
@@ -1653,7 +1653,7 @@ body {
    transition: background .18s, color .18s, transform .18s;
 }
 
-.nav-item span {
+.nav-item .nav-icon {
    color: #91b5aa;
 }
 
@@ -1663,7 +1663,7 @@ body {
    color: #fff;
 }
 
-.nav-item:hover span {
+.nav-item:hover .nav-icon {
    color: #d5eee5;
 }
 
@@ -1673,7 +1673,7 @@ body {
    box-shadow: 0 5px 13px #092c2750;
 }
 
-.nav-item.nav-active span {
+.nav-item.nav-active .nav-icon {
    color: #d8fff0;
 }
 
@@ -2415,7 +2415,7 @@ td:first-child {
       white-space: nowrap;
    }
 
-   .nav-item span {
+   .nav-item .nav-icon {
       width: auto;
       color: #a9c9be;
       font-size: 16px;
@@ -5923,7 +5923,7 @@ td:first-child {
       white-space: nowrap;
    }
 
-   .sidebar .mobile-nav-more span {
+   .sidebar .mobile-nav-more .nav-icon {
       width: auto;
       color: #a9c9be;
       font-size: 16px;
@@ -5996,7 +5996,7 @@ td:first-child {
       text-align: left;
    }
 
-   .mobile-nav-group .nav-item span {
+   .mobile-nav-group .nav-item .nav-icon {
       width: 17px;
       color: #378572;
       font-size: 16px;
@@ -6863,4 +6863,13 @@ body {
    color: #1f6b57;
    font-weight: 700;
    text-decoration: underline;
+}
+
+/* Icônes SVG de la navigation */
+.nav-item .nav-icon,
+.sidebar .mobile-nav-more .nav-icon {
+   display: inline-flex;
+   flex: 0 0 auto;
+   align-items: center;
+   justify-content: center;
 }

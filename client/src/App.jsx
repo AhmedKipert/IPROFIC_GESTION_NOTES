@@ -12,6 +12,22 @@ import {
    pickPreferredEvaluation,
 } from './utils/gradeUtils.js';
 import * as XLSX from 'xlsx';
+import {
+   BarChart3,
+   BookOpen,
+   ClipboardList,
+   Ellipsis,
+   FileText,
+   GraduationCap,
+   LayoutDashboard,
+   LogOut,
+   School,
+   ScrollText,
+   Settings,
+   SquarePen,
+   UserCog,
+   UsersRound,
+} from 'lucide-react';
 
 const ROLE_LABELS = {
    ADMIN: 'Administrateur général',
@@ -9640,7 +9656,7 @@ function Dashboard({ user, dashboard, token, onLogout }) {
             {
                id: 'overview',
                label: 'Vue d’ensemble',
-               icon: '◫',
+               icon: LayoutDashboard,
                primary: true,
             },
             ...([
@@ -9653,30 +9669,30 @@ function Dashboard({ user, dashboard, token, onLogout }) {
                     {
                        id: 'results',
                        label: 'Résultats',
-                       icon: '▧',
+                       icon: BarChart3,
                        primary: true,
                     },
                  ]
                : []),
-            { id: 'guide', label: 'Guide d’utilisation', icon: '?' },
+            { id: 'guide', label: 'Guide d’utilisation', icon: BookOpen },
          ],
       },
       {
          label: 'Scolarité',
          items: [
             ...(['ADMIN', 'DIRECTEUR_ETUDES'].includes(user.role)
-               ? [{ id: 'documents', label: 'Documents scolaires', icon: '▤' }]
+               ? [{ id: 'documents', label: 'Documents scolaires', icon: FileText }]
                : []),
             ...(['ADMIN', 'DIRECTEUR_ETUDES', 'DIRECTEUR_SCOLARITE'].includes(
                user.role
             )
                ? [
-                    { id: 'classes', label: 'Classes et élèves', icon: '▦' },
-                    { id: 'headcount', label: 'Effectifs', icon: '▥' },
+                    { id: 'classes', label: 'Classes et élèves', icon: School },
+                    { id: 'headcount', label: 'Effectifs', icon: UsersRound },
                  ]
                : []),
             ...(['ADMIN', 'DIRECTEUR_SCOLARITE'].includes(user.role)
-               ? [{ id: 'enrollments', label: 'Inscriptions', icon: '▤' }]
+               ? [{ id: 'enrollments', label: 'Inscriptions', icon: ClipboardList }]
                : []),
          ],
       },
@@ -9684,17 +9700,17 @@ function Dashboard({ user, dashboard, token, onLogout }) {
          label: 'Pédagogie et notes',
          items: [
             ...(user.role === 'DIRECTEUR_ETUDES'
-               ? [{ id: 'pedagogy', label: 'Pédagogie', icon: '⌑' }]
+               ? [{ id: 'pedagogy', label: 'Pédagogie', icon: GraduationCap }]
                : []),
             ...(['ADMIN', 'DIRECTEUR_ETUDES'].includes(user.role)
-               ? [{ id: 'setup', label: 'Paramétrage', icon: '⚙' }]
+               ? [{ id: 'setup', label: 'Paramétrage', icon: Settings }]
                : []),
             ...(user.role === 'ADMIN'
                ? [
                     {
                        id: 'exceptions',
                        label: 'Corrections de notes',
-                       icon: '✎',
+                       icon: SquarePen,
                     },
                  ]
                : []),
@@ -9705,13 +9721,14 @@ function Dashboard({ user, dashboard, token, onLogout }) {
          items: [
             ...(user.role === 'ADMIN'
                ? [
-                    { id: 'users', label: 'Utilisateurs', icon: '♙' },
-                    { id: 'audit', label: 'Journal d’audit', icon: '◷' },
+                    { id: 'users', label: 'Utilisateurs', icon: UserCog },
+                    { id: 'audit', label: 'Journal d’audit', icon: ScrollText },
                  ]
                : []),
          ],
       },
    ].filter((group) => group.items.length);
+
    const activeNavigationItem = navigationGroups
       .flatMap((group) =>
          group.items.map((item) => ({ ...item, group: group.label }))
@@ -9720,19 +9737,25 @@ function Dashboard({ user, dashboard, token, onLogout }) {
    const normalizedNavigationQuery = navigationQuery
       .trim()
       .toLocaleLowerCase('fr');
-   const renderNavigationItem = (item) => (
-      <button
-         key={item.id}
-         className={`nav-item ${item.primary ? 'nav-primary' : ''} ${activePanel === item.id ? 'nav-active' : ''}`}
-         aria-current={activePanel === item.id ? 'page' : undefined}
-         onClick={() => {
-            setActivePanel(item.id);
-            setMobileNavigationOpen(false);
-            setNavigationQuery('');
-         }}>
-         <span aria-hidden="true">{item.icon}</span> {item.label}
-      </button>
-   );
+   const renderNavigationItem = (item) => {
+      const Icon = item.icon;
+      return (
+         <button
+            key={item.id}
+            className={`nav-item ${item.primary ? 'nav-primary' : ''} ${activePanel === item.id ? 'nav-active' : ''}`}
+            aria-current={activePanel === item.id ? 'page' : undefined}
+            onClick={() => {
+               setActivePanel(item.id);
+               setMobileNavigationOpen(false);
+               setNavigationQuery('');
+            }}>
+            <span className="nav-icon" aria-hidden="true">
+               <Icon size={17} strokeWidth={1.8} />
+            </span>
+            {item.label}
+         </button>
+      );
+   };
 
    const refreshOverview = async () => {
       try {
@@ -9772,7 +9795,10 @@ function Dashboard({ user, dashboard, token, onLogout }) {
                className="nav-item mobile-nav-more"
                aria-expanded={mobileNavigationOpen}
                onClick={() => setMobileNavigationOpen((open) => !open)}>
-               <span aria-hidden="true">☷</span> Plus
+               <span className="nav-icon" aria-hidden="true">
+                  <Ellipsis size={18} strokeWidth={1.8} />
+               </span>
+               Plus
             </button>
             {mobileNavigationOpen && (
                <section
@@ -9829,7 +9855,10 @@ function Dashboard({ user, dashboard, token, onLogout }) {
             )}
             <div className="sidebar-bottom">
                <button className="nav-item logout-button" onClick={onLogout}>
-                  <span>↪</span> Déconnexion
+                  <span className="nav-icon" aria-hidden="true">
+                     <LogOut size={17} strokeWidth={1.8} />
+                  </span>
+                  Déconnexion
                </button>
             </div>
          </aside>
