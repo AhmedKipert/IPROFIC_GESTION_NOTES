@@ -1,14 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+   Alert,
+   Box,
+   Button,
+   Chip,
+   LinearProgress,
+   TextField,
+   Typography,
+} from '@mui/material';
+import { ClipboardCheck, Save } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import { calculateGradeScore, isGradeEditable, pickPreferredEvaluation } from '../../../utils/gradeUtils.js';
 import { usePagination } from '../../../utils/usePagination.js';
 import { MatriculeFilter } from '../../../shared/components/ui/MatriculeFilter.jsx';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 import { formatGradeStatus } from '../../../shared/utils/format.js';
-import { gradeStatusClass } from '../../../shared/utils/format.js';
 import { formatEvaluationStatus } from '../../../shared/utils/format.js';
 import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
 import { formatEvaluationType } from '../../../shared/utils/format.js';
+
+const eyebrowSx = {
+   color: 'primary.main',
+   fontSize: 11,
+   fontWeight: 800,
+   letterSpacing: '.12em',
+};
 
 function TeacherWorkspace({
    token,
@@ -292,30 +308,39 @@ function TeacherWorkspace({
    });
 
    return (
-      <section
+      <Box
+         component="section"
          id="teacher-workspace"
          className="panel activity-panel teacher-workspace">
-         <div className="panel-heading">
-            <div>
-               <p className="eyebrow">ESPACE DE TRAVAIL</p>
-               <h3>Saisie des notes</h3>
-               <p className="muted">
+         <Box className="panel-heading">
+            <Box>
+               <Typography component="p" sx={eyebrowSx}>
+                  ESPACE DE TRAVAIL
+               </Typography>
+               <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
+                  Saisie des notes
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                   Choisissez une classe, une matière et une évaluation, puis
                   saisissez les notes des élèves.
-               </p>
-            </div>
-         </div>
+               </Typography>
+            </Box>
+         </Box>
          <div className="teacher-workspace-layout">
             <aside className="teacher-class-list">
-               <div className="teacher-class-heading">
-                  <p className="eyebrow">ÉTAPE 1 · MES CLASSES</p>
-                  <span>
-                     {classes.length} affectée{classes.length === 1 ? 'e' : 's'}
-                  </span>
-               </div>
+               <Box className="teacher-class-heading">
+                  <Typography component="p" sx={eyebrowSx}>
+                     ÉTAPE 1 · MES CLASSES
+                  </Typography>
+                  <Chip
+                     size="small"
+                     variant="outlined"
+                     label={`${classes.length} affectée${classes.length === 1 ? 'e' : 's'}`}
+                  />
+               </Box>
                {classes.length ? (
                   classes.map((schoolClass) => (
-                     <button
+                     <Button
                         type="button"
                         key={schoolClass._id}
                         className={`evaluation-choice ${selectedClassId === schoolClass._id ? 'evaluation-selected' : ''}`}
@@ -330,7 +355,13 @@ function TeacherWorkspace({
                            setError('');
                            setNotice('');
                         }}
-                        style={{ textAlign: 'left' }}>
+                        sx={{
+                           textTransform: 'none',
+                           textAlign: 'left',
+                           justifyContent: 'flex-start',
+                           p: 1.5,
+                           borderRadius: 2.5,
+                        }}>
                         <span>
                            <strong>{schoolClass.name}</strong>
                            <small>
@@ -340,10 +371,13 @@ function TeacherWorkspace({
                               · Ouvrir la classe
                            </small>
                         </span>
-                        <span className="status-pill">
-                           {schoolClass.assignments.length} mat.
-                        </span>
-                     </button>
+                        <Chip
+                           size="small"
+                           variant="outlined"
+                           label={`${schoolClass.assignments.length} mat.`}
+                           sx={{ ml: 'auto' }}
+                        />
+                     </Button>
                   ))
                ) : (
                   <p className="muted">
@@ -355,22 +389,22 @@ function TeacherWorkspace({
             <div>
                {selectedClass && (
                   <div className="teacher-class-detail">
-                     <div className="panel-heading roster-heading">
-                        <div>
-                           <p className="eyebrow">
+                     <Box className="panel-heading roster-heading">
+                        <Box>
+                           <Typography component="p" sx={eyebrowSx}>
                               ÉTAPE 2 · CLASSE SÉLECTIONNÉE
-                           </p>
-                           <h3>
+                           </Typography>
+                           <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
                               {selectedClass.name} · {selectedClass.level}
-                           </h3>
-                           <p className="muted">
+                           </Typography>
+                           <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                               {selectedClass.academicYear?.label ||
                                  'Année non renseignée'}{' '}
                               · {selectedClass.assignments.length} matière
                               {selectedClass.assignments.length > 1 ? 's' : ''}
-                           </p>
-                        </div>
-                     </div>
+                           </Typography>
+                        </Box>
+                     </Box>
 
                      <div className="evaluation-list">
                         {selectedClassAssignments.length ? (
@@ -381,7 +415,7 @@ function TeacherWorkspace({
                                  ) || [];
                               const activeEvaluation = assignmentEvaluations[0];
                               return (
-                                 <button
+                                 <Button
                                     type="button"
                                     className={`evaluation-choice ${selectedId === activeEvaluation?._id ? 'evaluation-selected' : ''}`}
                                     key={assignment._id}
@@ -399,6 +433,13 @@ function TeacherWorkspace({
                                        setNotice('');
                                        setRoster([]);
                                        loadRoster(activeEvaluation._id);
+                                    }}
+                                    sx={{
+                                       textTransform: 'none',
+                                       textAlign: 'left',
+                                       justifyContent: 'flex-start',
+                                       p: 1.5,
+                                       borderRadius: 2.5,
                                     }}>
                                     <span>
                                        <strong>
@@ -411,12 +452,17 @@ function TeacherWorkspace({
                                              : 'Matière affectée sans évaluation'}
                                        </small>
                                     </span>
-                                    <span className="status-pill">
-                                       {activeEvaluation
-                                          ? `Voir les élèves · ${formatEvaluationStatus(activeEvaluation.status).toLocaleLowerCase('fr')}`
-                                          : 'À configurer'}
-                                    </span>
-                                 </button>
+                                    <Chip
+                                       size="small"
+                                       variant="outlined"
+                                       label={
+                                          activeEvaluation
+                                             ? `Voir les élèves · ${formatEvaluationStatus(activeEvaluation.status).toLocaleLowerCase('fr')}`
+                                             : 'À configurer'
+                                       }
+                                       sx={{ ml: 'auto' }}
+                                    />
+                                 </Button>
                               );
                            })
                         ) : (
@@ -435,15 +481,18 @@ function TeacherWorkspace({
 
                      {selected && rosterOpen && (
                         <div>
-                           <div className="panel-heading roster-heading">
-                              <div>
-                                 <p className="eyebrow">
+                           <Box className="panel-heading roster-heading">
+                              <Box>
+                                 <Typography component="p" sx={eyebrowSx}>
                                     ÉTAPE 3 · BARÈME : {selected.scale}
-                                 </p>
-                                 <h3>Notes des élèves</h3>
-                              </div>
-                              <button
-                                 className="button button-primary"
+                                 </Typography>
+                                 <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                                    Notes des élèves
+                                 </Typography>
+                              </Box>
+                              <Button
+                                 variant="contained"
+                                 startIcon={<ClipboardCheck size={17} />}
                                  disabled={
                                     selected.status !== 'OPEN' ||
                                     !completeRoster ||
@@ -451,20 +500,24 @@ function TeacherWorkspace({
                                  }
                                  onClick={submitGrades}>
                                  Soumettre les notes
-                              </button>
-                           </div>
+                              </Button>
+                           </Box>
                            {error && (
-                              <p className="alert alert-error">{error}</p>
+                              <Alert severity="error" className="mb-4">
+                                 {error}
+                              </Alert>
                            )}
                            {notice && (
-                              <p className="alert alert-success">{notice}</p>
+                              <Alert severity="success" className="mb-4">
+                                 {notice}
+                              </Alert>
                            )}
                            {selected.status !== 'OPEN' && (
-                              <p className="alert alert-error">
+                              <Alert severity="error" className="mb-4">
                                  Cette évaluation est clôturée : les notes sont
                                  consultables, mais ne peuvent plus être saisies
                                  ni modifiées.
-                              </p>
+                              </Alert>
                            )}
                            <MatriculeFilter
                               id="teacher-roster-matricule"
@@ -473,30 +526,38 @@ function TeacherWorkspace({
                               count={visibleRoster.length}
                               total={roster.length}
                            />
-                           <div className="grade-entry-note">
+                           <Typography
+                              component="div"
+                              className="grade-entry-note"
+                              sx={{ color: 'text.secondary', fontSize: 13 }}>
                               Saisissez les trois composantes sur{' '}
                               {selected.scale} puis enregistrez chaque élève.
                               Quand toute la liste est complète, soumettez les
                               notes pour contrôle.
-                           </div>
-                           <div className="teacher-roster-progress">
-                              <div>
-                                 <strong>
+                           </Typography>
+                           <Box className="teacher-roster-progress">
+                              <Box>
+                                 <Typography component="strong" sx={{ fontSize: 13, fontWeight: 700 }}>
                                     {savedGradeCount} / {roster.length} notes
                                     enregistrées
-                                 </strong>
-                                 <span>
+                                 </Typography>
+                                 <Typography component="span" sx={{ display: 'block', color: 'text.secondary', fontSize: 12 }}>
                                     {dirtyGradeCount
                                        ? `${dirtyGradeCount} ligne${dirtyGradeCount === 1 ? '' : 's'} à enregistrer`
                                        : 'Chaque élève s’enregistre individuellement'}
-                                 </span>
-                              </div>
-                              <progress
-                                 value={savedGradeCount}
-                                 max={Math.max(roster.length, 1)}
+                                 </Typography>
+                              </Box>
+                              <LinearProgress
+                                 variant="determinate"
+                                 value={Math.round(
+                                    (savedGradeCount /
+                                       Math.max(roster.length, 1)) *
+                                       100
+                                 )}
                                  aria-label={`${savedGradeCount} notes enregistrées sur ${roster.length}`}
+                                 sx={{ flex: 1, height: 8, borderRadius: 4 }}
                               />
-                           </div>
+                           </Box>
                            {loadingRoster && (
                               <LoadingState message="Chargement de la liste des élèves…" />
                            )}
@@ -525,14 +586,9 @@ function TeacherWorkspace({
                                           component,
                                           label
                                        ) => (
-                                          <input
-                                             aria-label={`${label} de ${row.student?.firstName || ''} ${row.student?.lastName || ''}`}
-                                             className="score-input grade-component-input"
+                                          <TextField
+                                             size="small"
                                              type="number"
-                                             min="0"
-                                             max={selected.scale}
-                                             step="any"
-                                             inputMode="decimal"
                                              value={components[component] ?? ''}
                                              disabled={disabled}
                                              onChange={(event) =>
@@ -542,6 +598,16 @@ function TeacherWorkspace({
                                                    event.target.value
                                                 )
                                              }
+                                             inputProps={{
+                                                className:
+                                                   'score-input grade-component-input',
+                                                min: 0,
+                                                max: selected.scale,
+                                                step: 'any',
+                                                inputMode: 'decimal',
+                                                'aria-label': `${label} de ${row.student?.firstName || ''} ${row.student?.lastName || ''}`,
+                                             }}
+                                             sx={{ width: 80 }}
                                           />
                                        );
                                        const average = calculateGradeScore(
@@ -581,12 +647,25 @@ function TeacherWorkspace({
                                                 </strong>
                                              </td>
                                              <td>
-                                                <span
-                                                   className={`status-pill ${gradeStatusClass(row.grade?.status)}`}>
-                                                   {formatGradeStatus(
+                                                <Chip
+                                                   size="small"
+                                                   variant="outlined"
+                                                   label={formatGradeStatus(
                                                       row.grade?.status
                                                    )}
-                                                </span>
+                                                   color={
+                                                      row.grade?.status ===
+                                                      'VALIDATED'
+                                                         ? 'success'
+                                                         : row.grade?.status ===
+                                                             'SUBMITTED'
+                                                           ? 'info'
+                                                           : row.grade?.status ===
+                                                               'NEEDS_CORRECTION'
+                                                             ? 'warning'
+                                                             : 'default'
+                                                   }
+                                                />
                                                 {row.grade
                                                    ?.correctionReason && (
                                                    <small className="correction-reason">
@@ -618,8 +697,9 @@ function TeacherWorkspace({
                                                       via la direction
                                                    </span>
                                                 ) : (
-                                                   <button
-                                                      className="text-button"
+                                                   <Button
+                                                      size="small"
+                                                      startIcon={<Save size={15} />}
                                                       disabled={
                                                          disabled ||
                                                          savingId ===
@@ -632,7 +712,7 @@ function TeacherWorkspace({
                                                       row.enrollment
                                                          ? 'Enregistrement…'
                                                          : 'Enregistrer'}
-                                                   </button>
+                                                   </Button>
                                                 )}
                                              </td>
                                           </tr>
@@ -662,7 +742,7 @@ function TeacherWorkspace({
                )}
             </div>
          </div>
-      </section>
+      </Box>
    );
 }
 
