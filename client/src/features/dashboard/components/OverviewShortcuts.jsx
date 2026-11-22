@@ -1,3 +1,4 @@
+import { Avatar, Box, Button, Typography } from '@mui/material';
 import { ArrowRight, CircleHelp, FileSpreadsheet, FileText, GraduationCap, School, SquarePen, UserRound, UsersRound } from 'lucide-react';
 
 function OverviewShortcuts({ role, onNavigate }) {
@@ -114,34 +115,46 @@ function OverviewShortcuts({ role, onNavigate }) {
    };
 
    return (
-      <section className="overview-shortcuts">
-         <div className="overview-section-heading">
-            <div>
-               <p className="eyebrow">POUR ALLER PLUS VITE</p>
-               <h3>Accès rapides</h3>
-            </div>
-         </div>
-         <div className="overview-shortcut-grid">
+      <Box component="section" className="overview-shortcuts">
+         <Box className="overview-section-heading">
+            <Box>
+               <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                  POUR ALLER PLUS VITE
+               </Typography>
+               <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
+                  Accès rapides
+               </Typography>
+            </Box>
+         </Box>
+         <Box className="overview-shortcut-grid">
             {shortcuts.map((shortcut) => (
-               <button
+               <Button
                   type="button"
                   className="overview-shortcut"
                   key={shortcut.label}
-                  onClick={() => activate(shortcut)}>
-                  <span className="overview-shortcut-icon" aria-hidden="true">
+                  onClick={() => activate(shortcut)}
+                  sx={{ textTransform: 'none', textAlign: 'left', justifyContent: 'flex-start', p: 1.75, borderRadius: 3 }}>
+                  <Avatar
+                     variant="rounded"
+                     className="overview-shortcut-icon"
+                     sx={{ width: 38, height: 38, bgcolor: '#eef5f2', color: '#15574f', mr: 1.5 }}>
                      <shortcut.icon size={18} strokeWidth={1.8} />
-                  </span>
-                  <span className="overview-shortcut-copy">
-                     <strong>{shortcut.label}</strong>
-                     <small>{shortcut.detail}</small>
-                  </span>
-                  <span className="overview-shortcut-arrow" aria-hidden="true">
+                  </Avatar>
+                  <Box className="overview-shortcut-copy" sx={{ flex: 1, minWidth: 0 }}>
+                     <Typography component="strong" sx={{ display: 'block', fontSize: 14, fontWeight: 700 }}>
+                        {shortcut.label}
+                     </Typography>
+                     <Typography component="small" sx={{ color: 'text.secondary', fontSize: 12 }}>
+                        {shortcut.detail}
+                     </Typography>
+                  </Box>
+                  <Box className="overview-shortcut-arrow" sx={{ color: '#15574f', display: 'flex' }}>
                      <ArrowRight size={16} strokeWidth={2} />
-                  </span>
-               </button>
+                  </Box>
+               </Button>
             ))}
-         </div>
-      </section>
+         </Box>
+      </Box>
    );
 }
 

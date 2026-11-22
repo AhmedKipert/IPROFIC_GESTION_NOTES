@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Button } from '@mui/material';
+import { Printer } from 'lucide-react';
 import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
 import { formatGradeStatus } from '../../../shared/utils/format.js';
 import { gradeStatusClass } from '../../../shared/utils/format.js';
@@ -61,11 +63,14 @@ function StudentResultCard({ result, index }) {
                   className={`status-pill ${result.status === 'FINAL' ? 'status-active' : 'status-pending'}`}>
                   {result.status === 'FINAL' ? 'Définitif' : 'Provisoire'}
                </span>
-               <button
-                  className="button button-secondary print-button"
+               <Button
+                  className="print-button"
+                  variant="outlined"
+                  size="small"
+                  startIcon={<Printer size={16} />}
                   onClick={printResult}>
                   Imprimer le relevé
-               </button>
+               </Button>
             </div>
          </div>
          <div className="student-result-summary">
@@ -106,14 +111,15 @@ function StudentResultCard({ result, index }) {
                ['MODULE_1', 'Module 1'],
                ['MODULE_2', 'Module 2'],
             ].map(([module, label]) => (
-               <button
+               <Button
                   type="button"
                   key={module}
                   aria-pressed={activeModule === module}
                   className={activeModule === module ? 'selected' : ''}
+                  size="small"
                   onClick={() => setActiveModule(module)}>
                   {label}
-               </button>
+               </Button>
             ))}
          </div>
          {moduleSubjects.length ? (

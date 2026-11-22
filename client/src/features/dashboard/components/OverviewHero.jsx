@@ -1,3 +1,4 @@
+import { Avatar, Box, Button, MenuItem, TextField, Typography } from '@mui/material';
 import { ArrowRight, Check, FileSpreadsheet, FileText, GraduationCap, SquarePen } from 'lucide-react';
 
 function OverviewHero({
@@ -57,40 +58,52 @@ function OverviewHero({
          : onNavigate(settings.panel);
 
    return (
-      <section className="overview-hero">
-         <div className="overview-hero-copy">
-            <p className="eyebrow">VOTRE ESPACE · {roleLabel.toUpperCase()}</p>
-            <h2>Bonjour {user.firstName || 'et bienvenue'}.</h2>
-            <p>{settings.text}</p>
-         </div>
-         <div className="overview-hero-side">
+      <Box
+         component="section"
+         className="overview-hero"
+         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3 }}>
+         <Box className="overview-hero-copy">
+            <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+               VOTRE ESPACE · {roleLabel.toUpperCase()}
+            </Typography>
+            <Typography component="h2" sx={{ fontSize: 28, fontWeight: 800, letterSpacing: '-.02em' }}>
+               Bonjour {user.firstName || 'et bienvenue'}.
+            </Typography>
+            <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
+               {settings.text}
+            </Typography>
+         </Box>
+         <Box className="overview-hero-side" sx={{ display: 'grid', gap: 1.5, minWidth: { sm: 260 } }}>
             {dashboard.academicYears?.length > 0 && (
-               <label className="overview-year-picker">
-                  Année scolaire
-                  <select
-                     value={selectedYearId}
-                     disabled={loadingYear}
-                     onChange={(event) => onYearChange(event.target.value)}>
-                     {dashboard.academicYears.map((year) => (
-                        <option key={year._id} value={year._id}>
-                           {year.label}
-                           {year.status === 'ACTIVE' ? ' · En cours' : ''}
-                        </option>
-                     ))}
-                  </select>
-               </label>
+               <TextField
+                  className="overview-year-picker"
+                  select
+                  size="small"
+                  label="Année scolaire"
+                  value={selectedYearId}
+                  disabled={loadingYear}
+                  onChange={(event) => onYearChange(event.target.value)}>
+                  {dashboard.academicYears.map((year) => (
+                     <MenuItem key={year._id} value={year._id}>
+                        {year.label}
+                        {year.status === 'ACTIVE' ? ' · En cours' : ''}
+                     </MenuItem>
+                  ))}
+               </TextField>
             )}
-            <div className="overview-hero-action">
-               <span aria-hidden="true">
+            <Box className="overview-hero-action" sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+               <Avatar
+                  variant="rounded"
+                  sx={{ width: 40, height: 40, bgcolor: '#d6eee7', color: '#15574f', flexShrink: 0 }}>
                   <settings.icon size={18} strokeWidth={1.8} />
-               </span>
-               <div>
-                  <small>
+               </Avatar>
+               <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography component="small" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.08em' }}>
                      {pendingCount == null
                         ? 'ACCÈS RAPIDE'
                         : `${pendingCount} À SUIVRE`}
-                  </small>
-                  <strong>
+                  </Typography>
+                  <Typography component="strong" sx={{ display: 'block', fontSize: 13, fontWeight: 700 }}>
                      {loadingYear
                         ? 'Actualisation…'
                         : pendingCount == null
@@ -98,17 +111,18 @@ function OverviewHero({
                           : pendingCount
                             ? 'Une action vous attend'
                             : 'Tout est à jour'}
-                  </strong>
-               </div>
-               <button
+                  </Typography>
+               </Box>
+               <Button
                   type="button"
                   aria-label={settings.action}
-                  onClick={action}>
+                  onClick={action}
+                  sx={{ minWidth: 40, width: 40, height: 40, borderRadius: '50%' }}>
                   <ArrowRight size={17} strokeWidth={2} />
-               </button>
-            </div>
-         </div>
-      </section>
+               </Button>
+            </Box>
+         </Box>
+      </Box>
    );
 }
 

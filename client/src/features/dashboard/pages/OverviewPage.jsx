@@ -1,4 +1,4 @@
-import { Alert, Chip, LinearProgress } from '@mui/material';
+import { Alert, Box, Chip, LinearProgress, Typography } from '@mui/material';
 import { useDashboardLayout } from '../../../app/providers/dashboard.hooks.js';
 import { DashboardMetrics } from '../components/DashboardMetrics.jsx';
 import { OverviewHero } from '../components/OverviewHero.jsx';
@@ -66,21 +66,23 @@ export function OverviewPage() {
                   onNavigate={navigateToPanel}
                />
                {user.role === 'ELEVE' && dashboard.student && (
-                  <section className="panel student-profile">
-                     <div className="panel-heading">
-                        <div>
-                           <p className="eyebrow">MON DOSSIER</p>
-                           <h3>
-                              {dashboard.student.firstName}{' '}
-                              {dashboard.student.lastName}
-                           </h3>
-                        </div>
-                        <Chip
-                           className="role-badge"
-                           size="small"
-                           label={`Matricule ${dashboard.student.matricule}`}
-                        />
-                     </div>
+                 <Box component="section" className="panel student-profile">
+                    <Box className="panel-heading">
+                       <Box>
+                          <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                             MON DOSSIER
+                          </Typography>
+                          <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
+                             {dashboard.student.firstName}{' '}
+                             {dashboard.student.lastName}
+                          </Typography>
+                       </Box>
+                       <Chip
+                          className="role-badge"
+                          size="small"
+                          label={`Matricule ${dashboard.student.matricule}`}
+                       />
+                    </Box>
                      <div className="student-enrollments">
                         {dashboard.results?.map((result) => (
                            <p key={result.enrollment}>
@@ -94,7 +96,7 @@ export function OverviewPage() {
                            </p>
                         ))}
                      </div>
-                  </section>
+                  </Box>
                )}
                {user.role === 'ELEVE' &&
                   dashboard.results?.map((result, index) => (

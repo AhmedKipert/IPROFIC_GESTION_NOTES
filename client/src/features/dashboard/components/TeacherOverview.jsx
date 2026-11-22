@@ -1,4 +1,12 @@
+import { Box, MenuItem, TextField, Typography } from '@mui/material';
+import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 
+const eyebrowSx = {
+   color: 'primary.main',
+   fontSize: 11,
+   fontWeight: 800,
+   letterSpacing: '.12em',
+};
 
 function TeacherOverview({
    user,
@@ -22,60 +30,93 @@ function TeacherOverview({
       (dashboard.grades?.NEEDS_CORRECTION || 0);
 
    return (
-      <div className="teacher-overview" aria-busy={loadingYear}>
-         <header className="teacher-overview-hero">
-            <div className="teacher-overview-copy">
-               <p className="eyebrow">ESPACE ENSEIGNANT</p>
-               <h2>Bonjour {user.firstName || 'et bienvenue'}.</h2>
-               <p>
+      <Box className="teacher-overview" aria-busy={loadingYear}>
+         <Box
+            component="header"
+            className="teacher-overview-hero"
+            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3 }}>
+            <Box className="teacher-overview-copy">
+               <Typography component="p" sx={eyebrowSx}>
+                  ESPACE ENSEIGNANT
+               </Typography>
+               <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
+                  Bonjour {user.firstName || 'et bienvenue'}.
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
                   {classCount
                      ? `${classCount} classe${classCount === 1 ? '' : 's'} affectée${classCount === 1 ? 'e' : 's'} · ${openCount} évaluation${openCount === 1 ? '' : 's'} ouverte${openCount === 1 ? '' : 's'}`
                      : 'Aucune classe affectée pour cette année scolaire.'}
-               </p>
-            </div>
-            <label className="teacher-year-picker">
-               Année scolaire
-               <select
-                  value={selectedYearId}
-                  disabled={loadingYear}
-                  onChange={(event) => onYearChange(event.target.value)}>
-                  {dashboard.academicYears?.map((year) => (
-                     <option key={year._id} value={year._id}>
-                        {year.label}
-                        {year.status === 'ACTIVE' ? ' · En cours' : ''}
-                     </option>
-                  ))}
-               </select>
-            </label>
-         </header>
-         <div
+               </Typography>
+            </Box>
+            <TextField
+               className="teacher-year-picker"
+               select
+               size="small"
+               label="Année scolaire"
+               value={selectedYearId}
+               disabled={loadingYear}
+               onChange={(event) => onYearChange(event.target.value)}
+               sx={{ minWidth: 220, flexShrink: 0 }}>
+               {dashboard.academicYears?.map((year) => (
+                  <MenuItem key={year._id} value={year._id}>
+                     {year.label}
+                     {year.status === 'ACTIVE' ? ' · En cours' : ''}
+                  </MenuItem>
+               ))}
+            </TextField>
+         </Box>
+         <Box
             className="teacher-overview-stats"
             aria-label="Activité pédagogique">
-            <article>
-               <span>CLASSES</span>
-               <strong>{classCount}</strong>
-               <small>affectées</small>
-            </article>
-            <article>
-               <span>ÉVALUATIONS</span>
-               <strong>{openCount}</strong>
-               <small>ouvertes</small>
-            </article>
-            <article>
-               <span>NOTES À TRAITER</span>
-               <strong>{pendingCount}</strong>
-               <small>brouillons ou corrections</small>
-            </article>
-            <article>
-               <span>NOTES SOUMISES</span>
-               <strong>{dashboard.grades?.SUBMITTED || 0}</strong>
-               <small>en attente de contrôle</small>
-            </article>
-         </div>
+            <Box component="article">
+               <Typography component="span" sx={eyebrowSx}>
+                  CLASSES
+               </Typography>
+               <Typography component="strong" sx={{ fontSize: 24, fontWeight: 800 }}>
+                  {classCount}
+               </Typography>
+               <Typography component="small" sx={{ color: 'text.secondary', fontSize: 12 }}>
+                  affectées
+               </Typography>
+            </Box>
+            <Box component="article">
+               <Typography component="span" sx={eyebrowSx}>
+                  ÉVALUATIONS
+               </Typography>
+               <Typography component="strong" sx={{ fontSize: 24, fontWeight: 800 }}>
+                  {openCount}
+               </Typography>
+               <Typography component="small" sx={{ color: 'text.secondary', fontSize: 12 }}>
+                  ouvertes
+               </Typography>
+            </Box>
+            <Box component="article">
+               <Typography component="span" sx={eyebrowSx}>
+                  NOTES À TRAITER
+               </Typography>
+               <Typography component="strong" sx={{ fontSize: 24, fontWeight: 800 }}>
+                  {pendingCount}
+               </Typography>
+               <Typography component="small" sx={{ color: 'text.secondary', fontSize: 12 }}>
+                  brouillons ou corrections
+               </Typography>
+            </Box>
+            <Box component="article">
+               <Typography component="span" sx={eyebrowSx}>
+                  NOTES SOUMISES
+               </Typography>
+               <Typography component="strong" sx={{ fontSize: 24, fontWeight: 800 }}>
+                  {dashboard.grades?.SUBMITTED || 0}
+               </Typography>
+               <Typography component="small" sx={{ color: 'text.secondary', fontSize: 12 }}>
+                  en attente de contrôle
+               </Typography>
+            </Box>
+         </Box>
          {loadingYear && (
-            <p className="teacher-overview-loading" role="status">
-               Actualisation de l’année scolaire…
-            </p>
+            <Box className="teacher-overview-loading">
+               <LoadingState message="Actualisation de l’année scolaire…" />
+            </Box>
          )}
          <fieldset
             className="teacher-workspace-fieldset"
@@ -88,7 +129,7 @@ function TeacherOverview({
                onRefresh={onRefresh}
             />
          </fieldset>
-      </div>
+      </Box>
    );
 }
 
