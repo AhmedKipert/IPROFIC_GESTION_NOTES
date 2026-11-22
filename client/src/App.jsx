@@ -13,20 +13,42 @@ import {
 } from './utils/gradeUtils.js';
 import * as XLSX from 'xlsx';
 import {
+   ArrowDown,
+   ArrowLeft,
+   ArrowLeftRight,
+   ArrowRight,
+   ArrowUp,
+   ArrowUpDown,
+   ArrowUpRight,
    BarChart3,
    BookOpen,
+   Check,
+   CircleHelp,
    ClipboardList,
+   Clock,
    Ellipsis,
+   FileSpreadsheet,
    FileText,
    GraduationCap,
+   History,
    LayoutDashboard,
    LogOut,
+   Minus,
+   Plus,
+   RotateCcw,
    School,
    ScrollText,
+   Search,
    Settings,
+   Sigma,
+   SlidersHorizontal,
+   Sparkles,
    SquarePen,
+   TriangleAlert,
    UserCog,
+   UserRound,
    UsersRound,
+   X,
 } from 'lucide-react';
 
 const ROLE_LABELS = {
@@ -573,7 +595,7 @@ function ModalDialog({ eyebrow, title, onClose, children }) {
                   type="button"
                   aria-label="Fermer"
                   onClick={onClose}>
-                  ×
+                  <X size={19} strokeWidth={2} />
                </button>
             </header>
             {validationError && (
@@ -656,16 +678,26 @@ function ChangePasswordForm({ token, onComplete, onLogout }) {
    );
 }
 
+function DisclosureIcon() {
+   return (
+      <span className="disclosure-icon" aria-hidden="true">
+         <Plus size={14} strokeWidth={2.2} className="disclosure-plus" />
+         <Minus size={14} strokeWidth={2.2} className="disclosure-minus" />
+      </span>
+   );
+}
+
 function MetricCard({ label, value, icon, onClick }) {
+   const Icon = icon;
    const content = (
       <>
          <div className="metric-card-top">
             <span className="metric-card-icon" aria-hidden="true">
-               {icon}
+               <Icon size={18} strokeWidth={1.8} />
             </span>
             {onClick && (
                <span className="metric-card-arrow" aria-hidden="true">
-                  ↗
+                  <ArrowUpRight size={14} strokeWidth={2} />
                </span>
             )}
          </div>
@@ -700,76 +732,76 @@ function DashboardMetrics({ dashboard, onNavigate }) {
             'Dossiers à traiter',
             dashboard.enrollments?.pending,
             'enrollments',
-            '▤',
+            FileText,
          ],
          [
             'Inscriptions approuvées',
             dashboard.enrollments?.approved,
             'enrollments',
-            '✓',
+            Check,
          ],
          [
             'Notes à contrôler',
             dashboard.gradeStatuses?.SUBMITTED ?? 0,
             null,
-            '✎',
+            SquarePen,
          ],
-         ['Comptes utilisateurs', dashboard.users, 'users', '♙'],
+         ['Comptes utilisateurs', dashboard.users, 'users', UserRound],
       ];
    } else if (role === 'DIRECTEUR_SCOLARITE') {
       metrics = [
-         ['Élèves', dashboard.students, 'classes', '♙'],
+         ['Élèves', dashboard.students, 'classes', UserRound],
          [
             'À traiter',
             dashboard.enrollmentStatuses?.pending,
             'enrollments',
-            '◷',
+            Clock,
          ],
          [
             'Corrections demandées',
             dashboard.enrollmentStatuses?.rejected,
             'enrollments',
-            '↻',
+            RotateCcw,
          ],
-         ['Inscriptions', dashboard.enrollments, 'enrollments', '▤'],
+         ['Inscriptions', dashboard.enrollments, 'enrollments', FileText],
       ];
    } else if (role === 'DIRECTEUR_ETUDES') {
       metrics = [
-         ['Classes actives', dashboard.classes, 'classes', '▦'],
-         ['Enseignants', dashboard.teachers, null, '♙'],
+         ['Classes actives', dashboard.classes, 'classes', School],
+         ['Enseignants', dashboard.teachers, null, UserRound],
          [
             'Notes à contrôler',
             dashboard.gradeStatuses?.SUBMITTED ?? 0,
             'pedagogy',
-            '✎',
+            SquarePen,
             'grades',
          ],
-         ['Évaluations', dashboard.evaluations, 'pedagogy', '✓', 'evaluations'],
+         ['Évaluations', dashboard.evaluations, 'pedagogy', Check, 'evaluations'],
       ];
    } else if (role === 'ENSEIGNANT') {
       metrics = [
-         ['Affectations', dashboard.assignments?.length, null, '▦'],
-         ['Évaluations', dashboard.evaluations?.length, null, '✓'],
-         ['Soumises', dashboard.grades?.SUBMITTED ?? 0, null, '↑'],
-         ['À corriger', dashboard.grades?.NEEDS_CORRECTION ?? 0, null, '↻'],
+         ['Affectations', dashboard.assignments?.length, null, School],
+         ['Évaluations', dashboard.evaluations?.length, null, Check],
+         ['Soumises', dashboard.grades?.SUBMITTED ?? 0, null, ArrowUp],
+         ['À corriger', dashboard.grades?.NEEDS_CORRECTION ?? 0, null, RotateCcw],
       ];
    } else {
       const results = dashboard.results || [];
       const latest = results[0];
       metrics = [
-         ['Années consultables', results.length, null, '▤'],
+         ['Années consultables', results.length, null, FileText],
          [
             'Moyenne récente',
             latest?.average == null ? '—' : latest.average.toFixed(2),
             null,
-            '∑',
+            Sigma,
          ],
-         ['Résultat', latest?.decision || 'Provisoire', null, '✓'],
+         ['Résultat', latest?.decision || 'Provisoire', null, Check],
          [
             'Statut du relevé',
             latest?.status === 'FINAL' ? 'Définitif' : 'Provisoire',
             null,
-            '◷',
+            Clock,
          ],
       ];
    }
@@ -803,31 +835,31 @@ function OverviewHero({
          text: 'Gardez une vue claire sur les inscriptions et le fonctionnement de l’établissement.',
          action: 'Traiter les inscriptions',
          panel: 'enrollments',
-         icon: '✓',
+         icon: Check,
       },
       DIRECTEUR_ETUDES: {
          text: 'Pilotez les classes, les évaluations et la progression pédagogique.',
          action: 'Ouvrir la pédagogie',
          panel: 'pedagogy',
-         icon: '⌑',
+         icon: GraduationCap,
       },
       DIRECTEUR_SCOLARITE: {
          text: 'Suivez les dossiers d’inscription et l’organisation des élèves.',
          action: 'Gérer les inscriptions',
          panel: 'enrollments',
-         icon: '▤',
+         icon: FileText,
       },
       ENSEIGNANT: {
          text: 'Retrouvez vos évaluations et poursuivez la saisie des notes.',
          action: 'Accéder à mes évaluations',
          target: 'teacher-workspace',
-         icon: '✎',
+         icon: SquarePen,
       },
       ELEVE: {
          text: 'Consultez vos résultats et retrouvez rapidement votre relevé scolaire.',
          action: 'Voir mes résultats',
          target: 'student-results',
-         icon: '▧',
+         icon: FileSpreadsheet,
       },
    }[user.role];
    const pendingCount =
@@ -870,7 +902,9 @@ function OverviewHero({
                </label>
             )}
             <div className="overview-hero-action">
-               <span aria-hidden="true">{settings.icon}</span>
+               <span aria-hidden="true">
+                  <settings.icon size={18} strokeWidth={1.8} />
+               </span>
                <div>
                   <small>
                      {pendingCount == null
@@ -891,7 +925,7 @@ function OverviewHero({
                   type="button"
                   aria-label={settings.action}
                   onClick={action}>
-                  →
+                  <ArrowRight size={17} strokeWidth={2} />
                </button>
             </div>
          </div>
@@ -907,25 +941,25 @@ function OverviewShortcuts({ role, onNavigate }) {
                label: 'Inscriptions',
                detail: 'Examiner les dossiers',
                panel: 'enrollments',
-               icon: '▤',
+               icon: FileText,
             },
             {
                label: 'Classes et élèves',
                detail: 'Parcourir les classes',
                panel: 'classes',
-               icon: '▦',
+               icon: School,
             },
             {
                label: 'Effectifs',
                detail: 'Voir les répartitions',
                panel: 'headcount',
-               icon: '▥',
+               icon: UsersRound,
             },
             {
                label: 'Utilisateurs',
                detail: 'Gérer les comptes',
                panel: 'users',
-               icon: '♙',
+               icon: UserRound,
             },
          ],
          DIRECTEUR_ETUDES: [
@@ -933,25 +967,25 @@ function OverviewShortcuts({ role, onNavigate }) {
                label: 'Pédagogie',
                detail: 'Évaluations et notes',
                panel: 'pedagogy',
-               icon: '⌑',
+               icon: GraduationCap,
             },
             {
                label: 'Classes et élèves',
                detail: 'Consulter les classes',
                panel: 'classes',
-               icon: '▦',
+               icon: School,
             },
             {
                label: 'Documents scolaires',
                detail: 'Rechercher un bulletin',
                panel: 'documents',
-               icon: '▤',
+               icon: FileText,
             },
             {
                label: 'Effectifs',
                detail: 'Voir les répartitions',
                panel: 'headcount',
-               icon: '▥',
+               icon: UsersRound,
             },
          ],
          DIRECTEUR_SCOLARITE: [
@@ -959,19 +993,19 @@ function OverviewShortcuts({ role, onNavigate }) {
                label: 'Inscriptions',
                detail: 'Suivre les dossiers',
                panel: 'enrollments',
-               icon: '▤',
+               icon: FileText,
             },
             {
                label: 'Classes et élèves',
                detail: 'Consulter les classes',
                panel: 'classes',
-               icon: '▦',
+               icon: School,
             },
             {
                label: 'Effectifs',
                detail: 'Voir les répartitions',
                panel: 'headcount',
-               icon: '▥',
+               icon: UsersRound,
             },
          ],
          ENSEIGNANT: [
@@ -979,13 +1013,13 @@ function OverviewShortcuts({ role, onNavigate }) {
                label: 'Mes évaluations',
                detail: 'Saisir et soumettre les notes',
                target: 'teacher-workspace',
-               icon: '✎',
+               icon: SquarePen,
             },
             {
                label: 'Guide d’utilisation',
                detail: 'Consulter les étapes de saisie',
                panel: 'guide',
-               icon: '?',
+               icon: CircleHelp,
             },
          ],
          ELEVE: [
@@ -993,13 +1027,13 @@ function OverviewShortcuts({ role, onNavigate }) {
                label: 'Mes résultats',
                detail: 'Consulter et imprimer mes relevés',
                target: 'student-results',
-               icon: '▧',
+               icon: FileSpreadsheet,
             },
             {
                label: 'Guide d’utilisation',
                detail: 'Comprendre mes résultats',
                panel: 'guide',
-               icon: '?',
+               icon: CircleHelp,
             },
          ],
       }[role] || [];
@@ -1028,14 +1062,14 @@ function OverviewShortcuts({ role, onNavigate }) {
                   key={shortcut.label}
                   onClick={() => activate(shortcut)}>
                   <span className="overview-shortcut-icon" aria-hidden="true">
-                     {shortcut.icon}
+                     <shortcut.icon size={18} strokeWidth={1.8} />
                   </span>
                   <span className="overview-shortcut-copy">
                      <strong>{shortcut.label}</strong>
                      <small>{shortcut.detail}</small>
                   </span>
                   <span className="overview-shortcut-arrow" aria-hidden="true">
-                     →
+                     <ArrowRight size={16} strokeWidth={2} />
                   </span>
                </button>
             ))}
@@ -1196,7 +1230,15 @@ function SortableHeader({ label, column, sort, onSort }) {
             onClick={() => onSort(column)}>
             {label}
             <span aria-hidden="true">
-               {active ? (sort.direction === 'asc' ? '↑' : '↓') : '↕'}
+               {active ? (
+                  sort.direction === 'asc' ? (
+                     <ArrowUp size={13} strokeWidth={2.2} />
+                  ) : (
+                     <ArrowDown size={13} strokeWidth={2.2} />
+                  )
+               ) : (
+                  <ArrowUpDown size={13} strokeWidth={2} />
+               )}
             </span>
          </button>
       </th>
@@ -1728,7 +1770,7 @@ function ExceptionalGradesPanel({ token }) {
                </p>
             </div>
             <span className="exceptional-grades-mark" aria-hidden="true">
-               ✎
+               <SquarePen size={20} strokeWidth={1.7} />
             </span>
          </header>
          {error && <p className="alert alert-error">{error}</p>}
@@ -1944,7 +1986,7 @@ function ExceptionalGradesPanel({ token }) {
                      })}
                      {!visibleLockedGrades.length && (
                         <div className="exceptional-empty-state">
-                           <span aria-hidden="true">⌕</span>
+                           <span aria-hidden="true"><Search size={26} strokeWidth={1.5} /></span>
                            <strong>
                               {lockedGrades.length
                                  ? 'Aucun élève trouvé'
@@ -1963,7 +2005,7 @@ function ExceptionalGradesPanel({ token }) {
          )}
          {!selected && (
             <div className="exceptional-empty-state">
-               <span aria-hidden="true">⌕</span>
+               <span aria-hidden="true"><Search size={26} strokeWidth={1.5} /></span>
                <strong>Aucune demande à traiter</strong>
                <p>Les demandes motivées des enseignants apparaîtront ici.</p>
             </div>
@@ -2046,7 +2088,7 @@ function AuditPanel({ token }) {
                </p>
             </div>
             <span className="audit-hero-icon" aria-hidden="true">
-               ◷
+               <History size={20} strokeWidth={1.7} />
             </span>
          </header>
          {error && <p className="alert alert-error">{error}</p>}
@@ -2192,7 +2234,7 @@ function AuditPanel({ token }) {
                })}
                {!logs.length && (
                   <div className="audit-empty-state">
-                     <span aria-hidden="true">⌕</span>
+                     <span aria-hidden="true"><Search size={26} strokeWidth={1.5} /></span>
                      <strong>
                         {busy
                            ? 'Recherche en cours…'
@@ -3040,7 +3082,7 @@ function ClassRosterPanel({ token }) {
             </div>
             <div className="class-page-count">
                <span className="class-page-count-icon" aria-hidden="true">
-                  ▦
+                  <School size={20} strokeWidth={1.7} />
                </span>
                <span>
                   <strong>{classes.length}</strong>
@@ -3163,13 +3205,13 @@ function ClassRosterPanel({ token }) {
                         </span>
                         <span className="class-catalogue-open">
                            Consulter les élèves{' '}
-                           <span aria-hidden="true">→</span>
+                           <span aria-hidden="true"><ArrowRight size={14} strokeWidth={2} /></span>
                         </span>
                      </button>
                   ))}
                   {!matchingClasses.length && (
                      <div className="class-empty-state class-catalogue-empty">
-                        <span aria-hidden="true">⌕</span>
+                        <span aria-hidden="true"><Search size={26} strokeWidth={1.5} /></span>
                         <h3>Aucune classe trouvée</h3>
                         <p>
                            Modifiez votre recherche ou choisissez un autre tri.
@@ -3192,12 +3234,12 @@ function ClassRosterPanel({ token }) {
                         setSelectedClassId('');
                         setMatriculeFilter('');
                      }}>
-                     ← Toutes les classes
+                     <ArrowLeft size={15} strokeWidth={2} /> Toutes les classes
                   </button>
                   <div className="class-summary">
                      <div className="class-summary-title">
                         <span className="class-summary-mark" aria-hidden="true">
-                           ▦
+                           <School size={20} strokeWidth={1.7} />
                         </span>
                         <div>
                            <span className="eyebrow">CLASSE SÉLECTIONNÉE</span>
@@ -3339,7 +3381,7 @@ function ClassRosterPanel({ token }) {
             )}
             {!classes.length && !loadingClasses && (
                <div className="class-empty-state">
-                  <span aria-hidden="true">▦</span>
+                  <span aria-hidden="true"><School size={26} strokeWidth={1.5} /></span>
                   <h3>Aucune classe à afficher</h3>
                   <p>
                      Les classes disponibles apparaîtront ici après leur
@@ -3502,7 +3544,7 @@ function EnrollmentHeadcountPanel({ token }) {
                </span>
             </div>
             <span className="headcount-total-icon" aria-hidden="true">
-               ▥
+               <UsersRound size={20} strokeWidth={1.7} />
             </span>
          </section>
          <div className="headcount-columns">
@@ -3908,7 +3950,7 @@ function UserGuidePanel({ role, dashboard, onNavigate }) {
                <p>{guide.intro}</p>
             </div>
             <div className="guide-context">
-               <span className="guide-context-icon">✦</span>
+               <span className="guide-context-icon" aria-hidden="true"><Sparkles size={20} strokeWidth={1.7} /></span>
                <div>
                   <strong>Votre situation</strong>
                   <p>{currentContext}</p>
@@ -3949,7 +3991,7 @@ function UserGuidePanel({ role, dashboard, onNavigate }) {
                                  onNavigate(step.panel, step.studyView)
                               }>
                               {step.action}
-                              <span aria-hidden="true"> →</span>
+                              <span aria-hidden="true"><ArrowRight size={14} strokeWidth={2} /></span>
                            </button>
                         </div>
                      </article>
@@ -3966,7 +4008,7 @@ function UserGuidePanel({ role, dashboard, onNavigate }) {
                <ul>
                   {guide.tips.map((tip) => (
                      <li key={tip}>
-                        <span aria-hidden="true">✓</span>
+                        <span aria-hidden="true"><Check size={14} strokeWidth={2.2} /></span>
                         {tip}
                      </li>
                   ))}
@@ -4799,7 +4841,13 @@ function ImportReport({ report, title }) {
                         </td>
                         <td>
                            {item.message || '—'}
-                           {item.warnings?.length ? ` ⚠ ${item.warnings.join(' ; ')}` : ''}
+                           {item.warnings?.length ? (
+                              <>
+                                 {' '}
+                                 <TriangleAlert size={13} strokeWidth={1.8} aria-hidden="true" />{' '}
+                                 {item.warnings.join(' ; ')}
+                              </>
+                           ) : ''}
                         </td>
                      </tr>
                   ))}
@@ -6857,12 +6905,12 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                <button
                   className="pedagogy-action"
                   onClick={() => setActiveForm('teacher')}>
-                  <span className="pedagogy-action-icon">＋</span>
+                  <span className="pedagogy-action-icon"><Plus size={20} strokeWidth={1.8} /></span>
                   <span className="pedagogy-action-copy">
                      <strong>Enseignant</strong>
                      <small>Créer un compte enseignant</small>
                   </span>
-                  <span className="pedagogy-action-arrow">↗</span>
+                  <span className="pedagogy-action-arrow"><ArrowUpRight size={16} strokeWidth={2} /></span>
                </button>
                <button
                   className="pedagogy-action"
@@ -6870,12 +6918,12 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      setActiveDataView('subjects');
                      setActiveForm('subject');
                   }}>
-                  <span className="pedagogy-action-icon">▤</span>
+                  <span className="pedagogy-action-icon"><FileText size={20} strokeWidth={1.8} /></span>
                   <span className="pedagogy-action-copy">
                      <strong>Matière</strong>
                      <small>Ajouter une matière</small>
                   </span>
-                  <span className="pedagogy-action-arrow">↗</span>
+                  <span className="pedagogy-action-arrow"><ArrowUpRight size={16} strokeWidth={2} /></span>
                </button>
                <button
                   className="pedagogy-action"
@@ -6883,22 +6931,22 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      setActiveDataView('settings');
                      setActiveForm('globalSettings');
                   }}>
-                  <span className="pedagogy-action-icon">∑</span>
+                  <span className="pedagogy-action-icon"><SlidersHorizontal size={20} strokeWidth={1.8} /></span>
                   <span className="pedagogy-action-copy">
                      <strong>Règles générales</strong>
                      <small>Barème, seuil et calcul communs</small>
                   </span>
-                  <span className="pedagogy-action-arrow">↗</span>
+                  <span className="pedagogy-action-arrow"><ArrowUpRight size={16} strokeWidth={2} /></span>
                </button>
                <button
                   className="pedagogy-action"
                   onClick={() => setActiveForm('assignment')}>
-                  <span className="pedagogy-action-icon">⇄</span>
+                  <span className="pedagogy-action-icon"><ArrowLeftRight size={20} strokeWidth={1.8} /></span>
                   <span className="pedagogy-action-copy">
                      <strong>Affectation</strong>
                      <small>Associer enseignant et classe</small>
                   </span>
-                  <span className="pedagogy-action-arrow">↗</span>
+                  <span className="pedagogy-action-arrow"><ArrowUpRight size={16} strokeWidth={2} /></span>
                </button>
                <button
                   className="pedagogy-action pedagogy-action-primary"
@@ -6906,12 +6954,12 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      setActiveDataView('evaluations');
                      setActiveForm('evaluation');
                   }}>
-                  <span className="pedagogy-action-icon">✓</span>
+                  <span className="pedagogy-action-icon"><Check size={20} strokeWidth={1.8} /></span>
                   <span className="pedagogy-action-copy">
                      <strong>Évaluation</strong>
                      <small>Créer une nouvelle évaluation</small>
                   </span>
-                  <span className="pedagogy-action-arrow">↗</span>
+                  <span className="pedagogy-action-arrow"><ArrowUpRight size={16} strokeWidth={2} /></span>
                </button>
             </div>
          </div>
@@ -7514,6 +7562,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                className="panel data-disclosure"
                open={activeDataView === 'subjects'}>
                <summary>
+                  <DisclosureIcon />
                   <span>Matières</span>
                   <small>
                      {catalog.subjects.length} élément
@@ -7587,6 +7636,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                className="panel data-disclosure"
                open={activeDataView === 'configurations'}>
                <summary>
+                  <DisclosureIcon />
                   <span>Paramètres des matières</span>
                   <small>
                      {catalog.configurations.length} configuration
@@ -7661,6 +7711,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                className="panel data-disclosure"
                open={activeDataView === 'settings'}>
                <summary>
+                  <DisclosureIcon />
                   <span>Règles générales</span>
                   <small>
                      {catalog.globalSettings ? '1 paramètre' : 'Non configuré'}
@@ -7848,6 +7899,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
             className="panel data-disclosure"
             open={activeDataView === 'evaluations'}>
             <summary>
+               <DisclosureIcon />
                <span>Évaluations · suivi et clôture</span>
                <small>
                   {catalog.evaluations.length} évaluation
@@ -7927,6 +7979,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
             className="panel data-disclosure"
             open={activeDataView === 'grades'}>
             <summary>
+               <DisclosureIcon />
                <span>Notes à contrôler</span>
                <small>
                   {grades.length} note{grades.length === 1 ? '' : 's'}
@@ -7993,6 +8046,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                </div>
                <details className="grade-filter-panel">
                   <summary>
+                     <DisclosureIcon />
                      <span>Affiner les évaluations</span>
                      <small>
                         {activeGradeFilterCount
@@ -8599,7 +8653,7 @@ function ResultsBoardPanel({
                      : 'Les résultats provisoires évoluent avec les notes saisies et deviennent définitifs après validation complète.'}
                </p>
             </div>
-            <span aria-hidden="true">▤</span>
+            <span aria-hidden="true"><FileText size={20} strokeWidth={1.7} /></span>
          </header>
          {error && <p className="alert alert-error">{error}</p>}
          <section className="panel bulletin-finder">
@@ -9187,7 +9241,7 @@ function BulletinPanel({ token }) {
                   et la classe s’il possède plusieurs inscriptions.
                </p>
             </div>
-            <span aria-hidden="true">▤</span>
+            <span aria-hidden="true"><FileText size={20} strokeWidth={1.7} /></span>
          </header>
          {error && <p className="alert alert-error">{error}</p>}
          <section className="panel bulletin-finder">
@@ -9314,7 +9368,7 @@ function BulletinPanel({ token }) {
             </section>
          ) : (
             <div className="bulletin-search-hint">
-               <span aria-hidden="true">⌕</span>
+               <span aria-hidden="true"><Search size={26} strokeWidth={1.5} /></span>
                <strong>Commencez par saisir un matricule</strong>
                <p>
                   Vous verrez les inscriptions approuvées de l’élève, année et
@@ -9811,7 +9865,7 @@ function Dashboard({ user, dashboard, token, onLogout }) {
                         className="mobile-nav-close"
                         aria-label="Fermer le menu"
                         onClick={() => setMobileNavigationOpen(false)}>
-                        ×
+                        <X size={18} strokeWidth={2} />
                      </button>
                   </div>
                   <input

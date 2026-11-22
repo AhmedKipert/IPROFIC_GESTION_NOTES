@@ -2125,7 +2125,8 @@ td:first-child {
    display: none;
 }
 
-.data-disclosure>summary::before {
+/* Icônes de dépliage (lucide-react) */
+.disclosure-icon {
    display: grid;
    width: 22px;
    height: 22px;
@@ -2135,16 +2136,18 @@ td:first-child {
    border-radius: 7px;
    background: #eff8f3;
    color: #287e63;
-   content: "+";
-   font-size: 15px;
-   line-height: 1;
 }
 
-.data-disclosure[open]>summary::before {
-   content: "−";
+.disclosure-minus,
+details[open]>summary .disclosure-plus {
+   display: none;
 }
 
-.data-disclosure>summary>span {
+details[open]>summary .disclosure-minus {
+   display: block;
+}
+
+.data-disclosure>summary>span:not(.disclosure-icon) {
    flex: 1;
    font-size: 12px;
    font-weight: 800;
@@ -6323,14 +6326,7 @@ textarea {
 }
 
 .grade-filter-panel>summary::after {
-   color: #668377;
-   content: '+';
-   font-size: 17px;
-   font-weight: 500;
-}
-
-.grade-filter-panel[open]>summary::after {
-   content: '−';
+   content: none;
 }
 
 .grade-filter-panel>summary small {
