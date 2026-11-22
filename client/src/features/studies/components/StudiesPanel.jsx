@@ -7,6 +7,7 @@ import { DisclosureIcon } from '../../../shared/components/ui/DisclosureIcon.jsx
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
 import { ManagementTabs } from '../../../shared/components/ui/ManagementTabs.jsx';
 import { MatriculeFilter } from '../../../shared/components/ui/MatriculeFilter.jsx';
+import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 import { formatGradeStatus } from '../../../shared/utils/format.js';
 import { gradeStatusClass } from '../../../shared/utils/format.js';
 import { formatEvaluationStatus } from '../../../shared/utils/format.js';
@@ -1901,13 +1902,15 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                         {!visibleGrades.length && (
                            <tr>
                               <td colSpan="7" className="empty-cell">
-                                 {gradeLoading
-                                    ? 'Chargement des notes…'
-                                    : !selectedEvaluation
-                                      ? 'Choisissez une évaluation pour afficher les notes à contrôler.'
-                                      : statusFilteredGrades.length
-                                        ? 'Aucun élève ne correspond à ce matricule.'
-                                        : `Aucune note au statut « ${formatGradeStatus(gradeStatusFilter).toLocaleLowerCase('fr')} » pour cette évaluation.`}
+                                 {gradeLoading ? (
+                                    <LoadingState message="Chargement des notes…" />
+                                 ) : !selectedEvaluation ? (
+                                    'Choisissez une évaluation pour afficher les notes à contrôler.'
+                                 ) : statusFilteredGrades.length ? (
+                                    'Aucun élève ne correspond à ce matricule.'
+                                 ) : (
+                                    `Aucune note au statut « ${formatGradeStatus(gradeStatusFilter).toLocaleLowerCase('fr')} » pour cette évaluation.`
+                                 )}
                               </td>
                            </tr>
                         )}

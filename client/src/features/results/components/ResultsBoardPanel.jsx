@@ -15,6 +15,7 @@ import { usePagination } from '../../../utils/usePagination.js';
 import { FileText, LockKeyhole, Printer, Search } from 'lucide-react';
 import { gradeStatusLabels } from '../../../shared/constants/labels.js';
 import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
+import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
 import { formatGradeStatus } from '../../../shared/utils/format.js';
 import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
@@ -468,9 +469,7 @@ function ResultsBoardPanel({
                </Typography>
             </Box>
             {loading ? (
-               <Typography sx={{ p: 3, color: 'text.secondary' }}>
-                  Chargement des résultats…
-               </Typography>
+               <LoadingState message="Chargement des résultats…" variant="table" rows={6} />
             ) : !displayedResults.length ? (
                <Typography sx={{ p: 3, color: 'text.secondary' }}>
                   {role === 'ENSEIGNANT'

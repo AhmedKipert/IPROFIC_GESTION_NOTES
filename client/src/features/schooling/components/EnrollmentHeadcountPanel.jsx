@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../../../api.js';
 import { UsersRound } from 'lucide-react';
+import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 
 function EnrollmentHeadcountPanel({ token }) {
    const [enrollments, setEnrollments] = useState([]);
@@ -167,7 +168,7 @@ function EnrollmentHeadcountPanel({ token }) {
                   </span>
                </div>
                {loading ? (
-                  <p className="headcount-empty">Chargement des effectifs…</p>
+                  <LoadingState message="Chargement des effectifs…" variant="list" rows={4} />
                ) : programGroups.length ? (
                   <div className="headcount-list">
                      {programGroups.map((group) => (
@@ -204,7 +205,7 @@ function EnrollmentHeadcountPanel({ token }) {
                   <span className="headcount-count">{classGroups.length}</span>
                </div>
                {loading ? (
-                  <p className="headcount-empty">Chargement des effectifs…</p>
+                  <LoadingState message="Chargement des effectifs…" variant="list" rows={4} />
                ) : classGroups.length ? (
                   <div className="headcount-list">
                      {classGroups.map((group) => (

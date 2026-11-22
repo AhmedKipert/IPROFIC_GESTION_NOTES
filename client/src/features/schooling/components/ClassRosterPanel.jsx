@@ -5,6 +5,7 @@ import { usePagination } from '../../../utils/usePagination.js';
 import { ArrowLeft, ArrowRight, School, Search } from 'lucide-react';
 import { MatriculeFilter } from '../../../shared/components/ui/MatriculeFilter.jsx';
 import { SortableHeader } from '../../../shared/components/ui/SortableHeader.jsx';
+import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 
 function ClassRosterPanel({ token }) {
    const [classes, setClasses] = useState([]);
@@ -328,9 +329,7 @@ function ClassRosterPanel({ token }) {
                </div>
             )}
             {loadingClasses && (
-               <div className="class-list-loading">
-                  <span /> Chargement des classes…
-               </div>
+               <LoadingState message="Chargement des classes…" variant="list" rows={4} />
             )}
             {selectedClass && (
                <>
@@ -396,11 +395,7 @@ function ClassRosterPanel({ token }) {
                            Recherchez par matricule ou triez avec les en-têtes.
                         </p>
                      </div>
-                     {loadingStudents && (
-                        <span className="class-loading">
-                           <span /> Chargement…
-                        </span>
-                     )}
+                     {loadingStudents && <LoadingState message="Chargement de la classe…" />}
                   </div>
                   <MatriculeFilter
                      id="class-roster-matricule"

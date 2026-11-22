@@ -3,6 +3,7 @@ import { apiRequest } from '../../../api.js';
 import { calculateGradeScore, isGradeEditable, pickPreferredEvaluation } from '../../../utils/gradeUtils.js';
 import { usePagination } from '../../../utils/usePagination.js';
 import { MatriculeFilter } from '../../../shared/components/ui/MatriculeFilter.jsx';
+import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 import { formatGradeStatus } from '../../../shared/utils/format.js';
 import { gradeStatusClass } from '../../../shared/utils/format.js';
 import { formatEvaluationStatus } from '../../../shared/utils/format.js';
@@ -497,9 +498,7 @@ function TeacherWorkspace({
                               />
                            </div>
                            {loadingRoster && (
-                              <p className="muted">
-                                 Chargement de la liste des élèves…
-                              </p>
+                              <LoadingState message="Chargement de la liste des élèves…" />
                            )}
                            <div className="table-wrap">
                               <table>
@@ -644,11 +643,13 @@ function TeacherWorkspace({
                                           <td
                                              colSpan="8"
                                              className="empty-cell">
-                                             {loadingRoster
-                                                ? 'Chargement de la liste…'
-                                                : roster.length
-                                                  ? 'Aucun élève ne correspond à ce matricule.'
-                                                  : 'Aucun élève avec inscription approuvée dans cette classe.'}
+                                             {loadingRoster ? (
+                                                <LoadingState message="Chargement de la liste…" />
+                                             ) : roster.length ? (
+                                                'Aucun élève ne correspond à ce matricule.'
+                                             ) : (
+                                                'Aucun élève avec inscription approuvée dans cette classe.'
+                                             )}
                                           </td>
                                        </tr>
                                     )}
