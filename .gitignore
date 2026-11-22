@@ -1,0 +1,33 @@
+# Dépendances
+node_modules/
+**/node_modules/
+
+# Secrets et variables d'environnement (ne jamais versionner)
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+
+# Builds
+dist/
+build/
+**/dist/
+**/build/
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Fichiers temporaires
+*.tmp
+*.swp
+*~
