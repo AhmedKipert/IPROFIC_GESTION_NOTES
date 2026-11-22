@@ -1,8 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+   Alert,
+   Avatar,
+   Box,
+   Button,
+   Chip,
+   MenuItem,
+   TextField,
+   Typography,
+} from '@mui/material';
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
-import { ArrowLeftRight, ArrowUpRight, Check, FileText, Plus, SlidersHorizontal } from 'lucide-react';
+import {
+   ArrowLeftRight,
+   ArrowUpRight,
+   Check,
+   FileText,
+   LockKeyhole,
+   Plus,
+   Send,
+   SlidersHorizontal,
+   X,
+} from 'lucide-react';
 import { DisclosureIcon } from '../../../shared/components/ui/DisclosureIcon.jsx';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
 import { ManagementTabs } from '../../../shared/components/ui/ManagementTabs.jsx';
@@ -13,6 +33,13 @@ import { gradeStatusClass } from '../../../shared/utils/format.js';
 import { formatEvaluationStatus } from '../../../shared/utils/format.js';
 import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
 import { formatEvaluationType } from '../../../shared/utils/format.js';
+
+const eyebrowSx = {
+   color: 'primary.main',
+   fontSize: 11,
+   fontWeight: 800,
+   letterSpacing: '.12em',
+};
 
 function StudiesPanel({ token, initialDataView = 'evaluations' }) {
    const [catalog, setCatalog] = useState({
@@ -560,85 +587,132 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
    });
 
    return (
-      <section className="studies-workspace">
+      <Box component="section" className="studies-workspace">
          {error && !activeForm && !gradeReviewTarget && !evaluationToClose && (
-            <p className="alert alert-error">{error}</p>
+            <Alert severity="error" sx={{ mb: 2 }}>
+               {error}
+            </Alert>
          )}
-         {notice && <p className="alert alert-success">{notice}</p>}
-         <div className="panel pedagogy-launcher">
-            <div className="pedagogy-launcher-heading">
-               <div>
-                  <p className="eyebrow">PÉDAGOGIE</p>
-                  <h3>Que souhaitez-vous gérer ?</h3>
-                  <p className="muted">
+         {notice && (
+            <Alert severity="success" role="status" sx={{ mb: 2 }}>
+               {notice}
+            </Alert>
+         )}
+         <Box className="panel pedagogy-launcher">
+            <Box className="pedagogy-launcher-heading">
+               <Box>
+                  <Typography component="p" sx={eyebrowSx}>
+                     PÉDAGOGIE
+                  </Typography>
+                  <Typography component="h3" sx={{ fontSize: 20, fontWeight: 800, letterSpacing: '-.035em' }}>
+                     Que souhaitez-vous gérer ?
+                  </Typography>
+                  <Typography component="p" className="muted">
                      Accédez directement aux réglages et aux créations
                      pédagogiques.
-                  </p>
-               </div>
-               <span className="pedagogy-action-count">5 actions</span>
-            </div>
-            <div className="pedagogy-action-grid">
-               <button
+                  </Typography>
+               </Box>
+               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Typography component="span" className="pedagogy-action-count">
+                     5 actions
+                  </Typography>
+                  <Avatar
+                     variant="rounded"
+                     sx={{ width: 42, height: 42, bgcolor: '#d6eee7', color: '#15574f', flexShrink: 0 }}>
+                     <SlidersHorizontal size={20} strokeWidth={1.7} />
+                  </Avatar>
+               </Box>
+            </Box>
+            <Box className="pedagogy-action-grid">
+               <Button
                   className="pedagogy-action"
                   onClick={() => setActiveForm('teacher')}>
-                  <span className="pedagogy-action-icon"><Plus size={20} strokeWidth={1.8} /></span>
-                  <span className="pedagogy-action-copy">
-                     <strong>Enseignant</strong>
-                     <small>Créer un compte enseignant</small>
-                  </span>
-                  <span className="pedagogy-action-arrow"><ArrowUpRight size={16} strokeWidth={2} /></span>
-               </button>
-               <button
+                  <Box component="span" className="pedagogy-action-icon">
+                     <Plus size={20} strokeWidth={1.8} />
+                  </Box>
+                  <Box component="span" className="pedagogy-action-copy">
+                     <Typography component="strong">Enseignant</Typography>
+                     <Typography component="small">
+                        Créer un compte enseignant
+                     </Typography>
+                  </Box>
+                  <Box component="span" className="pedagogy-action-arrow">
+                     <ArrowUpRight size={16} strokeWidth={2} />
+                  </Box>
+               </Button>
+               <Button
                   className="pedagogy-action"
                   onClick={() => {
                      setActiveDataView('subjects');
                      setActiveForm('subject');
                   }}>
-                  <span className="pedagogy-action-icon"><FileText size={20} strokeWidth={1.8} /></span>
-                  <span className="pedagogy-action-copy">
-                     <strong>Matière</strong>
-                     <small>Ajouter une matière</small>
-                  </span>
-                  <span className="pedagogy-action-arrow"><ArrowUpRight size={16} strokeWidth={2} /></span>
-               </button>
-               <button
+                  <Box component="span" className="pedagogy-action-icon">
+                     <FileText size={20} strokeWidth={1.8} />
+                  </Box>
+                  <Box component="span" className="pedagogy-action-copy">
+                     <Typography component="strong">Matière</Typography>
+                     <Typography component="small">Ajouter une matière</Typography>
+                  </Box>
+                  <Box component="span" className="pedagogy-action-arrow">
+                     <ArrowUpRight size={16} strokeWidth={2} />
+                  </Box>
+               </Button>
+               <Button
                   className="pedagogy-action"
                   onClick={() => {
                      setActiveDataView('settings');
                      setActiveForm('globalSettings');
                   }}>
-                  <span className="pedagogy-action-icon"><SlidersHorizontal size={20} strokeWidth={1.8} /></span>
-                  <span className="pedagogy-action-copy">
-                     <strong>Règles générales</strong>
-                     <small>Barème, seuil et calcul communs</small>
-                  </span>
-                  <span className="pedagogy-action-arrow"><ArrowUpRight size={16} strokeWidth={2} /></span>
-               </button>
-               <button
+                  <Box component="span" className="pedagogy-action-icon">
+                     <SlidersHorizontal size={20} strokeWidth={1.8} />
+                  </Box>
+                  <Box component="span" className="pedagogy-action-copy">
+                     <Typography component="strong">Règles générales</Typography>
+                     <Typography component="small">
+                        Barème, seuil et calcul communs
+                     </Typography>
+                  </Box>
+                  <Box component="span" className="pedagogy-action-arrow">
+                     <ArrowUpRight size={16} strokeWidth={2} />
+                  </Box>
+               </Button>
+               <Button
                   className="pedagogy-action"
                   onClick={() => setActiveForm('assignment')}>
-                  <span className="pedagogy-action-icon"><ArrowLeftRight size={20} strokeWidth={1.8} /></span>
-                  <span className="pedagogy-action-copy">
-                     <strong>Affectation</strong>
-                     <small>Associer enseignant et classe</small>
-                  </span>
-                  <span className="pedagogy-action-arrow"><ArrowUpRight size={16} strokeWidth={2} /></span>
-               </button>
-               <button
+                  <Box component="span" className="pedagogy-action-icon">
+                     <ArrowLeftRight size={20} strokeWidth={1.8} />
+                  </Box>
+                  <Box component="span" className="pedagogy-action-copy">
+                     <Typography component="strong">Affectation</Typography>
+                     <Typography component="small">
+                        Associer enseignant et classe
+                     </Typography>
+                  </Box>
+                  <Box component="span" className="pedagogy-action-arrow">
+                     <ArrowUpRight size={16} strokeWidth={2} />
+                  </Box>
+               </Button>
+               <Button
                   className="pedagogy-action pedagogy-action-primary"
                   onClick={() => {
                      setActiveDataView('evaluations');
                      setActiveForm('evaluation');
                   }}>
-                  <span className="pedagogy-action-icon"><Check size={20} strokeWidth={1.8} /></span>
-                  <span className="pedagogy-action-copy">
-                     <strong>Évaluation</strong>
-                     <small>Créer une nouvelle évaluation</small>
-                  </span>
-                  <span className="pedagogy-action-arrow"><ArrowUpRight size={16} strokeWidth={2} /></span>
-               </button>
-            </div>
-         </div>
+                  <Box component="span" className="pedagogy-action-icon">
+                     <Check size={20} strokeWidth={1.8} />
+                  </Box>
+                  <Box component="span" className="pedagogy-action-copy">
+                     <Typography component="strong">Évaluation</Typography>
+                     <Typography component="small">
+                        Créer une nouvelle évaluation
+                     </Typography>
+                  </Box>
+                  <Box component="span" className="pedagogy-action-arrow">
+                     <ArrowUpRight size={16} strokeWidth={2} />
+                  </Box>
+               </Button>
+            </Box>
+         </Box>
          {activeForm && activeForm !== 'evaluation' && (
             <ModalDialog
                eyebrow="GESTION PÉDAGOGIQUE"
@@ -651,339 +725,370 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                   }[activeForm]
                }
                onClose={() => setActiveForm('')}>
-               {error && <p className="alert alert-error">{error}</p>}
-               <div
+               {error && (
+                  <Alert severity="error" sx={{ mb: 2 }}>
+                     {error}
+                  </Alert>
+               )}
+               <Box
                   className="content-grid study-form-modal"
                   data-active-form={activeForm}>
-                  <div className="panel" data-form="teacher">
-                     <div className="panel-heading">
-                        <div>
-                           <p className="eyebrow">ÉQUIPE PÉDAGOGIQUE</p>
-                           <h3>Créer un enseignant</h3>
-                        </div>
-                     </div>
-                     <form
+                  <Box className="panel" data-form="teacher">
+                     <Box className="panel-heading">
+                        <Box>
+                           <Typography component="p" sx={eyebrowSx}>
+                              ÉQUIPE PÉDAGOGIQUE
+                           </Typography>
+                           <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                              Créer un enseignant
+                           </Typography>
+                        </Box>
+                     </Box>
+                     <Box
+                        component="form"
                         className="form-grid one-column"
                         onSubmit={createTeacher}>
-                        <label>
-                           Prénom
-                           <input
-                              value={teacherForm.firstName}
-                              onChange={(event) =>
-                                 setTeacherForm({
-                                    ...teacherForm,
-                                    firstName: event.target.value,
-                                 })
-                              }
-                              required
-                           />
-                        </label>
-                        <label>
-                           Nom
-                           <input
-                              value={teacherForm.lastName}
-                              onChange={(event) =>
-                                 setTeacherForm({
-                                    ...teacherForm,
-                                    lastName: event.target.value,
-                                 })
-                              }
-                              required
-                           />
-                        </label>
-                        <label>
-                           Email
-                           <input
-                              type="email"
-                              value={teacherForm.email}
-                              onChange={(event) =>
-                                 setTeacherForm({
-                                    ...teacherForm,
-                                    email: event.target.value,
-                                 })
-                              }
-                              required
-                           />
-                        </label>
-                        <label>
-                           Numéro de téléphone
-                           <input
-                              type="tel"
-                              autoComplete="tel"
-                              maxLength={30}
-                              placeholder="Indicatif pays et numéro"
-                              value={teacherForm.phone}
-                              onChange={(event) =>
-                                 setTeacherForm({
-                                    ...teacherForm,
-                                    phone: event.target.value,
-                                 })
-                              }
-                              required
-                           />
-                        </label>
+                        <TextField
+                           required
+                           size="small"
+                           fullWidth
+                           label="Prénom"
+                           value={teacherForm.firstName}
+                           onChange={(event) =>
+                              setTeacherForm({
+                                 ...teacherForm,
+                                 firstName: event.target.value,
+                              })
+                           }
+                        />
+                        <TextField
+                           required
+                           size="small"
+                           fullWidth
+                           label="Nom"
+                           value={teacherForm.lastName}
+                           onChange={(event) =>
+                              setTeacherForm({
+                                 ...teacherForm,
+                                 lastName: event.target.value,
+                              })
+                           }
+                        />
+                        <TextField
+                           required
+                           size="small"
+                           fullWidth
+                           type="email"
+                           label="Email"
+                           value={teacherForm.email}
+                           onChange={(event) =>
+                              setTeacherForm({
+                                 ...teacherForm,
+                                 email: event.target.value,
+                              })
+                           }
+                        />
+                        <TextField
+                           required
+                           size="small"
+                           fullWidth
+                           type="tel"
+                           label="Numéro de téléphone"
+                           placeholder="Indicatif pays et numéro"
+                           value={teacherForm.phone}
+                           onChange={(event) =>
+                              setTeacherForm({
+                                 ...teacherForm,
+                                 phone: event.target.value,
+                              })
+                           }
+                           inputProps={{ autoComplete: 'tel', maxLength: 30 }}
+                        />
                         {teacherTemporaryPassword && (
-                           <p className="alert alert-success">
+                           <Alert severity="success">
                               Mot de passe temporaire :{' '}
-                              <code className="temporary-password">
+                              <Box component="code" className="temporary-password">
                                  {teacherTemporaryPassword}
-                              </code>
-                           </p>
+                              </Box>
+                           </Alert>
                         )}
-                        <button
-                           className="button button-primary"
+                        <Button
+                           type="submit"
+                           variant="contained"
+                           startIcon={<Plus size={17} />}
                            disabled={busy}>
                            Créer le compte
-                        </button>
-                     </form>
-                  </div>
-                  <div className="panel" data-form="subject">
-                     <div className="panel-heading">
-                        <div>
-                           <p className="eyebrow">RÉFÉRENTIEL</p>
-                           <h3>Créer une matière</h3>
-                        </div>
-                     </div>
-                     <form
+                        </Button>
+                     </Box>
+                  </Box>
+                  <Box className="panel" data-form="subject">
+                     <Box className="panel-heading">
+                        <Box>
+                           <Typography component="p" sx={eyebrowSx}>
+                              RÉFÉRENTIEL
+                           </Typography>
+                           <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                              Créer une matière
+                           </Typography>
+                        </Box>
+                     </Box>
+                     <Box
+                        component="form"
                         className="form-grid one-column"
                         onSubmit={createSubject}>
-                        <label>
-                           Nom
-                           <input
-                              value={subjectForm.name}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    name: event.target.value,
-                                 })
-                              }
-                              required
-                           />
-                        </label>
-                        <label>
-                           Code
-                           <input
-                              value={subjectForm.code}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    code: event.target.value,
-                                 })
-                              }
-                              required
-                           />
-                        </label>
-                        <label>
-                           Description
-                           <input
-                              value={subjectForm.description}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    description: event.target.value,
-                                 })
-                              }
-                           />
-                        </label>
-                        <label>
-                           Année
-                           <select
-                              value={subjectForm.academicYear}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    academicYear: event.target.value,
-                                    level: '',
-                                 })
-                              }
-                              required>
-                              <option value="">Choisir</option>
-                              {catalog.years
-                                 .filter((year) => year.status !== 'CLOSED')
-                                 .map((year) => (
-                                    <option key={year._id} value={year._id}>
-                                       {year.label}
-                                    </option>
-                                 ))}
-                           </select>
-                        </label>
-                        <label>
-                           Programme
-                           <select
-                              value={subjectForm.program}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    program: event.target.value,
-                                    level: '',
-                                 })
-                              }
-                              required>
-                              <option value="">Choisir</option>
-                              {catalog.programs.map((item) => (
-                                 <option key={item._id} value={item._id}>
-                                    {item.name}
-                                 </option>
+                        <TextField
+                           required
+                           size="small"
+                           fullWidth
+                           label="Nom"
+                           value={subjectForm.name}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 name: event.target.value,
+                              })
+                           }
+                        />
+                        <TextField
+                           required
+                           size="small"
+                           fullWidth
+                           label="Code"
+                           value={subjectForm.code}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 code: event.target.value,
+                              })
+                           }
+                        />
+                        <TextField
+                           size="small"
+                           fullWidth
+                           label="Description"
+                           value={subjectForm.description}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 description: event.target.value,
+                              })
+                           }
+                        />
+                        <TextField
+                           select
+                           required
+                           size="small"
+                           fullWidth
+                           label="Année"
+                           value={subjectForm.academicYear}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 academicYear: event.target.value,
+                                 level: '',
+                              })
+                           }>
+                           <MenuItem value="">Choisir</MenuItem>
+                           {catalog.years
+                              .filter((year) => year.status !== 'CLOSED')
+                              .map((year) => (
+                                 <MenuItem key={year._id} value={year._id}>
+                                    {year.label}
+                                 </MenuItem>
                               ))}
-                           </select>
-                        </label>
-                        <label>
-                           Niveau
-                           <select
-                              value={subjectForm.level}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    level: event.target.value,
-                                 })
-                              }
-                              required>
-                              <option value="">Choisir</option>
-                              {levels.map((level) => (
-                                 <option key={level}>{level}</option>
-                              ))}
-                           </select>
-                        </label>
-                        <label>
-                           Classe à affecter (optionnel)
-                           <select
-                              value={subjectForm.classId}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    classId: event.target.value,
-                                 })
-                              }>
-                              <option value="">
-                                 Aucune affectation immédiate
-                              </option>
-                              {subjectClasses.map((item) => (
-                                 <option key={item._id} value={item._id}>
-                                    {item.name} · {item.level}
-                                 </option>
-                              ))}
-                           </select>
-                        </label>
-                        <label>
-                           Enseignant à affecter (optionnel)
-                           <select
-                              value={subjectForm.teacher}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    teacher: event.target.value,
-                                 })
-                              }>
-                              <option value="">Choisir un enseignant</option>
-                              {catalog.teachers.map((item) => (
-                                 <option key={item._id} value={item._id}>
-                                    {item.firstName} {item.lastName} ·{' '}
-                                    {item.email}
-                                 </option>
-                              ))}
-                           </select>
-                        </label>
-                        <label>
-                           Module
-                           <select
-                              value={subjectForm.module}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    module: event.target.value,
-                                 })
-                              }
-                              required>
-                              <option value="MODULE_1">Premier module</option>
-                              <option value="MODULE_2">Deuxième module</option>
-                           </select>
-                        </label>
-                        <label>
-                           Coefficient
-                           <input
-                              type="number"
-                              min="0.01"
-                              step="any"
-                              value={subjectForm.coefficient}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    coefficient: event.target.value,
-                                 })
-                              }
-                              required
-                           />
-                        </label>
-                        <label>
-                           Barème général appliqué
-                           <input
-                              value={
-                                 catalog.globalSettings?.resultScale ??
-                                 'À configurer dans le barème général'
-                              }
-                              readOnly
-                           />
-                        </label>
-                        <label>
-                           Calcul des évaluations
-                           <select
-                              value={subjectForm.evaluationMethod}
-                              onChange={(event) =>
-                                 setSubjectForm({
-                                    ...subjectForm,
-                                    evaluationMethod: event.target.value,
-                                 })
-                              }>
-                              <option value="ARITHMETIC_MEAN">
-                                 Moyenne arithmétique
-                              </option>
-                              <option value="WEIGHTED_MEAN">
-                                 Moyenne pondérée
-                              </option>
-                           </select>
-                        </label>
-                        <fieldset className="form-grid one-column">
-                           <legend>Pondération des composantes</legend>
-                           <div className="form-grid">
+                        </TextField>
+                        <TextField
+                           select
+                           required
+                           size="small"
+                           fullWidth
+                           label="Programme"
+                           value={subjectForm.program}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 program: event.target.value,
+                                 level: '',
+                              })
+                           }>
+                           <MenuItem value="">Choisir</MenuItem>
+                           {catalog.programs.map((item) => (
+                              <MenuItem key={item._id} value={item._id}>
+                                 {item.name}
+                              </MenuItem>
+                           ))}
+                        </TextField>
+                        <TextField
+                           select
+                           required
+                           size="small"
+                           fullWidth
+                           label="Niveau"
+                           value={subjectForm.level}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 level: event.target.value,
+                              })
+                           }>
+                           <MenuItem value="">Choisir</MenuItem>
+                           {levels.map((level) => (
+                              <MenuItem key={level} value={level}>
+                                 {level}
+                              </MenuItem>
+                           ))}
+                        </TextField>
+                        <TextField
+                           select
+                           size="small"
+                           fullWidth
+                           label="Classe à affecter (optionnel)"
+                           value={subjectForm.classId}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 classId: event.target.value,
+                              })
+                           }>
+                           <MenuItem value="">
+                              Aucune affectation immédiate
+                           </MenuItem>
+                           {subjectClasses.map((item) => (
+                              <MenuItem key={item._id} value={item._id}>
+                                 {item.name} · {item.level}
+                              </MenuItem>
+                           ))}
+                        </TextField>
+                        <TextField
+                           select
+                           size="small"
+                           fullWidth
+                           label="Enseignant à affecter (optionnel)"
+                           value={subjectForm.teacher}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 teacher: event.target.value,
+                              })
+                           }>
+                           <MenuItem value="">Choisir un enseignant</MenuItem>
+                           {catalog.teachers.map((item) => (
+                              <MenuItem key={item._id} value={item._id}>
+                                 {item.firstName} {item.lastName} · {item.email}
+                              </MenuItem>
+                           ))}
+                        </TextField>
+                        <TextField
+                           select
+                           required
+                           size="small"
+                           fullWidth
+                           label="Module"
+                           value={subjectForm.module}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 module: event.target.value,
+                              })
+                           }>
+                           <MenuItem value="MODULE_1">Premier module</MenuItem>
+                           <MenuItem value="MODULE_2">Deuxième module</MenuItem>
+                        </TextField>
+                        <TextField
+                           required
+                           size="small"
+                           fullWidth
+                           type="number"
+                           label="Coefficient"
+                           value={subjectForm.coefficient}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 coefficient: event.target.value,
+                              })
+                           }
+                           inputProps={{ min: 0.01, step: 'any' }}
+                        />
+                        <TextField
+                           size="small"
+                           fullWidth
+                           label="Barème général appliqué"
+                           value={
+                              catalog.globalSettings?.resultScale ??
+                              'À configurer dans le barème général'
+                           }
+                           inputProps={{ readOnly: true }}
+                        />
+                        <TextField
+                           select
+                           size="small"
+                           fullWidth
+                           label="Calcul des évaluations"
+                           value={subjectForm.evaluationMethod}
+                           onChange={(event) =>
+                              setSubjectForm({
+                                 ...subjectForm,
+                                 evaluationMethod: event.target.value,
+                              })
+                           }>
+                           <MenuItem value="ARITHMETIC_MEAN">
+                              Moyenne arithmétique
+                           </MenuItem>
+                           <MenuItem value="WEIGHTED_MEAN">
+                              Moyenne pondérée
+                           </MenuItem>
+                        </TextField>
+                        <Box component="fieldset" className="form-grid one-column">
+                           <Box component="legend" sx={{ fontWeight: 700 }}>
+                              Pondération des composantes
+                           </Box>
+                           <Box className="form-grid">
                               {[
                                  ['oralWeight', 'Oral'],
                                  ['writtenWeight', 'Écrit'],
                                  ['compositionWeight', 'Composition'],
                               ].map(([field, label]) => (
-                                 <label key={field}>
-                                    {label}
-                                    <input
-                                       type="number"
-                                       min="0.01"
-                                       step="any"
-                                       value={subjectForm[field]}
-                                       onChange={(event) =>
-                                          setSubjectForm({
-                                             ...subjectForm,
-                                             [field]: event.target.value,
-                                          })
-                                       }
-                                       required
-                                    />
-                                 </label>
+                                 <TextField
+                                    key={field}
+                                    required
+                                    size="small"
+                                    fullWidth
+                                    type="number"
+                                    label={label}
+                                    value={subjectForm[field]}
+                                    onChange={(event) =>
+                                       setSubjectForm({
+                                          ...subjectForm,
+                                          [field]: event.target.value,
+                                       })
+                                    }
+                                    inputProps={{ min: 0.01, step: 'any' }}
+                                 />
                               ))}
-                           </div>
-                        </fieldset>
-                        <button
-                           className="button button-primary"
+                           </Box>
+                        </Box>
+                        <Button
+                           type="submit"
+                           variant="contained"
+                           startIcon={<Plus size={17} />}
                            disabled={busy}>
                            Créer la matière et ses paramètres
-                        </button>
-                     </form>
-                  </div>
-                  <div className="panel" data-form="globalSettings">
-                     <div className="panel-heading">
-                        <div>
-                           <p className="eyebrow">ÉTABLISSEMENT</p>
-                           <h3>Barème commun à tous les niveaux</h3>
-                        </div>
-                     </div>
-                     <form
+                        </Button>
+                     </Box>
+                  </Box>
+                  <Box className="panel" data-form="globalSettings">
+                     <Box className="panel-heading">
+                        <Box>
+                           <Typography component="p" sx={eyebrowSx}>
+                              ÉTABLISSEMENT
+                           </Typography>
+                           <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                              Barème commun à tous les niveaux
+                           </Typography>
+                        </Box>
+                     </Box>
+                     <Box
+                        component="form"
                         className="form-grid one-column"
                         onSubmit={(event) => {
                            event.preventDefault();
@@ -1005,81 +1110,87 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                               'Règles générales enregistrées pour tout l’établissement.'
                            );
                         }}>
-                        <p className="form-note">
+                        <Typography component="p" className="form-note">
                            Cette valeur unique s’applique à toutes les matières,
                            tous les programmes et tous les niveaux.
-                        </p>
-                        <label>
-                           Barème général
-                           <input
-                              type="number"
-                              min="0.01"
-                              step="any"
-                              value={globalSettingsForm.resultScale}
-                              onChange={(event) =>
-                                 setGlobalSettingsForm({
-                                    ...globalSettingsForm,
-                                    resultScale: event.target.value,
-                                 })
-                              }
-                              required
-                           />
-                        </label>
-                        <label>
-                           Seuil d’admission
-                           <input
-                              type="number"
-                              min="0"
-                              step="any"
-                              value={globalSettingsForm.admissionThreshold}
-                              onChange={(event) =>
-                                 setGlobalSettingsForm({
-                                    ...globalSettingsForm,
-                                    admissionThreshold: event.target.value,
-                                 })
-                              }
-                              required
-                           />
-                        </label>
-                        <label>
-                           Calcul de la moyenne générale
-                           <select
-                              value={globalSettingsForm.overallMethod}
-                              onChange={(event) =>
-                                 setGlobalSettingsForm({
-                                    ...globalSettingsForm,
-                                    overallMethod: event.target.value,
-                                 })
-                              }
-                              required>
-                              <option value="WEIGHTED_MEAN">
-                                 Moyenne pondérée par les coefficients
-                              </option>
-                              <option value="ARITHMETIC_MEAN">
-                                 Moyenne arithmétique des matières
-                              </option>
-                           </select>
-                        </label>
-                        <p className="form-note">
+                        </Typography>
+                        <TextField
+                           required
+                           size="small"
+                           fullWidth
+                           type="number"
+                           label="Barème général"
+                           value={globalSettingsForm.resultScale}
+                           onChange={(event) =>
+                              setGlobalSettingsForm({
+                                 ...globalSettingsForm,
+                                 resultScale: event.target.value,
+                              })
+                           }
+                           inputProps={{ min: 0.01, step: 'any' }}
+                        />
+                        <TextField
+                           required
+                           size="small"
+                           fullWidth
+                           type="number"
+                           label="Seuil d’admission"
+                           value={globalSettingsForm.admissionThreshold}
+                           onChange={(event) =>
+                              setGlobalSettingsForm({
+                                 ...globalSettingsForm,
+                                 admissionThreshold: event.target.value,
+                              })
+                           }
+                           inputProps={{ min: 0, step: 'any' }}
+                        />
+                        <TextField
+                           select
+                           required
+                           size="small"
+                           fullWidth
+                           label="Calcul de la moyenne générale"
+                           value={globalSettingsForm.overallMethod}
+                           onChange={(event) =>
+                              setGlobalSettingsForm({
+                                 ...globalSettingsForm,
+                                 overallMethod: event.target.value,
+                              })
+                           }>
+                           <MenuItem value="WEIGHTED_MEAN">
+                              Moyenne pondérée par les coefficients
+                           </MenuItem>
+                           <MenuItem value="ARITHMETIC_MEAN">
+                              Moyenne arithmétique des matières
+                           </MenuItem>
+                        </TextField>
+                        <Typography component="p" className="form-note">
                            Pour un rattrapage validé, la moyenne finale est la
                            moyenne entre la moyenne générale et la moyenne des
                            notes de rattrapage.
-                        </p>
-                        <button
-                           className="button button-primary"
+                        </Typography>
+                        <Button
+                           type="submit"
+                           variant="contained"
+                           startIcon={<Check size={17} />}
                            disabled={busy}>
                            Enregistrer les règles générales
-                        </button>
-                     </form>
-                  </div>
-                  <div className="panel" data-form="assignment">
-                     <div className="panel-heading">
-                        <div>
-                           <p className="eyebrow">RESPONSABILITÉS</p>
-                           <h3>Affecter un enseignant</h3>
-                        </div>
-                     </div>
-                     <form
+                        </Button>
+                     </Box>
+                  </Box>
+                  <Box className="panel" data-form="assignment">
+                     <Box className="panel-heading">
+                        <Box>
+                           <Typography component="p" sx={eyebrowSx}>
+                              RESPONSABILITÉS
+                           </Typography>
+                           <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                              Affecter un enseignant
+                           </Typography>
+                        </Box>
+                     </Box>
+                     <Box
+                        component="form"
                         className="form-grid one-column"
                         onSubmit={(event) => {
                            event.preventDefault();
@@ -1090,114 +1201,120 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                               'Affectation créée.'
                            );
                         }}>
-                        <label>
-                           Enseignant · nom et adresse e-mail
-                           <select
-                              value={assignmentForm.teacher}
-                              onChange={(event) =>
-                                 setAssignmentForm({
-                                    ...assignmentForm,
-                                    teacher: event.target.value,
-                                 })
-                              }
-                              required>
-                              <option value="">Choisir</option>
-                              {catalog.teachers.map((item) => (
-                                 <option key={item._id} value={item._id}>
-                                    {item.firstName} {item.lastName} ·{' '}
-                                    {item.email}
-                                 </option>
+                        <TextField
+                           select
+                           required
+                           size="small"
+                           fullWidth
+                           label="Enseignant · nom et adresse e-mail"
+                           value={assignmentForm.teacher}
+                           onChange={(event) =>
+                              setAssignmentForm({
+                                 ...assignmentForm,
+                                 teacher: event.target.value,
+                              })
+                           }>
+                           <MenuItem value="">Choisir</MenuItem>
+                           {catalog.teachers.map((item) => (
+                              <MenuItem key={item._id} value={item._id}>
+                                 {item.firstName} {item.lastName} · {item.email}
+                              </MenuItem>
+                           ))}
+                        </TextField>
+                        <TextField
+                           select
+                           required
+                           size="small"
+                           fullWidth
+                           label="Année"
+                           value={assignmentForm.academicYear}
+                           onChange={(event) =>
+                              setAssignmentForm({
+                                 ...assignmentForm,
+                                 academicYear: event.target.value,
+                                 class: '',
+                              })
+                           }>
+                           <MenuItem value="">Choisir</MenuItem>
+                           {catalog.years
+                              .filter((year) => year.status !== 'CLOSED')
+                              .map((year) => (
+                                 <MenuItem key={year._id} value={year._id}>
+                                    {year.label}
+                                 </MenuItem>
                               ))}
-                           </select>
-                        </label>
-                        <label>
-                           Année
-                           <select
-                              value={assignmentForm.academicYear}
-                              onChange={(event) =>
-                                 setAssignmentForm({
-                                    ...assignmentForm,
-                                    academicYear: event.target.value,
-                                    class: '',
-                                 })
-                              }
-                              required>
-                              <option value="">Choisir</option>
-                              {catalog.years
-                                 .filter((year) => year.status !== 'CLOSED')
-                                 .map((year) => (
-                                    <option key={year._id} value={year._id}>
-                                       {year.label}
-                                    </option>
-                                 ))}
-                           </select>
-                        </label>
-                        <label>
-                           Programme
-                           <select
-                              value={assignmentForm.program}
-                              onChange={(event) =>
-                                 setAssignmentForm({
-                                    ...assignmentForm,
-                                    program: event.target.value,
-                                    class: '',
-                                 })
-                              }
-                              required>
-                              <option value="">Choisir</option>
-                              {catalog.programs.map((item) => (
-                                 <option key={item._id} value={item._id}>
-                                    {item.name}
-                                 </option>
-                              ))}
-                           </select>
-                        </label>
-                        <label>
-                           Classe
-                           <select
-                              value={assignmentForm.class}
-                              onChange={(event) =>
-                                 setAssignmentForm({
-                                    ...assignmentForm,
-                                    class: event.target.value,
-                                 })
-                              }
-                              required>
-                              <option value="">Choisir</option>
-                              {assignmentClasses.map((item) => (
-                                 <option key={item._id} value={item._id}>
-                                    {item.name} · {item.level}
-                                 </option>
-                              ))}
-                           </select>
-                        </label>
-                        <label>
-                           Matière
-                           <select
-                              value={assignmentForm.subject}
-                              onChange={(event) =>
-                                 setAssignmentForm({
-                                    ...assignmentForm,
-                                    subject: event.target.value,
-                                 })
-                              }
-                              required>
-                              <option value="">Choisir</option>
-                              {activeSubjects.map((item) => (
-                                 <option key={item._id} value={item._id}>
-                                    {item.name}
-                                 </option>
-                              ))}
-                           </select>
-                        </label>
-                        <button
-                           className="button button-primary"
+                        </TextField>
+                        <TextField
+                           select
+                           required
+                           size="small"
+                           fullWidth
+                           label="Programme"
+                           value={assignmentForm.program}
+                           onChange={(event) =>
+                              setAssignmentForm({
+                                 ...assignmentForm,
+                                 program: event.target.value,
+                                 class: '',
+                              })
+                           }>
+                           <MenuItem value="">Choisir</MenuItem>
+                           {catalog.programs.map((item) => (
+                              <MenuItem key={item._id} value={item._id}>
+                                 {item.name}
+                              </MenuItem>
+                           ))}
+                        </TextField>
+                        <TextField
+                           select
+                           required
+                           size="small"
+                           fullWidth
+                           label="Classe"
+                           value={assignmentForm.class}
+                           onChange={(event) =>
+                              setAssignmentForm({
+                                 ...assignmentForm,
+                                 class: event.target.value,
+                              })
+                           }>
+                           <MenuItem value="">Choisir</MenuItem>
+                           {assignmentClasses.map((item) => (
+                              <MenuItem key={item._id} value={item._id}>
+                                 {item.name} · {item.level}
+                              </MenuItem>
+                           ))}
+                        </TextField>
+                        <TextField
+                           select
+                           required
+                           size="small"
+                           fullWidth
+                           label="Matière"
+                           value={assignmentForm.subject}
+                           onChange={(event) =>
+                              setAssignmentForm({
+                                 ...assignmentForm,
+                                 subject: event.target.value,
+                              })
+                           }>
+                           <MenuItem value="">Choisir</MenuItem>
+                           {activeSubjects.map((item) => (
+                              <MenuItem key={item._id} value={item._id}>
+                                 {item.name}
+                              </MenuItem>
+                           ))}
+                        </TextField>
+                        <Button
+                           type="submit"
+                           variant="contained"
+                           startIcon={<ArrowLeftRight size={17} />}
                            disabled={busy}>
                            Créer l’affectation
-                        </button>
-                     </form>
-                  </div>
-               </div>
+                        </Button>
+                     </Box>
+                  </Box>
+               </Box>
             </ModalDialog>
          )}
 
@@ -1233,7 +1350,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                },
             ]}
          />
-         <div className="content-grid study-data-grid">
+         <Box className="content-grid study-data-grid">
             <details
                className="panel data-disclosure"
                open={activeDataView === 'subjects'}>
@@ -1245,13 +1362,17 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      {catalog.subjects.length === 1 ? '' : 's'}
                   </small>
                </summary>
-               <div className="disclosure-content">
-                  <div className="panel-heading">
-                     <div>
-                        <p className="eyebrow">CATALOGUE</p>
-                        <h3>Matières</h3>
-                     </div>
-                  </div>
+               <Box className="disclosure-content">
+                  <Box className="panel-heading">
+                     <Box>
+                        <Typography component="p" sx={eyebrowSx}>
+                           CATALOGUE
+                        </Typography>
+                        <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                           Matières
+                        </Typography>
+                     </Box>
+                  </Box>
                   <div className="table-wrap">
                      <table>
                         <thead>
@@ -1268,15 +1389,16 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                                  <td>{subject.name}</td>
                                  <td>{subject.code}</td>
                                  <td>
-                                    <span
-                                       className={`status-pill ${subject.isActive ? 'status-active' : 'status-muted'}`}>
-                                       {subject.isActive
-                                          ? 'Active'
-                                          : 'Inactive'}
-                                    </span>
+                                    <Chip
+                                       size="small"
+                                       variant="outlined"
+                                       className={`status-pill ${subject.isActive ? 'status-active' : 'status-muted'}`}
+                                       label={subject.isActive ? 'Active' : 'Inactive'}
+                                    />
                                  </td>
                                  <td>
-                                    <button
+                                    <Button
+                                       size="small"
                                        className="text-button"
                                        disabled={busy}
                                        onClick={() =>
@@ -1292,7 +1414,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                                        {subject.isActive
                                           ? 'Désactiver'
                                           : 'Activer'}
-                                    </button>
+                                    </Button>
                                  </td>
                               </tr>
                            ))}
@@ -1307,7 +1429,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      </table>
                   </div>
                   <Pagination pagination={subjectsPagination} label="matières" />
-               </div>
+               </Box>
             </details>
             <details
                className="panel data-disclosure"
@@ -1320,13 +1442,17 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      {catalog.configurations.length === 1 ? '' : 's'}
                   </small>
                </summary>
-               <div className="disclosure-content">
-                  <div className="panel-heading">
-                     <div>
-                        <p className="eyebrow">CATALOGUE</p>
-                        <h3>Paramètres des matières</h3>
-                     </div>
-                  </div>
+               <Box className="disclosure-content">
+                  <Box className="panel-heading">
+                     <Box>
+                        <Typography component="p" sx={eyebrowSx}>
+                           CATALOGUE
+                        </Typography>
+                        <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                           Paramètres des matières
+                        </Typography>
+                     </Box>
+                  </Box>
                   <div className="table-wrap">
                      <table>
                         <thead>
@@ -1383,7 +1509,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      </table>
                   </div>
                   <Pagination pagination={configurationsPagination} label="paramètres" />
-               </div>
+               </Box>
             </details>
             <details
                className="panel data-disclosure"
@@ -1395,17 +1521,21 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      {catalog.globalSettings ? '1 paramètre' : 'Non configuré'}
                   </small>
                </summary>
-               <div className="disclosure-content">
-                  <div className="panel-heading">
-                     <div>
-                        <p className="eyebrow">CATALOGUE</p>
-                        <h3>Barème et règles communs</h3>
-                     </div>
-                  </div>
-                  <p className="form-note">
+               <Box className="disclosure-content">
+                  <Box className="panel-heading">
+                     <Box>
+                        <Typography component="p" sx={eyebrowSx}>
+                           CATALOGUE
+                        </Typography>
+                        <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                           Barème et règles communs
+                        </Typography>
+                     </Box>
+                  </Box>
+                  <Typography component="p" className="form-note">
                      Ce réglage s’applique à toutes les classes, tous les
                      programmes et tous les niveaux.
-                  </p>
+                  </Typography>
                   <div className="table-wrap">
                      <table>
                         <thead>
@@ -1430,13 +1560,14 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                                        : 'Pondérée'}
                                  </td>
                                  <td>
-                                    <button
+                                    <Button
+                                       size="small"
                                        className="text-button"
                                        onClick={() =>
                                           setActiveForm('globalSettings')
                                        }>
                                        Modifier
-                                    </button>
+                                    </Button>
                                  </td>
                               </tr>
                            ) : (
@@ -1450,24 +1581,33 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                         </tbody>
                      </table>
                   </div>
-               </div>
+               </Box>
             </details>
-         </div>
+         </Box>
 
          {activeForm === 'evaluation' && (
             <ModalDialog
                eyebrow="ÉVALUATIONS"
                title="Créer une évaluation"
                onClose={() => setActiveForm('')}>
-               <div className="panel">
-                  {error && <p className="alert alert-error">{error}</p>}
-                  <div className="panel-heading">
-                     <div>
-                        <p className="eyebrow">ÉVALUATIONS</p>
-                        <h3>Créer une évaluation</h3>
-                     </div>
-                  </div>
-                  <form
+               <Box className="panel">
+                  {error && (
+                     <Alert severity="error" sx={{ mb: 2 }}>
+                        {error}
+                     </Alert>
+                  )}
+                  <Box className="panel-heading">
+                     <Box>
+                        <Typography component="p" sx={eyebrowSx}>
+                           ÉVALUATIONS
+                        </Typography>
+                        <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                           Créer une évaluation
+                        </Typography>
+                     </Box>
+                  </Box>
+                  <Box
+                     component="form"
                      className="form-grid"
                      onSubmit={(event) => {
                         event.preventDefault();
@@ -1481,95 +1621,102 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                            'Évaluation créée avec le barème général.'
                         );
                      }}>
-                     <label>
-                        Affectation
-                        <select
-                           value={evaluationForm.assignment}
-                           onChange={(event) =>
-                              setEvaluationForm({
-                                 ...evaluationForm,
-                                 assignment: event.target.value,
-                              })
-                           }
-                           required>
-                           <option value="">Choisir</option>
-                           {catalog.assignments.map((item) => (
-                              <option key={item._id} value={item._id}>
-                                 {item.subject?.name} · {item.class?.name} ·{' '}
-                                 {item.teacher?.firstName}{' '}
-                                 {item.teacher?.lastName} ·{' '}
-                                 {item.teacher?.email}
-                              </option>
-                           ))}
-                        </select>
-                     </label>
-                     <label>
-                        Nom
-                        <input
-                           value={evaluationForm.name}
-                           onChange={(event) =>
-                              setEvaluationForm({
-                                 ...evaluationForm,
-                                 name: event.target.value,
-                              })
-                           }
-                           required
-                        />
-                     </label>
-                     <label>
-                        Type d’évaluation
-                        <select
-                           value={evaluationForm.type}
-                           onChange={(event) =>
-                              setEvaluationForm({
-                                 ...evaluationForm,
-                                 type: event.target.value,
-                              })
-                           }>
-                           <option value="NORMAL">Évaluation principale</option>
-                           <option value="RETAKE">Rattrapage</option>
-                        </select>
-                     </label>
-                     <label>
-                        Module
-                        <select
-                           value={evaluationForm.period}
-                           onChange={(event) =>
-                              setEvaluationForm({
-                                 ...evaluationForm,
-                                 period: event.target.value,
-                              })
-                           }
-                           required>
-                           <option value="MODULE_1">Premier module</option>
-                           <option value="MODULE_2">Deuxième module</option>
-                        </select>
-                     </label>
-                     <label>
-                        Poids
-                        <input
-                           type="number"
-                           min="0.01"
-                           step="any"
-                           value={evaluationForm.weight}
-                           onChange={(event) =>
-                              setEvaluationForm({
-                                 ...evaluationForm,
-                                 weight: event.target.value,
-                              })
-                           }
-                           required
-                        />
-                     </label>
-                     <p className="form-note span-2 evaluation-structure-note">
+                     <TextField
+                        select
+                        required
+                        size="small"
+                        fullWidth
+                        label="Affectation"
+                        value={evaluationForm.assignment}
+                        onChange={(event) =>
+                           setEvaluationForm({
+                              ...evaluationForm,
+                              assignment: event.target.value,
+                           })
+                        }>
+                        <MenuItem value="">Choisir</MenuItem>
+                        {catalog.assignments.map((item) => (
+                           <MenuItem key={item._id} value={item._id}>
+                              {item.subject?.name} · {item.class?.name} ·{' '}
+                              {item.teacher?.firstName} {item.teacher?.lastName} ·{' '}
+                              {item.teacher?.email}
+                           </MenuItem>
+                        ))}
+                     </TextField>
+                     <TextField
+                        required
+                        size="small"
+                        fullWidth
+                        label="Nom"
+                        value={evaluationForm.name}
+                        onChange={(event) =>
+                           setEvaluationForm({
+                              ...evaluationForm,
+                              name: event.target.value,
+                           })
+                        }
+                     />
+                     <TextField
+                        select
+                        size="small"
+                        fullWidth
+                        label="Type d’évaluation"
+                        value={evaluationForm.type}
+                        onChange={(event) =>
+                           setEvaluationForm({
+                              ...evaluationForm,
+                              type: event.target.value,
+                           })
+                        }>
+                        <MenuItem value="NORMAL">Évaluation principale</MenuItem>
+                        <MenuItem value="RETAKE">Rattrapage</MenuItem>
+                     </TextField>
+                     <TextField
+                        select
+                        required
+                        size="small"
+                        fullWidth
+                        label="Module"
+                        value={evaluationForm.period}
+                        onChange={(event) =>
+                           setEvaluationForm({
+                              ...evaluationForm,
+                              period: event.target.value,
+                           })
+                        }>
+                        <MenuItem value="MODULE_1">Premier module</MenuItem>
+                        <MenuItem value="MODULE_2">Deuxième module</MenuItem>
+                     </TextField>
+                     <TextField
+                        required
+                        size="small"
+                        fullWidth
+                        type="number"
+                        label="Poids"
+                        value={evaluationForm.weight}
+                        onChange={(event) =>
+                           setEvaluationForm({
+                              ...evaluationForm,
+                              weight: event.target.value,
+                           })
+                        }
+                        inputProps={{ min: 0.01, step: 'any' }}
+                     />
+                     <Typography
+                        component="p"
+                        className="form-note span-2 evaluation-structure-note">
                         Chaque module comprend une évaluation principale et peut
                         avoir son propre rattrapage.
-                     </p>
-                     <button className="button button-primary" disabled={busy}>
+                     </Typography>
+                     <Button
+                        type="submit"
+                        variant="contained"
+                        startIcon={<Plus size={17} />}
+                        disabled={busy}>
                         Créer l’évaluation
-                     </button>
-                  </form>
-               </div>
+                     </Button>
+                  </Box>
+               </Box>
             </ModalDialog>
          )}
 
@@ -1584,13 +1731,17 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                   {catalog.evaluations.length === 1 ? '' : 's'}
                </small>
             </summary>
-            <div className="disclosure-content">
-               <div className="panel-heading">
-                  <div>
-                     <p className="eyebrow">CATALOGUE</p>
-                     <h3>Évaluations · suivi et clôture</h3>
-                  </div>
-               </div>
+            <Box className="disclosure-content">
+               <Box className="panel-heading">
+                  <Box>
+                     <Typography component="p" sx={eyebrowSx}>
+                        CATALOGUE
+                     </Typography>
+                     <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                        Évaluations · suivi et clôture
+                     </Typography>
+                  </Box>
+               </Box>
                <div className="table-wrap">
                   <table>
                      <thead>
@@ -1608,34 +1759,40 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                               <td>
                                  {formatEvaluationPeriod(item.period)} ·{' '}
                                  {formatEvaluationType(item.type)}
-                                 <small className="table-subtitle">
+                                 <Typography component="small" className="table-subtitle">
                                     {item.name}
-                                 </small>
+                                 </Typography>
                               </td>
                               <td>
                                  {item.assignment?.teacher?.firstName}{' '}
                                  {item.assignment?.teacher?.lastName}
-                                 <small className="table-subtitle">
+                                 <Typography component="small" className="table-subtitle">
                                     {item.assignment?.teacher?.email}
-                                 </small>
+                                 </Typography>
                               </td>
                               <td>{item.assignment?.class?.name}</td>
                               <td>
-                                 <span
-                                    className={`status-pill ${item.status === 'OPEN' ? 'status-active' : 'status-muted'}`}>
-                                    {formatEvaluationStatus(item.status)}
-                                 </span>
+                                 <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    className={`status-pill ${item.status === 'OPEN' ? 'status-active' : 'status-muted'}`}
+                                    label={formatEvaluationStatus(item.status)}
+                                 />
                               </td>
                               <td>
                                  {item.status === 'OPEN' ? (
-                                    <button
+                                    <Button
+                                       size="small"
                                        className="text-button danger-text"
+                                       startIcon={<LockKeyhole size={15} />}
                                        disabled={busy}
                                        onClick={() => closeEvaluation(item)}>
                                        Clôturer
-                                    </button>
+                                    </Button>
                                  ) : (
-                                    <span className="muted">Clôturée</span>
+                                    <Typography component="span" className="muted">
+                                       Clôturée
+                                    </Typography>
                                  )}
                               </td>
                            </tr>
@@ -1651,7 +1808,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                   </table>
                </div>
                <Pagination pagination={evaluationsPagination} label="évaluations" />
-            </div>
+            </Box>
          </details>
 
          <details
@@ -1664,33 +1821,39 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                   {grades.length} note{grades.length === 1 ? '' : 's'}
                </small>
             </summary>
-            <div className="disclosure-content">
-               <div className="panel-heading">
-                  <div>
-                     <p className="eyebrow">SUIVI DES NOTES</p>
-                     <h3>Contrôler les notes</h3>
-                     <p className="muted">
+            <Box className="disclosure-content">
+               <Box className="panel-heading">
+                  <Box>
+                     <Typography component="p" sx={eyebrowSx}>
+                        SUIVI DES NOTES
+                     </Typography>
+                     <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                        Contrôler les notes
+                     </Typography>
+                     <Typography component="p" className="muted">
                         Choisissez une évaluation, vérifiez les notes soumises,
                         puis validez-les ou demandez une correction. Une note
                         validée devient définitive et ne peut être modifiée que
                         sur demande.
-                     </p>
-                  </div>
-                  <div className="table-actions">
+                     </Typography>
+                  </Box>
+                  <Box className="table-actions">
                      {gradeClassFilter && (
-                        <button
-                           className="button button-secondary"
+                        <Button
+                           variant="outlined"
                            type="button"
+                           startIcon={<Check size={16} />}
                            disabled={bulkReviewing || gradeLoading}
                            onClick={reviewClassGrades}>
                            {bulkReviewing
                               ? 'Validation…'
                               : 'Valider toute la classe'}
-                        </button>
+                        </Button>
                      )}
-                     <button
-                        className="button button-primary"
+                     <Button
+                        variant="contained"
                         type="button"
+                        startIcon={<Check size={16} />}
                         disabled={
                            bulkReviewing ||
                            gradeLoading ||
@@ -1702,14 +1865,14 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                         {bulkReviewing
                            ? 'Validation…'
                            : `Tout valider (${visibleGrades.filter((grade) => grade.status === 'SUBMITTED').length})`}
-                     </button>
-                  </div>
-               </div>
-               <div
+                     </Button>
+                  </Box>
+               </Box>
+               <Box
                   className="grade-workflow-summary"
                   aria-label="État des notes">
                   {gradeCounts.map(({ status, count }) => (
-                     <button
+                     <Button
                         type="button"
                         key={status}
                         className={
@@ -1718,11 +1881,13 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                         aria-pressed={gradeStatusFilter === status}
                         disabled={!selectedEvaluation || gradeLoading}
                         onClick={() => setGradeStatusFilter(status)}>
-                        <strong>{count}</strong>
-                        <span>{formatGradeStatus(status)}</span>
-                     </button>
+                        <Typography component="strong">{count}</Typography>
+                        <Typography component="span">
+                           {formatGradeStatus(status)}
+                        </Typography>
+                     </Button>
                   ))}
-               </div>
+               </Box>
                <details className="grade-filter-panel">
                   <summary>
                      <DisclosureIcon />
@@ -1733,87 +1898,94 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                            : `${catalog.evaluations.length} évaluations disponibles`}
                      </small>
                   </summary>
-                  <div className="grade-filter-grid">
-                     <label>
-                        Classe
-                        <select
-                           value={gradeClassFilter}
-                           onChange={(event) => {
-                              setGradeClassFilter(event.target.value);
-                              loadGrades('');
-                           }}>
-                           <option value="">Toutes les classes</option>
-                           {gradeFilterClasses.map((item) => (
-                              <option key={item._id} value={item._id}>
-                                 {item.name} · {item.level || 'Niveau'}
-                              </option>
-                           ))}
-                        </select>
-                     </label>
-                     <label>
-                        Module
-                        <select
-                           value={gradeModuleFilter}
-                           onChange={(event) => {
-                              setGradeModuleFilter(event.target.value);
-                              loadGrades('');
-                           }}>
-                           <option value="">Tous les modules</option>
-                           <option value="MODULE_1">Module 1</option>
-                           <option value="MODULE_2">Module 2</option>
-                        </select>
-                     </label>
-                     <label>
-                        Matière
-                        <select
-                           value={gradeSubjectFilter}
-                           onChange={(event) => {
-                              setGradeSubjectFilter(event.target.value);
-                              loadGrades('');
-                           }}>
-                           <option value="">Toutes les matières</option>
-                           {gradeFilterSubjects.map((item) => (
-                              <option key={item._id} value={item._id}>
-                                 {item.name}
-                              </option>
-                           ))}
-                        </select>
-                     </label>
-                     <label>
-                        Enseignant
-                        <select
-                           value={gradeTeacherFilter}
-                           onChange={(event) => {
-                              setGradeTeacherFilter(event.target.value);
-                              loadGrades('');
-                           }}>
-                           <option value="">Tous les enseignants</option>
-                           {gradeFilterTeachers.map((item) => (
-                              <option key={item._id} value={item._id}>
-                                 {item.firstName} {item.lastName} · {item.email}
-                              </option>
-                           ))}
-                        </select>
-                     </label>
-                  </div>
+                  <Box className="grade-filter-grid">
+                     <TextField
+                        select
+                        size="small"
+                        fullWidth
+                        label="Classe"
+                        value={gradeClassFilter}
+                        onChange={(event) => {
+                           setGradeClassFilter(event.target.value);
+                           loadGrades('');
+                        }}>
+                        <MenuItem value="">Toutes les classes</MenuItem>
+                        {gradeFilterClasses.map((item) => (
+                           <MenuItem key={item._id} value={item._id}>
+                              {item.name} · {item.level || 'Niveau'}
+                           </MenuItem>
+                        ))}
+                     </TextField>
+                     <TextField
+                        select
+                        size="small"
+                        fullWidth
+                        label="Module"
+                        value={gradeModuleFilter}
+                        onChange={(event) => {
+                           setGradeModuleFilter(event.target.value);
+                           loadGrades('');
+                        }}>
+                        <MenuItem value="">Tous les modules</MenuItem>
+                        <MenuItem value="MODULE_1">Module 1</MenuItem>
+                        <MenuItem value="MODULE_2">Module 2</MenuItem>
+                     </TextField>
+                     <TextField
+                        select
+                        size="small"
+                        fullWidth
+                        label="Matière"
+                        value={gradeSubjectFilter}
+                        onChange={(event) => {
+                           setGradeSubjectFilter(event.target.value);
+                           loadGrades('');
+                        }}>
+                        <MenuItem value="">Toutes les matières</MenuItem>
+                        {gradeFilterSubjects.map((item) => (
+                           <MenuItem key={item._id} value={item._id}>
+                              {item.name}
+                           </MenuItem>
+                        ))}
+                     </TextField>
+                     <TextField
+                        select
+                        size="small"
+                        fullWidth
+                        label="Enseignant"
+                        value={gradeTeacherFilter}
+                        onChange={(event) => {
+                           setGradeTeacherFilter(event.target.value);
+                           loadGrades('');
+                        }}>
+                        <MenuItem value="">Tous les enseignants</MenuItem>
+                        {gradeFilterTeachers.map((item) => (
+                           <MenuItem key={item._id} value={item._id}>
+                              {item.firstName} {item.lastName} · {item.email}
+                           </MenuItem>
+                        ))}
+                     </TextField>
+                  </Box>
                </details>
-               <label className="study-grade-select">
-                  Évaluation
-                  <select
+               <Box className="study-grade-select">
+                  <TextField
+                     select
+                     size="small"
+                     fullWidth
                      className="evaluation-select"
+                     label="Évaluation"
                      value={selectedEvaluation}
                      onChange={(event) => loadGrades(event.target.value)}>
-                     <option value="">Choisir une évaluation</option>
+                     <MenuItem value="">Choisir une évaluation</MenuItem>
                      {filteredGradeEvaluations.map((item) => (
-                        <option key={item._id} value={item._id}>
+                        <MenuItem key={item._id} value={item._id}>
                            {item.assignment?.class?.name || 'Classe'} ·{' '}
                            {item.assignment?.subject?.name || 'Matière'} ·{' '}
                            {formatEvaluationPeriod(item.period)} ·{' '}
                            {formatEvaluationType(item.type)} · {item.name}
-                        </option>
+                        </MenuItem>
                      ))}
-                  </select>
-               </label>
+                  </TextField>
+               </Box>
                <MatriculeFilter
                   id="studies-grade-matricule"
                   value={gradeMatriculeFilter}
@@ -1847,16 +2019,20 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                               <td>{grade.components?.composition ?? '—'}</td>
                               <td>{grade.score ?? '—'}</td>
                               <td>
-                                 <span
-                                    className={`status-pill ${gradeStatusClass(grade.status)}`}>
-                                    {formatGradeStatus(grade.status)}
-                                 </span>
+                                 <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    className={`status-pill ${gradeStatusClass(grade.status)}`}
+                                    label={formatGradeStatus(grade.status)}
+                                 />
                               </td>
                               <td>
                                  {grade.status === 'SUBMITTED' ? (
-                                    <div className="table-actions">
-                                       <button
+                                    <Box className="table-actions">
+                                       <Button
+                                          size="small"
                                           className="text-button"
+                                          startIcon={<Check size={15} />}
                                           disabled={busyGradeId === grade._id}
                                           onClick={() =>
                                              review(grade, 'VALIDATED')
@@ -1864,37 +2040,45 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                                           {busyGradeId === grade._id
                                              ? 'Traitement…'
                                              : 'Valider la note'}
-                                       </button>
-                                       <button
+                                       </Button>
+                                       <Button
+                                          size="small"
                                           className="text-button danger-text"
+                                          startIcon={<X size={15} />}
                                           disabled={busyGradeId === grade._id}
                                           onClick={() =>
                                              review(grade, 'NEEDS_CORRECTION')
                                           }>
                                           Demander une correction
-                                       </button>
-                                    </div>
+                                       </Button>
+                                    </Box>
                                  ) : grade.status === 'VALIDATED' ? (
-                                    <button
+                                    <Button
+                                       size="small"
                                        className="text-button"
+                                       startIcon={<LockKeyhole size={15} />}
                                        disabled={busyGradeId === grade._id}
                                        onClick={() => lock(grade)}>
                                        {busyGradeId === grade._id
                                           ? 'Traitement…'
                                           : 'Verrouiller la note'}
-                                    </button>
+                                    </Button>
                                  ) : grade.status === 'LOCKED' ? (
-                                    <button
+                                    <Button
+                                       size="small"
                                        className="text-button danger-text"
+                                       startIcon={<Send size={15} />}
                                        disabled={busyGradeId === grade._id}
                                        onClick={() => {
                                           setGradeReviewTarget(grade);
                                           setGradeReviewReason('');
                                        }}>
                                        Demander une modification
-                                    </button>
+                                    </Button>
                                  ) : (
-                                    <span className="muted">—</span>
+                                    <Typography component="span" className="muted">
+                                       —
+                                    </Typography>
                                  )}
                               </td>
                            </tr>
@@ -1918,7 +2102,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                   </table>
                </div>
                <Pagination pagination={gradesPagination} label="notes" />
-            </div>
+            </Box>
          </details>
          {gradeReviewTarget && (
             <ModalDialog
@@ -1929,8 +2113,13 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      : 'Demander une correction'
                }
                onClose={() => setGradeReviewTarget(null)}>
-               {error && <p className="alert alert-error">{error}</p>}
-               <form
+               {error && (
+                  <Alert severity="error" sx={{ mb: 2 }}>
+                     {error}
+                  </Alert>
+               )}
+               <Box
+                  component="form"
                   className="form-grid one-column"
                   onSubmit={(event) => {
                      event.preventDefault();
@@ -1953,37 +2142,41 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                         gradeReviewReason.trim()
                      );
                   }}>
-                  <p className="muted">
+                  <Typography component="p" className="muted">
                      Élève : {gradeReviewTarget.enrollment?.student?.firstName}{' '}
                      {gradeReviewTarget.enrollment?.student?.lastName} ·{' '}
                      {gradeReviewTarget.enrollment?.student?.matricule}
-                  </p>
-                  <label>
-                     Motif obligatoire
-                     <textarea
-                        value={gradeReviewReason}
-                        onChange={(event) =>
-                           setGradeReviewReason(event.target.value)
-                        }
-                        maxLength="500"
-                        rows="4"
-                        required
-                     />
-                  </label>
-                  <div className="modal-actions">
-                     <button
+                  </Typography>
+                  <TextField
+                     required
+                     size="small"
+                     fullWidth
+                     multiline
+                     minRows={4}
+                     label="Motif obligatoire"
+                     value={gradeReviewReason}
+                     onChange={(event) =>
+                        setGradeReviewReason(event.target.value)
+                     }
+                     inputProps={{ maxLength: 500 }}
+                  />
+                  <Box
+                     className="modal-actions"
+                     sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, mt: 3 }}>
+                     <Button
+                        variant="outlined"
                         type="button"
-                        className="button button-secondary"
+                        startIcon={<X size={17} />}
                         onClick={() => setGradeReviewTarget(null)}>
                         Annuler
-                     </button>
-                     <button className="button button-primary">
+                     </Button>
+                     <Button type="submit" variant="contained" startIcon={<Send size={17} />}>
                         {gradeReviewTarget.status === 'LOCKED'
                            ? 'Envoyer la demande'
                            : 'Envoyer le motif'}
-                     </button>
-                  </div>
-               </form>
+                     </Button>
+                  </Box>
+               </Box>
             </ModalDialog>
          )}
          {evaluationToClose && (
@@ -1991,26 +2184,34 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                eyebrow="ÉVALUATIONS"
                title="Clôturer cette évaluation ?"
                onClose={() => setEvaluationToClose(null)}>
-               {error && <p className="alert alert-error">{error}</p>}
-               <p className="muted">
+               {error && (
+                  <Alert severity="error" sx={{ mb: 2 }}>
+                     {error}
+                  </Alert>
+               )}
+               <Typography component="p" className="muted">
                   L’évaluation « {evaluationToClose.name} » ne pourra plus
                   recevoir de nouvelles notes.
-               </p>
-               <div className="modal-actions">
-                  <button
-                     className="button button-secondary"
-                     onClick={() => setEvaluationToClose(null)}>
+               </Typography>
+               <Box
+                  className="modal-actions"
+                  sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, mt: 3 }}>
+                  <Button
+                     variant="outlined"
+                     onClick={() => setEvaluationToClose(null)}
+                     startIcon={<X size={17} />}>
                      Annuler
-                  </button>
-                  <button
-                     className="button button-primary"
+                  </Button>
+                  <Button
+                     variant="contained"
+                     startIcon={<LockKeyhole size={17} />}
                      onClick={confirmCloseEvaluation}>
                      Clôturer
-                  </button>
-               </div>
+                  </Button>
+               </Box>
             </ModalDialog>
          )}
-      </section>
+      </Box>
    );
 }
 
