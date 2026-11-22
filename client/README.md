@@ -51,8 +51,9 @@ partageables, par exemple `/resultats`, `/inscriptions` ou `/pedagogie?vue=notes
 L'interface combine le CSS maison historique, Tailwind (utilitaires, Preflight
 désactivé) et Material UI (composants interactifs, thème IPROFIC). Sont déjà
 modernisés : le shell responsive (Drawer/AppBar), la vue générale, les écrans
-d'authentification, la page Résultats et les composants partagés (pagination,
-onglets, filtres, cartes, tri, modales, alertes). Les autres rubriques profitent
-automatiquement de ces primitives et sont converties individuellement au fil
-des itérations. Voir [`AGENTS.md`](AGENTS.md) pour les règles de coexistence
-des trois systèmes.
+d'authentification, les résultats, les bulletins, la scolarité (inscriptions,
+classes, effectifs), la pédagogie, l'espace enseignant, le paramétrage, les
+utilisateurs, l'audit, les corrections et le guide, ainsi que les composants
+partagés (pagination, onglets, filtres, cartes, tri, modales, alertes, états de
+chargement). Les documents imprimables conservent leur CSS A4 historique. Voir
+[`AGENTS.md`](AGENTS.md) pour les règles de coexistence des trois systèmes.
