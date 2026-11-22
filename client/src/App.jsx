@@ -11,6 +11,8 @@ import {
    isGradeEditable,
    pickPreferredEvaluation,
 } from './utils/gradeUtils.js';
+import { Pagination } from './components/Pagination.jsx';
+import { usePagination } from './utils/usePagination.js';
 import * as XLSX from 'xlsx';
 import {
    ArrowDown,
@@ -287,7 +289,7 @@ function LoginForm({ onLogin }) {
                         autoComplete="off"
                         required
                      />
-                  </>
+                   </>
                )}
 
                <label htmlFor="email">Adresse email</label>
@@ -1348,6 +1350,10 @@ function UsersPanel({ token, currentUserId }) {
       (user) => user.status === 'ACTIVE'
    ).length;
    const disabledUsers = staffUsers.length - activeUsers;
+   const usersPagination = usePagination(visibleUsers, {
+      pageSize: 20,
+      resetKey: `${statusFilter}|${normalizedSearch}`,
+   });
 
    return (
       <section className="users-workspace">
@@ -1531,7 +1537,7 @@ function UsersPanel({ token, currentUserId }) {
                      </tr>
                   </thead>
                   <tbody>
-                     {visibleUsers.map((user) => (
+                     {usersPagination.pageItems.map((user) => (
                         <tr key={user._id}>
                            <td>
                               {user.firstName} {user.lastName}
@@ -1581,6 +1587,7 @@ function UsersPanel({ token, currentUserId }) {
                   </tbody>
                </table>
             </div>
+            <Pagination pagination={usersPagination} label="comptes" />
          </div>
       </section>
    );
@@ -1744,6 +1751,10 @@ function ExceptionalGradesPanel({ token }) {
             ?.toLocaleUpperCase('fr')
             .includes(normalizedMatricule)
    );
+   const lockedGradesPagination = usePagination(visibleLockedGrades, {
+      pageSize: 10,
+      resetKey: `${selectedEvaluation}|${normalizedMatricule}`,
+   });
 
    const selectEvaluation = async (evaluationId) => {
       setSelectedEvaluation(evaluationId);
@@ -1895,7 +1906,7 @@ function ExceptionalGradesPanel({ token }) {
                      total={lockedGrades.length}
                   />
                   <div className="exceptional-grade-list">
-                     {visibleLockedGrades.map((grade) => {
+                     {lockedGradesPagination.pageItems.map((grade) => {
                         const student = grade.enrollment?.student;
                         const requestReason = edits[grade._id]?.reason || '';
                         return (
@@ -2000,6 +2011,10 @@ function ExceptionalGradesPanel({ token }) {
                         </div>
                      )}
                   </div>
+                  <Pagination
+                     pagination={lockedGradesPagination}
+                     label="demandes"
+                  />
                </section>
             </>
          )}
@@ -2068,6 +2083,10 @@ function AuditPanel({ token }) {
            timeStyle: 'short',
         })
       : 'Aucune activité';
+   const logsPagination = usePagination(logs, {
+      pageSize: 20,
+      resetKey: JSON.stringify(filters),
+   });
 
    useEffect(() => {
       loadActors().catch((requestError) => setError(requestError.message));
@@ -2180,7 +2199,7 @@ function AuditPanel({ token }) {
                </span>
             </div>
             <div className="audit-event-list">
-               {logs.map((log) => {
+               {logsPagination.pageItems.map((log) => {
                   const actorName = log.actor
                      ? `${log.actor.firstName} ${log.actor.lastName}`
                      : 'Compte supprimé';
@@ -2247,6 +2266,7 @@ function AuditPanel({ token }) {
                   </div>
                )}
             </div>
+            <Pagination pagination={logsPagination} label="événements" />
          </section>
       </section>
    );
@@ -2528,6 +2548,10 @@ function TeacherWorkspace({
             ?.toLocaleUpperCase('fr')
             .includes(normalizedMatricule)
    );
+   const rosterPagination = usePagination(visibleRoster, {
+      pageSize: 20,
+      resetKey: `${selectedClassId}|${selectedId}|${normalizedMatricule}`,
+   });
 
    return (
       <section
@@ -2755,7 +2779,7 @@ function TeacherWorkspace({
                                     </tr>
                                  </thead>
                                  <tbody>
-                                    {visibleRoster.map((row) => {
+                                    {rosterPagination.pageItems.map((row) => {
                                        const components =
                                           row.grade?.components || {};
                                        const disabled =
@@ -3069,6 +3093,11 @@ function ClassRosterPanel({ token }) {
                : 'asc',
       }));
 
+   const classEnrollmentsPagination = usePagination(visibleEnrollments, {
+      pageSize: 20,
+      resetKey: normalizedMatricule,
+   });
+
    return (
       <>
          <section className="class-page-hero">
@@ -3339,7 +3368,7 @@ function ClassRosterPanel({ token }) {
                            </tr>
                         </thead>
                         <tbody>
-                           {visibleEnrollments.map((item) => (
+                           {classEnrollmentsPagination.pageItems.map((item) => (
                               <tr key={item._id}>
                                  <td>{item.student?.matricule || '—'}</td>
                                  <td>
@@ -3377,6 +3406,7 @@ function ClassRosterPanel({ token }) {
                         </tbody>
                      </table>
                   </div>
+                  <Pagination pagination={classEnrollmentsPagination} label="inscriptions" />
                </>
             )}
             {!classes.length && !loadingClasses && (
@@ -4769,7 +4799,7 @@ const IMPORT_TEMPLATE = [
 ];
 
 function ImportReport({ report, title }) {
-   const [expanded, setExpanded] = useState(false);
+   const importPagination = usePagination(report.results, { pageSize: 20, resetKey: report.title });
    const stats = report.dryRun
       ? {
            created: report.results.filter((item) => item.status === 'WOULD_CREATE').length,
@@ -4777,7 +4807,6 @@ function ImportReport({ report, title }) {
            failed: report.results.filter((item) => item.status === 'FAILED').length,
         }
       : report;
-   const visibleRows = expanded ? report.results : report.results.slice(0, 8);
 
    return (
       <div className="import-report">
@@ -4825,7 +4854,7 @@ function ImportReport({ report, title }) {
                   </tr>
                </thead>
                <tbody>
-                  {visibleRows.map((item) => (
+                  {importPagination.pageItems.map((item) => (
                      <tr key={item.row}>
                         <td>{item.row}</td>
                         <td>{item.matricule || '—'}</td>
@@ -4854,14 +4883,7 @@ function ImportReport({ report, title }) {
                </tbody>
             </table>
          </div>
-         {report.results.length > 8 && (
-            <button
-               type="button"
-               className="button-link"
-               onClick={() => setExpanded((value) => !value)}>
-               {expanded ? 'Réduire' : `Voir les ${report.results.length} lignes`}
-            </button>
-         )}
+         <Pagination pagination={importPagination} label="lignes" />
       </div>
    );
 }
@@ -5240,6 +5262,16 @@ function SchoolingPanel({ token, role }) {
             ?.toLocaleUpperCase('fr')
             .includes(normalizedStudentOptionSearch)
    );
+
+   const studentsPagination = usePagination(filteredStudents, {
+      pageSize: 20,
+      resetKey: normalizedStudentSearch,
+   });
+
+   const enrollmentsPagination = usePagination(filteredEnrollments, {
+      pageSize: 20,
+      resetKey: JSON.stringify(enrollmentFilters),
+   });
 
    return (
       <section className="schooling-workspace">
@@ -5868,7 +5900,7 @@ function SchoolingPanel({ token, role }) {
                            </tr>
                         </thead>
                         <tbody>
-                           {filteredStudents.map((student) => (
+                           {studentsPagination.pageItems.map((student) => (
                               <tr key={student._id}>
                                  <td>{student.matricule}</td>
                                  <td>
@@ -5904,6 +5936,7 @@ function SchoolingPanel({ token, role }) {
                         </tbody>
                      </table>
                   </div>
+                  <Pagination pagination={studentsPagination} label="élèves" />
                </div>
             </>
          )}
@@ -6230,7 +6263,7 @@ function SchoolingPanel({ token, role }) {
                         </tr>
                      </thead>
                      <tbody>
-                        {filteredEnrollments.map((enrollment) => (
+                        {enrollmentsPagination.pageItems.map((enrollment) => (
                            <tr key={enrollment._id}>
                               <td>
                                  {enrollment.student?.matricule}
@@ -6303,6 +6336,7 @@ function SchoolingPanel({ token, role }) {
                      </tbody>
                   </table>
                </div>
+               <Pagination pagination={enrollmentsPagination} label="inscriptions" />
             </div>
          )}
          {reviewTarget && (
@@ -6882,6 +6916,26 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
             item.program?._id === assignmentForm.program)
    );
    const activeSubjects = catalog.subjects.filter((item) => item.isActive);
+
+   const subjectsPagination = usePagination(catalog.subjects, {
+      pageSize: 20,
+      resetKey: catalog.subjects.length,
+   });
+
+   const configurationsPagination = usePagination(catalog.configurations, {
+      pageSize: 20,
+      resetKey: catalog.configurations.length,
+   });
+
+   const evaluationsPagination = usePagination(catalog.evaluations, {
+      pageSize: 20,
+      resetKey: catalog.evaluations.length,
+   });
+
+   const gradesPagination = usePagination(visibleGrades, {
+      pageSize: 20,
+      resetKey: `${gradeStatusFilter}|${normalizedGradeMatricule}`,
+   });
 
    return (
       <section className="studies-workspace">
@@ -7587,7 +7641,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                            </tr>
                         </thead>
                         <tbody>
-                           {catalog.subjects.map((subject) => (
+                           {subjectsPagination.pageItems.map((subject) => (
                               <tr key={subject._id}>
                                  <td>{subject.name}</td>
                                  <td>{subject.code}</td>
@@ -7630,6 +7684,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                         </tbody>
                      </table>
                   </div>
+                  <Pagination pagination={subjectsPagination} label="matières" />
                </div>
             </details>
             <details
@@ -7663,7 +7718,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                            </tr>
                         </thead>
                         <tbody>
-                           {catalog.configurations.map((configuration) => (
+                           {configurationsPagination.pageItems.map((configuration) => (
                               <tr key={configuration._id}>
                                  <td>
                                     {configuration.academicYear?.label} ·{' '}
@@ -7705,6 +7760,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                         </tbody>
                      </table>
                   </div>
+                  <Pagination pagination={configurationsPagination} label="paramètres" />
                </div>
             </details>
             <details
@@ -7925,7 +7981,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                         </tr>
                      </thead>
                      <tbody>
-                        {catalog.evaluations.map((item) => (
+                        {evaluationsPagination.pageItems.map((item) => (
                            <tr key={item._id}>
                               <td>
                                  {formatEvaluationPeriod(item.period)} ·{' '}
@@ -7972,6 +8028,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      </tbody>
                   </table>
                </div>
+               <Pagination pagination={evaluationsPagination} label="évaluations" />
             </div>
          </details>
 
@@ -8156,7 +8213,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                         </tr>
                      </thead>
                      <tbody>
-                        {visibleGrades.map((grade) => (
+                        {gradesPagination.pageItems.map((grade) => (
                            <tr key={grade._id}>
                               <td>
                                  {grade.enrollment?.student?.matricule} ·{' '}
@@ -8236,6 +8293,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                      </tbody>
                   </table>
                </div>
+               <Pagination pagination={gradesPagination} label="notes" />
             </div>
          </details>
          {gradeReviewTarget && (
@@ -8641,6 +8699,11 @@ function ResultsBoardPanel({
       { value: 'MODULE_2', label: 'Module 2' },
    ];
 
+   const resultsPagination = usePagination(displayedResults, {
+      pageSize: 20,
+      resetKey: `${selectedClassId}|${moduleFilter}|${normalizedStudentSearch}`,
+   });
+
    return (
       <section className="bulletin-workspace">
          <header className="bulletin-hero">
@@ -8776,6 +8839,7 @@ function ResultsBoardPanel({
                      : 'Aucun résultat disponible pour cette sélection. Vérifiez l’année, la classe ou la saisie des notes.'}
                </p>
             ) : (
+               <>
                <div className="table-wrap">
                   <table>
                      <thead>
@@ -8800,7 +8864,7 @@ function ResultsBoardPanel({
                         </tr>
                      </thead>
                      <tbody>
-                        {displayedResults.map((result) => (
+                        {resultsPagination.pageItems.map((result) => (
                            <tr key={result.enrollment}>
                               <td>
                                  {ranksByEnrollment.get(
@@ -8866,6 +8930,8 @@ function ResultsBoardPanel({
                      </tbody>
                   </table>
                </div>
+               <Pagination pagination={resultsPagination} label="résultats" />
+               </>
             )}
          </section>
          {selectedResult && (
@@ -9230,6 +9296,11 @@ function BulletinPanel({ token }) {
       window.print();
    };
 
+   const bulletinEnrollmentsPagination = usePagination(classEnrollments, {
+      pageSize: 20,
+      resetKey: `${selectedYearId}|${selectedClassId}|${matriculeSearch}`,
+   });
+
    return (
       <section className="bulletin-workspace">
          <header className="bulletin-hero">
@@ -9320,7 +9391,7 @@ function BulletinPanel({ token }) {
                         </tr>
                      </thead>
                      <tbody>
-                        {classEnrollments.map((enrollment) => (
+                        {bulletinEnrollmentsPagination.pageItems.map((enrollment) => (
                            <tr key={enrollment._id}>
                               <td>{enrollment.student?.matricule || '—'}</td>
                               <td>
@@ -9365,6 +9436,7 @@ function BulletinPanel({ token }) {
                      </tbody>
                   </table>
                </div>
+               <Pagination pagination={bulletinEnrollmentsPagination} label="bulletins" />
             </section>
          ) : (
             <div className="bulletin-search-hint">
