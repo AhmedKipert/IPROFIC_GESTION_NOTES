@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react';
+import {
+   Alert,
+   Avatar,
+   Box,
+   Button,
+   InputAdornment,
+   MenuItem,
+   TextField,
+   Typography,
+} from '@mui/material';
+import { FileText, Printer, Search } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
-import { FileText, Search } from 'lucide-react';
 import { gradeStatusLabels } from '../../../shared/constants/labels.js';
 import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
+import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
 import { formatScaledResult } from '../../../shared/utils/results.js';
 
@@ -126,82 +137,110 @@ function BulletinPanel({ token }) {
    });
 
    return (
-      <section className="bulletin-workspace">
-         <header className="bulletin-hero">
-            <div>
-               <p className="eyebrow">DOCUMENTS SCOLAIRES</p>
-               <h2>Rechercher un bulletin</h2>
-               <p>
+      <Box component="section" className="bulletin-workspace">
+         <Box
+            component="header"
+            className="bulletin-hero"
+            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3 }}>
+            <Box>
+               <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                  DOCUMENTS SCOLAIRES
+               </Typography>
+               <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
+                  Rechercher un bulletin
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
                   Entrez le matricule de l’élève. Vous pouvez préciser l’année
                   et la classe s’il possède plusieurs inscriptions.
-               </p>
-            </div>
-            <span aria-hidden="true"><FileText size={20} strokeWidth={1.7} /></span>
-         </header>
-         {error && <p className="alert alert-error">{error}</p>}
-         <section className="panel bulletin-finder">
-            <div className="bulletin-finder-heading">
-               <p className="eyebrow">RECHERCHE DIRECTE</p>
-               <h3>Identifier l’élève</h3>
-            </div>
-            <div className="bulletin-select-grid">
-               <label className="bulletin-matricule-search">
-                  Matricule de l’élève
-                  <input
-                     type="search"
-                     value={matriculeSearch}
-                     onChange={(event) => {
-                        setMatriculeSearch(event.target.value);
-                        setSelectedId('');
-                        setResult(null);
-                     }}
-                     placeholder="Saisir tout ou partie du matricule"
-                     autoComplete="off"
-                  />
-               </label>
-               <label>
-                  Année scolaire
-                  <select
-                     value={selectedYearId}
-                     onChange={(event) => chooseYear(event.target.value)}>
-                     <option value="">Toutes les années</option>
-                     {academicYears.map((year) => (
-                        <option key={year._id} value={year._id}>
-                           {year.label}
-                        </option>
-                     ))}
-                  </select>
-               </label>
-               <label>
-                  Classe
-                  <select
-                     value={selectedClassId}
-                     onChange={(event) => chooseClass(event.target.value)}>
-                     <option value="">Toutes les classes</option>
-                     {availableClasses.map((schoolClass) => (
-                        <option key={schoolClass._id} value={schoolClass._id}>
-                           {schoolClass.name} · {schoolClass.level}
-                        </option>
-                     ))}
-                  </select>
-               </label>
-            </div>
-         </section>
+               </Typography>
+            </Box>
+            <Avatar variant="rounded" sx={{ width: 54, height: 54, bgcolor: '#d6eee7', color: '#15574f', flexShrink: 0 }}>
+               <FileText size={24} strokeWidth={1.7} />
+            </Avatar>
+         </Box>
+         {error && (
+            <Alert severity="error" className="mb-4">
+               {error}
+            </Alert>
+         )}
+         <Box component="section" className="panel bulletin-finder">
+            <Box className="bulletin-finder-heading">
+               <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                  RECHERCHE DIRECTE
+               </Typography>
+               <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
+                  Identifier l’élève
+               </Typography>
+            </Box>
+            <Box className="bulletin-select-grid">
+               <TextField
+                  className="bulletin-matricule-search"
+                  size="small"
+                  fullWidth
+                  label="Matricule de l’élève"
+                  value={matriculeSearch}
+                  onChange={(event) => {
+                     setMatriculeSearch(event.target.value);
+                     setSelectedId('');
+                     setResult(null);
+                  }}
+                  placeholder="Saisir tout ou partie du matricule"
+                  autoComplete="off"
+                  InputProps={{
+                     startAdornment: (
+                        <InputAdornment position="start">
+                           <Search size={16} />
+                        </InputAdornment>
+                     ),
+                  }}
+               />
+               <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  label="Année scolaire"
+                  value={selectedYearId}
+                  onChange={(event) => chooseYear(event.target.value)}>
+                  <MenuItem value="">Toutes les années</MenuItem>
+                  {academicYears.map((year) => (
+                     <MenuItem key={year._id} value={year._id}>
+                        {year.label}
+                     </MenuItem>
+                  ))}
+               </TextField>
+               <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  label="Classe"
+                  value={selectedClassId}
+                  onChange={(event) => chooseClass(event.target.value)}>
+                  <MenuItem value="">Toutes les classes</MenuItem>
+                  {availableClasses.map((schoolClass) => (
+                     <MenuItem key={schoolClass._id} value={schoolClass._id}>
+                        {schoolClass.name} · {schoolClass.level}
+                     </MenuItem>
+                  ))}
+               </TextField>
+            </Box>
+         </Box>
          {showStudentList ? (
-            <section className="panel bulletin-roster-panel">
-               <div className="panel-heading bulletin-roster-heading">
-                  <div>
-                     <p className="eyebrow">INSCRIPTIONS APPROUVÉES</p>
-                     <h3>
+            <Box component="section" className="panel bulletin-roster-panel">
+               <Box className="panel-heading bulletin-roster-heading">
+                  <Box>
+                     <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                        INSCRIPTIONS APPROUVÉES
+                     </Typography>
+                     <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
                         {classEnrollments.length} résultat
                         {classEnrollments.length === 1 ? '' : 's'}
-                     </h3>
-                     <p>
+                     </Typography>
+                     <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                         Choisissez l’inscription correspondante pour afficher le
                         bulletin individuel.
-                     </p>
-                  </div>
-               </div>
+                     </Typography>
+                  </Box>
+               </Box>
                <div className="table-wrap">
                   <table>
                      <thead>
@@ -231,12 +270,14 @@ function BulletinPanel({ token }) {
                               </td>
                               <td>{enrollment.program?.name || '—'}</td>
                               <td>
-                                 <button
-                                    className={
+                                 <Button
+                                    className="bulletin-view-button"
+                                    variant={
                                        selectedId === enrollment._id
-                                          ? 'button button-primary bulletin-view-button'
-                                          : 'button button-secondary bulletin-view-button'
+                                          ? 'contained'
+                                          : 'outlined'
                                     }
+                                    size="small"
                                     disabled={busy}
                                     onClick={() => loadResult(enrollment._id)}>
                                     {busy && selectedId === enrollment._id
@@ -244,7 +285,7 @@ function BulletinPanel({ token }) {
                                        : selectedId === enrollment._id
                                          ? 'Bulletin ouvert'
                                          : 'Voir le bulletin'}
-                                 </button>
+                                 </Button>
                               </td>
                            </tr>
                         ))}
@@ -261,19 +302,23 @@ function BulletinPanel({ token }) {
                   </table>
                </div>
                <Pagination pagination={bulletinEnrollmentsPagination} label="bulletins" />
-            </section>
+            </Box>
          ) : (
-            <div className="bulletin-search-hint">
-               <span aria-hidden="true"><Search size={26} strokeWidth={1.5} /></span>
-               <strong>Commencez par saisir un matricule</strong>
-               <p>
+            <Box className="bulletin-search-hint">
+               <Avatar variant="rounded" sx={{ bgcolor: '#eef5f2', color: '#15574f', width: 48, height: 48 }}>
+                  <Search size={24} strokeWidth={1.5} />
+               </Avatar>
+               <Typography component="strong" sx={{ fontWeight: 800 }}>
+                  Commencez par saisir un matricule
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                   Vous verrez les inscriptions approuvées de l’élève, année et
                   classe comprises.
-               </p>
-            </div>
+               </Typography>
+            </Box>
          )}
          {busy && (
-            <p className="bulletin-loading">Calcul du bulletin individuel…</p>
+            <LoadingState message="Calcul du bulletin individuel…" />
          )}
          {result && (
             <div className="panel result-panel print-document bulletin-result">
@@ -297,11 +342,13 @@ function BulletinPanel({ token }) {
                         className={`status-pill ${result.status === 'FINAL' ? 'status-active' : 'status-pending'}`}>
                         {result.status === 'FINAL' ? 'Définitif' : 'Provisoire'}
                      </span>
-                     <button
-                        className="button button-primary print-button"
+                     <Button
+                        className="print-button"
+                        variant="contained"
+                        startIcon={<Printer size={17} />}
                         onClick={print}>
                         Imprimer au format A4
-                     </button>
+                     </Button>
                   </div>
                </div>
                {result.status === 'PROVISIONAL' && (
@@ -388,7 +435,7 @@ function BulletinPanel({ token }) {
                </p>
             </div>
          )}
-      </section>
+      </Box>
    );
 }
 

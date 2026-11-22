@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { apiRequest } from '../../../api.js';
+import { Alert, Avatar, Box, Chip, MenuItem, TextField, Typography } from '@mui/material';
 import { UsersRound } from 'lucide-react';
+import { apiRequest } from '../../../api.js';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 
 function EnrollmentHeadcountPanel({ token }) {
@@ -111,62 +112,78 @@ function EnrollmentHeadcountPanel({ token }) {
    );
 
    return (
-      <section className="headcount-workspace">
-         <header className="headcount-hero">
-            <div>
-               <p className="eyebrow">SUIVI DES EFFECTIFS</p>
-               <h2>Effectif de l’établissement</h2>
-               <p>
+      <Box component="section" className="headcount-workspace">
+         <Box
+            component="header"
+            className="headcount-hero"
+            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3 }}>
+            <Box>
+               <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                  SUIVI DES EFFECTIFS
+               </Typography>
+               <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
+                  Effectif de l’établissement
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
                   Élèves ayant une inscription approuvée, répartis par programme
                   et par classe.
-               </p>
-            </div>
-            <label>
-               Année scolaire
-               <select
-                  value={selectedYearId}
-                  onChange={(event) => setSelectedYearId(event.target.value)}
-                  disabled={loading}>
-                  <option value="">Toutes les années</option>
-                  {years.map((year) => (
-                     <option key={year._id} value={year._id}>
-                        {year.label}
-                        {year.status === 'ACTIVE' ? ' · En cours' : ''}
-                     </option>
-                  ))}
-               </select>
-            </label>
-         </header>
-         {error && <p className="alert alert-error">{error}</p>}
-         <section className="headcount-total panel">
-            <div>
-               <p className="eyebrow">
+               </Typography>
+            </Box>
+            <TextField
+               select
+               size="small"
+               label="Année scolaire"
+               value={selectedYearId}
+               onChange={(event) => setSelectedYearId(event.target.value)}
+               disabled={loading}
+               sx={{ minWidth: 220, flexShrink: 0 }}>
+               <MenuItem value="">Toutes les années</MenuItem>
+               {years.map((year) => (
+                  <MenuItem key={year._id} value={year._id}>
+                     {year.label}
+                     {year.status === 'ACTIVE' ? ' · En cours' : ''}
+                  </MenuItem>
+               ))}
+            </TextField>
+         </Box>
+         {error && (
+            <Alert severity="error" className="mb-4">
+               {error}
+            </Alert>
+         )}
+         <Box className="headcount-total panel">
+            <Box>
+               <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
                   EFFECTIF TOTAL{' '}
                   {years.find((year) => year._id === selectedYearId)?.label
                      ? `· ${years.find((year) => year._id === selectedYearId).label}`
                      : '· TOUTES LES ANNÉES'}
-               </p>
-               <strong>{loading ? '…' : totalStudents}</strong>
-               <span>
+               </Typography>
+               <Typography component="strong" sx={{ display: 'block', fontSize: 36, fontWeight: 800, lineHeight: 1.15 }}>
+                  {loading ? '…' : totalStudents}
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                   élève{totalStudents === 1 ? '' : 's'} inscrit
                   {totalStudents === 1 ? '' : 's'}
-               </span>
-            </div>
-            <span className="headcount-total-icon" aria-hidden="true">
-               <UsersRound size={20} strokeWidth={1.7} />
-            </span>
-         </section>
+               </Typography>
+            </Box>
+            <Avatar variant="rounded" className="headcount-total-icon" sx={{ width: 54, height: 54, bgcolor: '#d6eee7', color: '#15574f' }}>
+               <UsersRound size={24} strokeWidth={1.7} />
+            </Avatar>
+         </Box>
          <div className="headcount-columns">
-            <section className="panel headcount-list-panel">
-               <div className="panel-heading">
-                  <div>
-                     <p className="eyebrow">RÉPARTITION</p>
-                     <h3>Par programme</h3>
-                  </div>
-                  <span className="headcount-count">
-                     {programGroups.length}
-                  </span>
-               </div>
+            <Box component="section" className="panel headcount-list-panel">
+               <Box className="panel-heading">
+                  <Box>
+                     <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                        RÉPARTITION
+                     </Typography>
+                     <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                        Par programme
+                     </Typography>
+                  </Box>
+                  <Chip className="headcount-count" size="small" label={programGroups.length} variant="outlined" />
+               </Box>
                {loading ? (
                   <LoadingState message="Chargement des effectifs…" variant="list" rows={4} />
                ) : programGroups.length ? (
@@ -195,15 +212,19 @@ function EnrollmentHeadcountPanel({ token }) {
                      Aucune inscription approuvée pour cette année.
                   </p>
                )}
-            </section>
-            <section className="panel headcount-list-panel">
-               <div className="panel-heading">
-                  <div>
-                     <p className="eyebrow">RÉPARTITION</p>
-                     <h3>Par classe</h3>
-                  </div>
-                  <span className="headcount-count">{classGroups.length}</span>
-               </div>
+            </Box>
+            <Box component="section" className="panel headcount-list-panel">
+               <Box className="panel-heading">
+                  <Box>
+                     <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                        RÉPARTITION
+                     </Typography>
+                     <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                        Par classe
+                     </Typography>
+                  </Box>
+                  <Chip className="headcount-count" size="small" label={classGroups.length} variant="outlined" />
+               </Box>
                {loading ? (
                   <LoadingState message="Chargement des effectifs…" variant="list" rows={4} />
                ) : classGroups.length ? (
@@ -235,9 +256,9 @@ function EnrollmentHeadcountPanel({ token }) {
                      Aucune classe avec des inscriptions approuvées.
                   </p>
                )}
-            </section>
+            </Box>
          </div>
-      </section>
+      </Box>
    );
 }
 
