@@ -1,4 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
+import {
+   Alert,
+   Box,
+   Button,
+   Chip,
+   InputAdornment,
+   MenuItem,
+   TextField,
+   Typography,
+} from '@mui/material';
+import { Plus, RefreshCw, Search, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
@@ -7,6 +18,13 @@ import { STAFF_ROLES } from '../../../shared/constants/domain.js';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
 import { ManagementTabs } from '../../../shared/components/ui/ManagementTabs.jsx';
 import { formatUserStatus } from '../../../shared/utils/format.js';
+
+const eyebrowSx = {
+   color: 'primary.main',
+   fontSize: 11,
+   fontWeight: 800,
+   letterSpacing: '.12em',
+};
 
 function UsersPanel({ token, currentUserId }) {
    const [users, setUsers] = useState([]);
@@ -117,31 +135,39 @@ function UsersPanel({ token, currentUserId }) {
    });
 
    return (
-      <section className="users-workspace">
+      <Box component="section" className="users-workspace">
          {error && !createModalOpen && !deleteTarget && (
-            <p className="alert alert-error">{error}</p>
+            <Alert severity="error" className="mb-4">
+               {error}
+            </Alert>
          )}
-         <div className="panel users-panel">
-            <div className="panel-heading users-panel-heading">
-               <div>
-                  <p className="eyebrow">CATALOGUE</p>
-                  <h3>Comptes utilisateurs</h3>
-                  <p className="muted">
+         <Box component="div" className="panel users-panel">
+            <Box className="panel-heading users-panel-heading">
+               <Box>
+                  <Typography component="p" sx={eyebrowSx}>
+                     CATALOGUE
+                  </Typography>
+                  <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
+                     Comptes utilisateurs
+                  </Typography>
+                  <Typography className="muted" sx={{ fontSize: 13 }}>
                      Gérez les accès et consultez les comptes par statut.
-                  </p>
-               </div>
-               <div className="users-panel-actions">
-                  <button
-                     className="button button-secondary"
+                  </Typography>
+               </Box>
+               <Box className="users-panel-actions">
+                  <Button
+                     variant="outlined"
+                     startIcon={<RefreshCw size={17} />}
                      onClick={() =>
                         refresh().catch((requestError) =>
                            setError(requestError.message)
                         )
                      }>
                      Actualiser
-                  </button>
-                  <button
-                     className="button button-primary"
+                  </Button>
+                  <Button
+                     variant="contained"
+                     startIcon={<UserPlus size={17} />}
                      onClick={() => {
                         setError('');
                         setNotice('');
@@ -149,9 +175,10 @@ function UsersPanel({ token, currentUserId }) {
                         setCreateModalOpen(true);
                      }}>
                      Créer un compte
-                  </button>
-               </div>
-            </div>
+                  </Button>
+               </Box>
+            </Box>
+
             <ManagementTabs
                label="Statut des comptes"
                active={statusFilter}
@@ -162,90 +189,107 @@ function UsersPanel({ token, currentUserId }) {
                   { id: 'DISABLED', label: 'Désactivés', count: disabledUsers },
                ]}
             />
-            <label className="management-search">
-               Rechercher un compte
-               <input
-                  type="search"
+
+            <Box className="management-search" sx={{ px: 2.5, py: 1.5 }}>
+               <TextField
+                  size="small"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
+                  label="Rechercher un compte"
                   placeholder="Nom, prénom ou adresse email"
+                  sx={{ minWidth: 320 }}
+                  InputProps={{
+                     startAdornment: (
+                        <InputAdornment position="start">
+                           <Search size={16} />
+                        </InputAdornment>
+                     ),
+                  }}
                />
-            </label>
+            </Box>
+
             {createModalOpen && (
                <ModalDialog
                   eyebrow="ADMINISTRATION"
                   title="Créer un compte du personnel"
                   onClose={() => setCreateModalOpen(false)}>
-                  <form className="form-grid" onSubmit={createUser}>
-                     <label>
-                        Prénom
-                        <input
+                  <Box component="form" onSubmit={createUser}>
+                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+                        <TextField
+                           required
+                           size="small"
+                           label="Prénom"
                            value={form.firstName}
                            onChange={(event) =>
-                              setForm({
-                                 ...form,
-                                 firstName: event.target.value,
-                              })
+                              setForm({ ...form, firstName: event.target.value })
                            }
-                           required
                         />
-                     </label>
-                     <label>
-                        Nom
-                        <input
+                        <TextField
+                           required
+                           size="small"
+                           label="Nom"
                            value={form.lastName}
                            onChange={(event) =>
                               setForm({ ...form, lastName: event.target.value })
                            }
-                           required
                         />
-                     </label>
-                     <label className="span-2">
-                        Email
-                        <input
+                        <TextField
+                           required
+                           size="small"
+                           fullWidth
                            type="email"
+                           label="Adresse email"
                            value={form.email}
                            onChange={(event) =>
                               setForm({ ...form, email: event.target.value })
                            }
-                           required
+                           sx={{ gridColumn: { sm: '1 / -1' } }}
                         />
-                     </label>
-                     <label className="span-2">
-                        Rôle
-                        <select
+                        <TextField
+                           select
+                           size="small"
+                           fullWidth
+                           label="Rôle"
                            value={form.role}
                            onChange={(event) =>
                               setForm({ ...form, role: event.target.value })
-                           }>
+                           }
+                           sx={{ gridColumn: { sm: '1 / -1' } }}>
                            {STAFF_ROLES.map((role) => (
-                              <option key={role} value={role}>
+                              <MenuItem key={role} value={role}>
                                  {ROLE_LABELS[role]}
-                              </option>
+                              </MenuItem>
                            ))}
-                        </select>
-                     </label>
+                        </TextField>
+                     </Box>
                      {error && (
-                        <p className="alert alert-error span-2">{error}</p>
+                        <Alert severity="error" className="mt-4">
+                           {error}
+                        </Alert>
                      )}
                      {notice && (
-                        <p className="alert alert-success span-2">
+                        <Alert severity="success" className="mt-4">
                            {notice}
                            {temporaryPassword && (
-                              <code className="temporary-password">
+                              <Typography component="code" className="temporary-password" sx={{ display: 'block', mt: 1 }}>
                                  {temporaryPassword}
-                              </code>
+                              </Typography>
                            )}
-                        </p>
+                        </Alert>
                      )}
-                     <button
-                        className="button button-primary span-2"
-                        disabled={busy}>
+                     <Button
+                        type="submit"
+                        variant="contained"
+                        fullWidth
+                        disabled={busy}
+                        startIcon={<Plus size={17} />}
+                        sx={{ mt: 3, py: 1.2, borderRadius: 2.5 }}>
                         {busy ? 'Création…' : 'Créer le compte'}
-                     </button>
-                  </form>
+                     </Button>
+                  </Box>
                </ModalDialog>
             )}
+
             {deleteTarget && (
                <ModalDialog
                   eyebrow="SUPPRESSION DE COMPTE"
@@ -254,39 +298,41 @@ function UsersPanel({ token, currentUserId }) {
                      setDeleteTarget(null);
                      setError('');
                   }}>
-                  <div className="confirmation-content">
-                     <p>
-                        Supprimer le compte{' '}
-                        <strong>{deleteTarget.email}</strong> ? Son acces sera
-                        retire.
-                     </p>
-                     <p className="muted">
-                        Les inscriptions, notes et dossiers scolaires restent
-                        conserves. Seul le compte utilisateur est supprime.
-                     </p>
-                     {error && <p className="alert alert-error">{error}</p>}
-                     <div className="modal-actions">
-                        <button
-                           className="button button-secondary"
-                           type="button"
-                           onClick={() => {
-                              setDeleteTarget(null);
-                              setError('');
-                           }}>
-                           Annuler
-                        </button>
-                        <button
-                           className="button button-danger"
-                           type="button"
-                           disabled={busy}
-                           onClick={deleteAccount}>
-                           {busy ? 'Suppression…' : 'Supprimer le compte'}
-                        </button>
-                     </div>
-                  </div>
+                  <Typography>
+                     Supprimer le compte <strong>{deleteTarget.email}</strong> ?
+                     Son accès sera retiré.
+                  </Typography>
+                  <Typography className="muted" sx={{ fontSize: 13, mt: 1 }}>
+                     Les inscriptions, notes et dossiers scolaires restent
+                     conservés. Seul le compte utilisateur est supprimé.
+                  </Typography>
+                  {error && (
+                     <Alert severity="error" className="mt-4">
+                        {error}
+                     </Alert>
+                  )}
+                  <Box className="modal-actions" sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, mt: 3 }}>
+                     <Button
+                        variant="outlined"
+                        onClick={() => {
+                           setDeleteTarget(null);
+                           setError('');
+                        }}>
+                        Annuler
+                     </Button>
+                     <Button
+                        variant="contained"
+                        color="error"
+                        startIcon={<Trash2 size={17} />}
+                        disabled={busy}
+                        onClick={deleteAccount}>
+                        {busy ? 'Suppression…' : 'Supprimer le compte'}
+                     </Button>
+                  </Box>
                </ModalDialog>
             )}
-            <div className="table-wrap">
+
+            <Box className="table-wrap">
                <table>
                   <thead>
                      <tr>
@@ -301,37 +347,56 @@ function UsersPanel({ token, currentUserId }) {
                      {usersPagination.pageItems.map((user) => (
                         <tr key={user._id}>
                            <td>
-                              {user.firstName} {user.lastName}
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                                 <Box
+                                    sx={{
+                                       width: 32,
+                                       height: 32,
+                                       borderRadius: 2,
+                                       display: 'grid',
+                                       placeItems: 'center',
+                                       bgcolor: '#e7f4ef',
+                                       color: '#15574f',
+                                    }}>
+                                    <ShieldCheck size={16} />
+                                 </Box>
+                                 <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
+                                    {user.firstName} {user.lastName}
+                                 </Typography>
+                              </Box>
                            </td>
                            <td>{user.email}</td>
                            <td>{ROLE_LABELS[user.role] || user.role}</td>
                            <td>
-                              <span
-                                 className={`status-pill ${user.status === 'ACTIVE' ? 'status-active' : 'status-muted'}`}>
-                                 {formatUserStatus(user.status)}
-                              </span>
+                              <Chip
+                                 size="small"
+                                 label={formatUserStatus(user.status)}
+                                 color={user.status === 'ACTIVE' ? 'success' : 'default'}
+                                 variant="outlined"
+                              />
                            </td>
                            <td>
                               {user._id === currentUserId ? (
-                                 <span className="muted">Compte actuel</span>
+                                 <Typography className="muted" sx={{ fontSize: 12 }}>
+                                    Compte actuel
+                                 </Typography>
                               ) : (
-                                 <div className="row-actions">
-                                    <button
-                                       className="text-button"
-                                       onClick={() => updateStatus(user)}>
+                                 <Box className="row-actions">
+                                    <Button size="small" onClick={() => updateStatus(user)}>
                                        {user.status === 'ACTIVE'
                                           ? 'Désactiver'
                                           : 'Activer'}
-                                    </button>
-                                    <button
-                                       className="text-button danger-text"
+                                    </Button>
+                                    <Button
+                                       size="small"
+                                       color="error"
                                        onClick={() => {
                                           setError('');
                                           setDeleteTarget(user);
                                        }}>
                                        Supprimer
-                                    </button>
-                                 </div>
+                                    </Button>
+                                 </Box>
                               )}
                            </td>
                         </tr>
@@ -347,10 +412,10 @@ function UsersPanel({ token, currentUserId }) {
                      )}
                   </tbody>
                </table>
-            </div>
+            </Box>
             <Pagination pagination={usersPagination} label="comptes" />
-         </div>
-      </section>
+         </Box>
+      </Box>
    );
 }
 

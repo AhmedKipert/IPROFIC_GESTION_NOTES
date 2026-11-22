@@ -1,10 +1,29 @@
 import { useCallback, useEffect, useState } from 'react';
+import {
+   Alert,
+   Avatar,
+   Box,
+   Button,
+   Chip,
+   InputAdornment,
+   MenuItem,
+   TextField,
+   Typography,
+} from '@mui/material';
+import { History, RotateCcw, Search } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
-import { History, Search } from 'lucide-react';
+import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 import { auditActionLabel } from '../../../shared/utils/format.js';
 import { auditEntityLabel } from '../../../shared/utils/format.js';
+
+const eyebrowSx = {
+   color: 'primary.main',
+   fontSize: 11,
+   fontWeight: 800,
+   letterSpacing: '.12em',
+};
 
 function AuditPanel({ token }) {
    const [actors, setActors] = useState([]);
@@ -73,179 +92,227 @@ function AuditPanel({ token }) {
    }, [loadActors, token]);
 
    return (
-      <section className="audit-workspace">
-         <header className="audit-hero">
-            <div>
-               <p className="eyebrow">ADMINISTRATION · SÉCURITÉ</p>
-               <h2>Journal d’audit</h2>
-               <p>
+      <Box component="section" className="audit-workspace">
+         <Box
+            component="header"
+            className="audit-hero"
+            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3 }}>
+            <Box>
+               <Typography component="p" sx={eyebrowSx}>
+                  ADMINISTRATION · SÉCURITÉ
+               </Typography>
+               <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
+                  Journal d’audit
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
                   Consultez les opérations réalisées dans l’application et leurs
                   détails.
-               </p>
-            </div>
-            <span className="audit-hero-icon" aria-hidden="true">
-               <History size={20} strokeWidth={1.7} />
-            </span>
-         </header>
-         {error && <p className="alert alert-error">{error}</p>}
-         <div className="audit-overview">
-            <div>
-               <strong>{logs.length}</strong>
-               <span>Événements affichés</span>
-            </div>
-            <div>
-               <strong>{uniqueActors}</strong>
-               <span>Utilisateurs concernés</span>
-            </div>
-            <div>
-               <strong>{lastActivity}</strong>
-               <span>Activité la plus récente</span>
-            </div>
-         </div>
-         <section className="panel audit-filter-panel">
-            <div className="audit-filter-heading">
-               <div>
-                  <p className="eyebrow">RECHERCHE</p>
-                  <h3>Filtrer le journal</h3>
-               </div>
-               <span>Jusqu’à 100 événements</span>
-            </div>
-            <form className="audit-filters" onSubmit={search}>
-               <label>
-                  Utilisateur
-                  <select
-                     value={filters.actor}
-                     onChange={(event) =>
-                        setFilters({ ...filters, actor: event.target.value })
-                     }>
-                     <option value="">Tous les utilisateurs</option>
-                     {actors.map((actor) => (
-                        <option key={actor._id} value={actor._id}>
-                           {actor.firstName} {actor.lastName}
-                        </option>
-                     ))}
-                  </select>
-               </label>
-               <label>
-                  Action
-                  <input
-                     value={filters.action}
-                     onChange={(event) =>
-                        setFilters({ ...filters, action: event.target.value })
-                     }
-                     placeholder="Ex. GRADE_VALIDATED"
-                  />
-               </label>
-               <label>
-                  Type d’élément
-                  <input
-                     value={filters.entityType}
-                     onChange={(event) =>
-                        setFilters({
-                           ...filters,
-                           entityType: event.target.value,
-                        })
-                     }
-                     placeholder="Ex. Grade"
-                  />
-               </label>
-               <div className="audit-filter-actions">
-                  <button
-                     className="button button-secondary"
+               </Typography>
+            </Box>
+            <Avatar
+               variant="rounded"
+               className="audit-hero-icon"
+               sx={{ width: 54, height: 54, bgcolor: '#d6eee7', color: '#15574f', flexShrink: 0 }}>
+               <History size={24} strokeWidth={1.7} />
+            </Avatar>
+         </Box>
+
+         {error && (
+            <Alert severity="error" className="mb-4">
+               {error}
+            </Alert>
+         )}
+
+         <Box className="audit-overview">
+            {[
+               { value: logs.length, label: 'Événements affichés' },
+               { value: uniqueActors, label: 'Utilisateurs concernés' },
+               { value: lastActivity, label: 'Activité la plus récente' },
+            ].map((item) => (
+               <Box key={item.label}>
+                  <Typography component="strong" sx={{ display: 'block', fontSize: 20, fontWeight: 800 }}>
+                     {item.value}
+                  </Typography>
+                  <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>
+                     {item.label}
+                  </Typography>
+               </Box>
+            ))}
+         </Box>
+
+         <Box component="section" className="panel audit-filter-panel">
+            <Box className="audit-filter-heading">
+               <Box>
+                  <Typography component="p" sx={eyebrowSx}>
+                     RECHERCHE
+                  </Typography>
+                  <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                     Filtrer le journal
+                  </Typography>
+               </Box>
+               <Chip label="Jusqu’à 100 événements" size="small" variant="outlined" />
+            </Box>
+            <Box component="form" className="audit-filters" onSubmit={search}>
+               <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  label="Utilisateur"
+                  value={filters.actor}
+                  onChange={(event) =>
+                     setFilters({ ...filters, actor: event.target.value })
+                  }>
+                  <MenuItem value="">Tous les utilisateurs</MenuItem>
+                  {actors.map((actor) => (
+                     <MenuItem key={actor._id} value={actor._id}>
+                        {actor.firstName} {actor.lastName}
+                     </MenuItem>
+                  ))}
+               </TextField>
+               <TextField
+                  size="small"
+                  fullWidth
+                  label="Action"
+                  value={filters.action}
+                  onChange={(event) =>
+                     setFilters({ ...filters, action: event.target.value })
+                  }
+                  placeholder="Ex. GRADE_VALIDATED"
+               />
+               <TextField
+                  size="small"
+                  fullWidth
+                  label="Type d’élément"
+                  value={filters.entityType}
+                  onChange={(event) =>
+                     setFilters({
+                        ...filters,
+                        entityType: event.target.value,
+                     })
+                  }
+                  placeholder="Ex. Grade"
+               />
+               <Box className="audit-filter-actions">
+                  <Button
+                     variant="outlined"
+                     startIcon={<RotateCcw size={16} />}
                      type="button"
                      onClick={resetFilters}
                      disabled={busy}>
                      Réinitialiser
-                  </button>
-                  <button className="button button-primary" disabled={busy}>
+                  </Button>
+                  <Button
+                     type="submit"
+                     variant="contained"
+                     startIcon={<Search size={16} />}
+                     disabled={busy}>
                      {busy ? 'Recherche…' : 'Appliquer les filtres'}
-                  </button>
-               </div>
-            </form>
-         </section>
-         <section className="panel audit-events-panel">
-            <div className="audit-events-heading">
-               <div>
-                  <p className="eyebrow">HISTORIQUE</p>
-                  <h3>Événements</h3>
-               </div>
-               <span>
-                  {busy
-                     ? 'Actualisation…'
-                     : `${logs.length} résultat${logs.length === 1 ? '' : 's'}`}
-               </span>
-            </div>
-            <div className="audit-event-list">
-               {logsPagination.pageItems.map((log) => {
-                  const actorName = log.actor
-                     ? `${log.actor.firstName} ${log.actor.lastName}`
-                     : 'Compte supprimé';
-                  const initials = log.actor
-                     ? `${log.actor.firstName?.[0] || ''}${log.actor.lastName?.[0] || ''}`
-                     : '—';
-                  const details = {
-                     anciennesValeurs: log.oldValue,
-                     nouvellesValeurs: log.newValue,
-                     motif: log.reason,
-                  };
-                  return (
-                     <article className="audit-event" key={log._id}>
-                        <span className="audit-event-rail" aria-hidden="true">
-                           <i />
-                        </span>
-                        <div className="audit-event-body">
-                           <div className="audit-event-top">
-                              <span className="audit-action-label">
-                                 {auditActionLabel(log.action)}
+                  </Button>
+               </Box>
+            </Box>
+         </Box>
+
+         <Box component="section" className="panel audit-events-panel">
+            <Box className="audit-events-heading">
+               <Box>
+                  <Typography component="p" sx={eyebrowSx}>
+                     HISTORIQUE
+                  </Typography>
+                  <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                     Événements
+                  </Typography>
+               </Box>
+               <Chip
+                  size="small"
+                  variant="outlined"
+                  label={
+                     busy
+                        ? 'Actualisation…'
+                        : `${logs.length} résultat${logs.length === 1 ? '' : 's'}`
+                  }
+               />
+            </Box>
+
+            <Box className="audit-event-list">
+               {busy && !logs.length ? (
+                  <LoadingState message="Recherche en cours…" variant="list" rows={4} />
+               ) : (
+                  <>
+                     {logsPagination.pageItems.map((log) => {
+                        const actorName = log.actor
+                           ? `${log.actor.firstName} ${log.actor.lastName}`
+                           : 'Compte supprimé';
+                        const initials = log.actor
+                           ? `${log.actor.firstName?.[0] || ''}${log.actor.lastName?.[0] || ''}`
+                           : '—';
+                        const details = {
+                           anciennesValeurs: log.oldValue,
+                           nouvellesValeurs: log.newValue,
+                           motif: log.reason,
+                        };
+                        return (
+                           <article className="audit-event" key={log._id}>
+                              <span className="audit-event-rail" aria-hidden="true">
+                                 <i />
                               </span>
-                              <time>
-                                 {new Date(log.createdAt).toLocaleString(
-                                    'fr-FR',
-                                    { dateStyle: 'medium', timeStyle: 'short' }
-                                 )}
-                              </time>
-                           </div>
-                           <div className="audit-event-meta">
-                              <span className="audit-actor-avatar">
-                                 {initials}
-                              </span>
-                              <strong>{actorName}</strong>
-                              <span className="audit-event-separator">·</span>
-                              <span>
-                                 {auditEntityLabel(log.entityType)}{' '}
-                                 <small>
-                                    #{String(log.entityId).slice(-8)}
-                                 </small>
-                              </span>
-                           </div>
-                           <details className="audit-event-details">
-                              <summary>Consulter les détails</summary>
-                              <pre className="audit-json">
-                                 {JSON.stringify(details, null, 2)}
-                              </pre>
-                           </details>
-                        </div>
-                     </article>
-                  );
-               })}
-               {!logs.length && (
-                  <div className="audit-empty-state">
-                     <span aria-hidden="true"><Search size={26} strokeWidth={1.5} /></span>
-                     <strong>
-                        {busy
-                           ? 'Recherche en cours…'
-                           : 'Aucun événement à afficher'}
-                     </strong>
-                     <p>
-                        Modifiez vos critères ou réinitialisez les filtres pour
-                        consulter le journal.
-                     </p>
-                  </div>
+                              <Box className="audit-event-body">
+                                 <Box className="audit-event-top">
+                                    <Chip
+                                       size="small"
+                                       label={auditActionLabel(log.action)}
+                                       color="primary"
+                                       variant="outlined"
+                                    />
+                                    <Typography component="time" sx={{ fontSize: 12, color: 'text.secondary' }}>
+                                       {new Date(log.createdAt).toLocaleString(
+                                          'fr-FR',
+                                          { dateStyle: 'medium', timeStyle: 'short' }
+                                       )}
+                                    </Typography>
+                                 </Box>
+                                 <Box className="audit-event-meta">
+                                    <Avatar className="audit-actor-avatar" sx={{ width: 30, height: 30, fontSize: 12, bgcolor: '#e7f4ef', color: '#15574f' }}>
+                                       {initials}
+                                    </Avatar>
+                                    <Typography component="strong" sx={{ fontSize: 13 }}>
+                                       {actorName}
+                                    </Typography>
+                                    <span className="audit-event-separator">·</span>
+                                    <Typography sx={{ fontSize: 13 }}>
+                                       {auditEntityLabel(log.entityType)}{' '}
+                                       <Box component="small">#{String(log.entityId).slice(-8)}</Box>
+                                    </Typography>
+                                 </Box>
+                                 <details className="audit-event-details">
+                                    <summary>Consulter les détails</summary>
+                                    <pre className="audit-json">
+                                       {JSON.stringify(details, null, 2)}
+                                    </pre>
+                                 </details>
+                              </Box>
+                           </article>
+                        );
+                     })}
+                     {!logs.length && (
+                        <Box className="audit-empty-state">
+                           <Avatar variant="rounded" sx={{ bgcolor: '#eef5f2', color: '#15574f', width: 48, height: 48 }}>
+                              <Search size={24} strokeWidth={1.5} />
+                           </Avatar>
+                           <Typography component="strong" sx={{ fontWeight: 800 }}>
+                              Aucun événement à afficher
+                           </Typography>
+                           <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
+                              Modifiez vos critères ou réinitialisez les filtres pour
+                              consulter le journal.
+                           </Typography>
+                        </Box>
+                     )}
+                  </>
                )}
-            </div>
+            </Box>
             <Pagination pagination={logsPagination} label="événements" />
-         </section>
-      </section>
+         </Box>
+      </Box>
    );
 }
 
