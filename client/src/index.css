@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
    /* Échelle typographique unique : plus aucun texte à l'écran sous 12px (A4 excepté) */
    --text-xs: 12px;

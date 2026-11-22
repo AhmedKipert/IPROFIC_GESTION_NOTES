@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { apiRequest } from '../../api.js';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Ellipsis, LogOut, X } from 'lucide-react';
+import { Avatar, IconButton, Tooltip } from '@mui/material';
 import { ROLE_LABELS } from '../../shared/constants/roles.js';
 import {
    findNavigationItem,
@@ -101,7 +102,7 @@ export function DashboardLayout({
    };
 
    return (
-      <div className="app-shell">
+      <div className="app-shell min-h-screen">
          <aside className="sidebar">
             <div className="brand-lockup">
                <UniversityLogo className="small-mark" />
@@ -121,29 +122,31 @@ export function DashboardLayout({
                   </section>
                ))}
             </nav>
-            <button
-               type="button"
-               className="nav-item mobile-nav-more"
-               aria-expanded={mobileNavigationOpen}
-               onClick={() => setMobileNavigationOpen((open) => !open)}>
-               <span className="nav-icon" aria-hidden="true">
+            <Tooltip title="Toutes les rubriques">
+               <IconButton
+                  type="button"
+                  className="nav-item mobile-nav-more"
+                  aria-expanded={mobileNavigationOpen}
+                  aria-label="Toutes les rubriques"
+                  onClick={() => setMobileNavigationOpen((open) => !open)}>
                   <Ellipsis size={18} strokeWidth={1.8} />
-               </span>
-               Plus
-            </button>
+               </IconButton>
+            </Tooltip>
             {mobileNavigationOpen && (
                <section
                   className="mobile-nav-panel"
                   aria-label="Toutes les rubriques">
                   <div className="mobile-nav-panel-heading">
                      <strong>Accéder à une rubrique</strong>
-                     <button
-                        type="button"
-                        className="mobile-nav-close"
-                        aria-label="Fermer le menu"
-                        onClick={() => setMobileNavigationOpen(false)}>
-                        <X size={18} strokeWidth={2} />
-                     </button>
+                     <Tooltip title="Fermer le menu">
+   <IconButton
+      type="button"
+      className="mobile-nav-close"
+      aria-label="Fermer le menu"
+      onClick={() => setMobileNavigationOpen(false)}>
+      <X size={18} strokeWidth={2} />
+   </IconButton>
+</Tooltip>
                   </div>
                   <input
                      type="search"
@@ -221,10 +224,18 @@ export function DashboardLayout({
                      }).format(new Date())}
                   </div>
                   <div className="topbar-account">
-                     <div className="topbar-account-avatar" aria-hidden="true">
-                        {user.firstName?.[0]}
-                        {user.lastName?.[0]}
-                     </div>
+                     <Avatar
+   className="topbar-account-avatar"
+   aria-hidden="true"
+   sx={{
+      bgcolor: '#d6eee7',
+      color: '#15574f',
+      fontSize: 13,
+      fontWeight: 700,
+   }}>
+   {user.firstName?.[0]}
+   {user.lastName?.[0]}
+</Avatar>
                      <div className="topbar-account-copy">
                         <strong>
                            {user.firstName} {user.lastName}

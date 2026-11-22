@@ -4,8 +4,15 @@
 
 - **React 19 + Vite 7**, JavaScript/JSX uniquement (pas de TypeScript).
 - **React Router DOM 7** (mode `BrowserRouter`) pour le routing.
-- **CSS maison** dans `src/index.css` (variables de design, typographie, impression A4).
-  Pas de Tailwind, pas de Material UI. Les icônes SVG viennent de `lucide-react`.
+- **CSS maison** dans `src/index.css` : variables de design, typographie,
+  structure historique et impression A4. Il reste la base et n'est pas supprimé.
+- **Tailwind CSS 3** pour les utilitaires de mise en page : `tailwind.config.js`,
+  `postcss.config.js`, directives en tête de `src/index.css`.
+  **Preflight est désactivé** pour ne pas écraser le CSS maison.
+- **Material UI 7** (`@mui/material` + Emotion) pour les composants interactifs.
+  Thème aligné sur les couleurs IPROFIC dans `app/providers/ThemeProvider.jsx`,
+  monté avec `StyledEngineProvider injectFirst` (le CSS maison garde la priorité).
+- Icônes SVG : `lucide-react` uniquement (pas de `@mui/icons-material`).
 - **SheetJS (`xlsx`)** pour l'import Excel côté navigateur.
 
 ## Commandes
@@ -79,6 +86,15 @@ ses appels API/hooks. Une page lit le contexte du layout via
 | `/documents`, `/classes`, `/effectifs`, `/inscriptions` | Scolarité |
 | `/pedagogie?vue=…`, `/parametrage`, `/corrections` | Pédagogie et notes |
 | `/utilisateurs`, `/audit` | Administration |
+
+## Migration MUI + Tailwind
+
+La **vue générale** est migrée en premier : thème, shell (`DashboardLayout`) et
+`OverviewPage`. Les pages individuelles seront converties rubrique par rubrique.
+Pour une nouvelle page, utiliser les composants MUI du thème pour les contrôles
+(`Alert`, `Chip`, `Avatar`, `IconButton`…) et les utilitaires Tailwind pour les
+écarts/grilles, tout en conservant les classes CSS existantes là où l'impression
+ou la mise en page historique en dépend.
 
 ## Points d'attention
 

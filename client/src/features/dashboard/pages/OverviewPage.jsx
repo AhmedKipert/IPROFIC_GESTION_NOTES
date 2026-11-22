@@ -1,3 +1,4 @@
+import { Alert, Chip, LinearProgress } from '@mui/material';
 import { useDashboardLayout } from '../../../app/providers/dashboard.hooks.js';
 import { DashboardMetrics } from '../components/DashboardMetrics.jsx';
 import { OverviewHero } from '../components/OverviewHero.jsx';
@@ -21,7 +22,12 @@ export function OverviewPage() {
 
    return (
       <>
-         {yearError && <p className="alert alert-error">{yearError}</p>}
+         {yearError && (
+            <Alert severity="error" className="mb-4">
+               {yearError}
+            </Alert>
+         )}
+         {loadingYear && <LinearProgress className="mb-4" />}
          {user.role === 'ENSEIGNANT' ? (
             <TeacherOverview
                user={user}
@@ -45,11 +51,11 @@ export function OverviewPage() {
          )}
          {user.role !== 'ENSEIGNANT' && (
             <div
-               className={
+               className={`grid gap-5 ${
                   loadingYear
                      ? 'overview-year-data overview-year-data-loading'
                      : 'overview-year-data'
-               }
+               }`}
                aria-busy={loadingYear}>
                <DashboardMetrics
                   dashboard={dashboard}
@@ -69,9 +75,11 @@ export function OverviewPage() {
                               {dashboard.student.lastName}
                            </h3>
                         </div>
-                        <span className="role-badge">
-                           Matricule {dashboard.student.matricule}
-                        </span>
+                        <Chip
+                           className="role-badge"
+                           size="small"
+                           label={`Matricule ${dashboard.student.matricule}`}
+                        />
                      </div>
                      <div className="student-enrollments">
                         {dashboard.results?.map((result) => (

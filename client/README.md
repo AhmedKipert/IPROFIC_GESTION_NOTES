@@ -45,6 +45,10 @@ contextes ; `src/shared/` les primitives réutilisables ; `src/features/` un
 dossier par domaine métier avec ses composants et ses pages. Voir
 [`AGENTS.md`](AGENTS.md) pour les conventions et la liste des routes.
 
-Les pages sont chargées à la demande (`React.lazy`) : le bundle initial passe
-d’environ 825 Ko à 291 Ko. Les URLs sont stables et partageables, par exemple
-`/resultats`, `/inscriptions` ou `/pedagogie?vue=notes`.
+Les pages sont chargées à la demande (`React.lazy`). Les URLs sont stables et
+partageables, par exemple `/resultats`, `/inscriptions` ou `/pedagogie?vue=notes`.
+
+L'interface combine le CSS maison historique, Tailwind (utilitaires, Preflight
+désactivé) et Material UI (composants interactifs, thème IPROFIC). La vue
+générale est déjà migrée ; les pages individuelles le sont progressivement.
+Voir [`AGENTS.md`](AGENTS.md) pour les règles de coexistence des trois systèmes.
