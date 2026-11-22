@@ -1,4 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
+import {
+   Alert,
+   Box,
+   Button,
+   Chip,
+   MenuItem,
+   TextField,
+   Typography,
+} from '@mui/material';
+import { CalendarDays, GraduationCap, Layers3, Plus } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
 import { ManagementTabs } from '../../../shared/components/ui/ManagementTabs.jsx';
@@ -67,43 +77,58 @@ function AdminSetupPanel({ token, role }) {
    const availablePrograms = programs.filter((program) => program.isActive);
 
    return (
-      <section className="studies-workspace">
-         {error && !activeForm && <p className="alert alert-error">{error}</p>}
-         {notice && <p className="alert alert-success">{notice}</p>}
-         <div className="panel action-launcher">
-            <div>
-               <p className="eyebrow">PARAMÉTRAGE</p>
-               <h3>Gérer les référentiels scolaires</h3>
-            </div>
-            <div className="launcher-actions">
+      <Box component="section" className="studies-workspace">
+         {error && !activeForm && (
+            <Alert severity="error" className="mb-4">
+               {error}
+            </Alert>
+         )}
+         {notice && (
+            <Alert severity="success" className="mb-4">
+               {notice}
+            </Alert>
+         )}
+         <Box className="panel action-launcher">
+            <Box>
+               <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                  PARAMÉTRAGE
+               </Typography>
+               <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
+                  Gérer les référentiels scolaires
+               </Typography>
+            </Box>
+            <Box className="launcher-actions">
                {role === 'ADMIN' && (
-                  <button
-                     className="button button-secondary"
+                  <Button
+                     variant="outlined"
+                     startIcon={<CalendarDays size={17} />}
                      onClick={() => {
                         setActiveCatalog('years');
                         setActiveForm('year');
                      }}>
                      Nouvelle année
-                  </button>
+                  </Button>
                )}
-               <button
-                  className="button button-secondary"
+               <Button
+                  variant="outlined"
+                  startIcon={<Layers3 size={17} />}
                   onClick={() => {
                      setActiveCatalog('programs');
                      setActiveForm('program');
                   }}>
                   Nouveau programme
-               </button>
-               <button
-                  className="button button-primary"
+               </Button>
+               <Button
+                  variant="contained"
+                  startIcon={<GraduationCap size={17} />}
                   onClick={() => {
                      setActiveCatalog('classes');
                      setActiveForm('class');
                   }}>
                   Nouvelle classe
-               </button>
-            </div>
-         </div>
+               </Button>
+            </Box>
+         </Box>
          {activeForm && (
             <ModalDialog
                eyebrow="PARAMÉTRAGE SCOLAIRE"
@@ -115,17 +140,26 @@ function AdminSetupPanel({ token, role }) {
                        : 'Créer une classe'
                }
                onClose={() => setActiveForm('')}>
-               {error && <p className="alert alert-error">{error}</p>}
+               {error && (
+                  <Alert severity="error" className="mb-4">
+                     {error}
+                  </Alert>
+               )}
                <div className="content-grid">
                   {role === 'ADMIN' && activeForm === 'year' && (
                      <div className="panel">
-                        <div className="panel-heading">
-                           <div>
-                              <p className="eyebrow">ANNÉES</p>
-                              <h3>Créer une année scolaire</h3>
-                           </div>
-                        </div>
-                        <form
+                        <Box className="panel-heading">
+                           <Box>
+                              <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                                 ANNÉES
+                              </Typography>
+                              <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                                 Créer une année scolaire
+                              </Typography>
+                           </Box>
+                        </Box>
+                        <Box
+                           component="form"
                            className="form-grid one-column"
                            onSubmit={(event) => {
                               event.preventDefault();
@@ -144,64 +178,69 @@ function AdminSetupPanel({ token, role }) {
                                  'Année scolaire créée.'
                               );
                            }}>
-                           <label>
-                              Libellé
-                              <input
-                                 value={yearForm.label}
-                                 onChange={(event) =>
-                                    setYearForm({
-                                       ...yearForm,
-                                       label: event.target.value,
-                                    })
-                                 }
-                                 placeholder="2026-2027"
-                                 pattern="[0-9]{4}-[0-9]{4}"
-                                 required
-                              />
-                           </label>
-                           <label>
-                              Date de début
-                              <input
-                                 type="date"
-                                 value={yearForm.startDate}
-                                 onChange={(event) =>
-                                    setYearForm({
-                                       ...yearForm,
-                                       startDate: event.target.value,
-                                    })
-                                 }
-                              />
-                           </label>
-                           <label>
-                              Date de fin
-                              <input
-                                 type="date"
-                                 value={yearForm.endDate}
-                                 onChange={(event) =>
-                                    setYearForm({
-                                       ...yearForm,
-                                       endDate: event.target.value,
-                                    })
-                                 }
-                              />
-                           </label>
-                           <button
-                              className="button button-primary"
-                              disabled={busy}>
+                           <TextField
+                              fullWidth
+                              size="small"
+                              required
+                              label="Libellé"
+                              value={yearForm.label}
+                              onChange={(event) =>
+                                 setYearForm({
+                                    ...yearForm,
+                                    label: event.target.value,
+                                 })
+                              }
+                              placeholder="2026-2027"
+                              inputProps={{ pattern: '[0-9]{4}-[0-9]{4}' }}
+                           />
+                           <TextField
+                              fullWidth
+                              size="small"
+                              label="Date de début"
+                              type="date"
+                              value={yearForm.startDate}
+                              onChange={(event) =>
+                                 setYearForm({
+                                    ...yearForm,
+                                    startDate: event.target.value,
+                                 })
+                              }
+                              InputLabelProps={{ shrink: true }}
+                           />
+                           <TextField
+                              fullWidth
+                              size="small"
+                              label="Date de fin"
+                              type="date"
+                              value={yearForm.endDate}
+                              onChange={(event) =>
+                                 setYearForm({
+                                    ...yearForm,
+                                    endDate: event.target.value,
+                                 })
+                              }
+                              InputLabelProps={{ shrink: true }}
+                           />
+                           <Button type="submit" variant="contained" fullWidth disabled={busy}>
                               Créer l’année
-                           </button>
-                        </form>
+                           </Button>
+                        </Box>
                      </div>
                   )}
                   {activeForm === 'program' && (
                      <div className="panel">
-                        <div className="panel-heading">
-                           <div>
-                              <p className="eyebrow">PROGRAMMES</p>
-                              <h3>Créer un programme</h3>
-                           </div>
-                        </div>
-                        <form
+                        <Box className="panel-heading">
+                           <Box>
+                              <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                                 PROGRAMMES
+                              </Typography>
+                              <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                                 Créer un programme
+                              </Typography>
+                           </Box>
+                        </Box>
+                        <Box
+                           component="form"
                            className="form-grid one-column"
                            onSubmit={(event) => {
                               event.preventDefault();
@@ -215,61 +254,64 @@ function AdminSetupPanel({ token, role }) {
                                  'Programme créé.'
                               );
                            }}>
-                           <label>
-                              Nom
-                              <input
-                                 value={programForm.name}
-                                 onChange={(event) =>
-                                    setProgramForm({
-                                       ...programForm,
-                                       name: event.target.value,
-                                    })
-                                 }
-                                 required
-                              />
-                           </label>
-                           <label>
-                              Code
-                              <input
-                                 value={programForm.code}
-                                 onChange={(event) =>
-                                    setProgramForm({
-                                       ...programForm,
-                                       code: event.target.value,
-                                    })
-                                 }
-                                 required
-                              />
-                           </label>
-                           <label>
-                              Description
-                              <input
-                                 value={programForm.description}
-                                 onChange={(event) =>
-                                    setProgramForm({
-                                       ...programForm,
-                                       description: event.target.value,
-                                    })
-                                 }
-                              />
-                           </label>
-                           <button
-                              className="button button-primary"
-                              disabled={busy}>
+                           <TextField
+                              fullWidth
+                              size="small"
+                              required
+                              label="Nom"
+                              value={programForm.name}
+                              onChange={(event) =>
+                                 setProgramForm({
+                                    ...programForm,
+                                    name: event.target.value,
+                                 })
+                              }
+                           />
+                           <TextField
+                              fullWidth
+                              size="small"
+                              required
+                              label="Code"
+                              value={programForm.code}
+                              onChange={(event) =>
+                                 setProgramForm({
+                                    ...programForm,
+                                    code: event.target.value,
+                                 })
+                              }
+                           />
+                           <TextField
+                              fullWidth
+                              size="small"
+                              label="Description"
+                              value={programForm.description}
+                              onChange={(event) =>
+                                 setProgramForm({
+                                    ...programForm,
+                                    description: event.target.value,
+                                 })
+                              }
+                           />
+                           <Button type="submit" variant="contained" fullWidth disabled={busy}>
                               Créer le programme
-                           </button>
-                        </form>
+                           </Button>
+                        </Box>
                      </div>
                   )}
                   {activeForm === 'class' && (
                      <div className="panel">
-                        <div className="panel-heading">
-                           <div>
-                              <p className="eyebrow">CLASSES</p>
-                              <h3>Créer une classe</h3>
-                           </div>
-                        </div>
-                        <form
+                        <Box className="panel-heading">
+                           <Box>
+                              <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                                 CLASSES
+                              </Typography>
+                              <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                                 Créer une classe
+                              </Typography>
+                           </Box>
+                        </Box>
+                        <Box
+                           component="form"
                            className="form-grid one-column"
                            onSubmit={(event) => {
                               event.preventDefault();
@@ -286,96 +328,93 @@ function AdminSetupPanel({ token, role }) {
                                  'Classe créée.'
                               );
                            }}>
-                           <label>
-                              Nom
-                              <input
-                                 value={classForm.name}
-                                 onChange={(event) =>
-                                    setClassForm({
-                                       ...classForm,
-                                       name: event.target.value,
-                                    })
-                                 }
-                                 required
-                              />
-                           </label>
-                           <label>
-                              Niveau
-                              <input
-                                 value={classForm.level}
-                                 onChange={(event) =>
-                                    setClassForm({
-                                       ...classForm,
-                                       level: event.target.value,
-                                    })
-                                 }
-                                 required
-                              />
-                           </label>
-                           <label>
-                              Année
-                              <select
-                                 value={classForm.academicYear}
-                                 onChange={(event) =>
-                                    setClassForm({
-                                       ...classForm,
-                                       academicYear: event.target.value,
-                                    })
-                                 }
-                                 required>
-                                 <option value="">Choisir</option>
-                                 {years
-                                    .filter((year) => year.status !== 'CLOSED')
-                                    .map((year) => (
-                                       <option key={year._id} value={year._id}>
-                                          {year.label}
-                                       </option>
-                                    ))}
-                              </select>
-                           </label>
-                           <label>
-                              Programme
-                              <select
-                                 value={classForm.program}
-                                 onChange={(event) =>
-                                    setClassForm({
-                                       ...classForm,
-                                       program: event.target.value,
-                                    })
-                                 }
-                                 required>
-                                 <option value="">Choisir</option>
-                                 {availablePrograms.map((program) => (
-                                    <option
-                                       key={program._id}
-                                       value={program._id}>
-                                       {program.name}
-                                    </option>
+                           <TextField
+                              fullWidth
+                              size="small"
+                              required
+                              label="Nom"
+                              value={classForm.name}
+                              onChange={(event) =>
+                                 setClassForm({
+                                    ...classForm,
+                                    name: event.target.value,
+                                 })
+                              }
+                           />
+                           <TextField
+                              fullWidth
+                              size="small"
+                              required
+                              label="Niveau"
+                              value={classForm.level}
+                              onChange={(event) =>
+                                 setClassForm({
+                                    ...classForm,
+                                    level: event.target.value,
+                                 })
+                              }
+                           />
+                           <TextField
+                              select
+                              fullWidth
+                              size="small"
+                              required
+                              label="Année"
+                              value={classForm.academicYear}
+                              onChange={(event) =>
+                                 setClassForm({
+                                    ...classForm,
+                                    academicYear: event.target.value,
+                                 })
+                              }>
+                              <MenuItem value="">Choisir</MenuItem>
+                              {years
+                                 .filter((year) => year.status !== 'CLOSED')
+                                 .map((year) => (
+                                    <MenuItem key={year._id} value={year._id}>
+                                       {year.label}
+                                    </MenuItem>
                                  ))}
-                              </select>
-                           </label>
-                           <label>
-                              Capacité
-                              <input
-                                 type="number"
-                                 min="1"
-                                 step="1"
-                                 value={classForm.capacity}
-                                 onChange={(event) =>
-                                    setClassForm({
-                                       ...classForm,
-                                       capacity: event.target.value,
-                                    })
-                                 }
-                                 required
-                              />
-                           </label>
-                           <button
-                              className="button button-primary"
-                              disabled={busy}>
+                           </TextField>
+                           <TextField
+                              select
+                              fullWidth
+                              size="small"
+                              required
+                              label="Programme"
+                              value={classForm.program}
+                              onChange={(event) =>
+                                 setClassForm({
+                                    ...classForm,
+                                    program: event.target.value,
+                                 })
+                              }>
+                              <MenuItem value="">Choisir</MenuItem>
+                              {availablePrograms.map((program) => (
+                                 <MenuItem key={program._id} value={program._id}>
+                                    {program.name}
+                                 </MenuItem>
+                              ))}
+                           </TextField>
+                           <TextField
+                              fullWidth
+                              size="small"
+                              required
+                              label="Capacité"
+                              type="number"
+                              value={classForm.capacity}
+                              onChange={(event) =>
+                                 setClassForm({
+                                    ...classForm,
+                                    capacity: event.target.value,
+                                 })
+                              }
+                              inputProps={{ min: 1, step: 1 }}
+                           />
+                           <Button type="submit" variant="contained" fullWidth disabled={busy}>
                               Créer la classe
-                           </button>
-                        </form>
+                           </Button>
+                        </Box>
                      </div>
                   )}
                </div>
@@ -395,12 +434,16 @@ function AdminSetupPanel({ token, role }) {
          />
          {role === 'ADMIN' && activeCatalog === 'years' && (
             <div className="panel">
-               <div className="panel-heading">
-                  <div>
-                     <p className="eyebrow">CATALOGUE</p>
-                     <h3>Années scolaires</h3>
-                  </div>
-               </div>
+               <Box className="panel-heading">
+                  <Box>
+                     <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                        CATALOGUE
+                     </Typography>
+                     <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                        Années scolaires
+                     </Typography>
+                  </Box>
+               </Box>
                <div className="table-wrap">
                   <table>
                      <thead>
@@ -415,14 +458,17 @@ function AdminSetupPanel({ token, role }) {
                            <tr key={year._id}>
                               <td>{year.label}</td>
                               <td>
-                                 <span className="status-pill">
-                                    {formatAcademicYearStatus(year.status)}
-                                 </span>
+                                 <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    label={formatAcademicYearStatus(year.status)}
+                                    color={year.status === 'ACTIVE' ? 'success' : year.status === 'CLOSED' ? 'default' : 'warning'}
+                                 />
                               </td>
                               <td>
                                  {year.status === 'PENDING' ? (
-                                    <button
-                                       className="text-button"
+                                    <Button
+                                       size="small"
                                        disabled={busy}
                                        onClick={() =>
                                           run(
@@ -441,10 +487,11 @@ function AdminSetupPanel({ token, role }) {
                                           )
                                        }>
                                        Activer
-                                    </button>
+                                    </Button>
                                  ) : year.status === 'ACTIVE' ? (
-                                    <button
-                                       className="text-button danger-text"
+                                    <Button
+                                       size="small"
+                                       color="warning"
                                        disabled={busy}
                                        onClick={() =>
                                           run(
@@ -463,7 +510,7 @@ function AdminSetupPanel({ token, role }) {
                                           )
                                        }>
                                        Clôturer
-                                    </button>
+                                    </Button>
                                  ) : (
                                     <span className="muted">
                                        Consultation uniquement
@@ -479,12 +526,16 @@ function AdminSetupPanel({ token, role }) {
          )}
          {activeCatalog === 'programs' && (
             <div className="panel">
-               <div className="panel-heading">
-                  <div>
-                     <p className="eyebrow">CATALOGUE</p>
-                     <h3>Programmes</h3>
-                  </div>
-               </div>
+               <Box className="panel-heading">
+                  <Box>
+                     <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                        CATALOGUE
+                     </Typography>
+                     <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                        Programmes
+                     </Typography>
+                  </Box>
+               </Box>
                <div className="table-wrap">
                   <table>
                      <thead>
@@ -501,14 +552,16 @@ function AdminSetupPanel({ token, role }) {
                               <td>{program.name}</td>
                               <td>{program.code}</td>
                               <td>
-                                 <span
-                                    className={`status-pill ${program.isActive ? 'status-active' : 'status-muted'}`}>
-                                    {program.isActive ? 'Actif' : 'Inactif'}
-                                 </span>
+                                 <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    label={program.isActive ? 'Actif' : 'Inactif'}
+                                    color={program.isActive ? 'success' : 'default'}
+                                 />
                               </td>
                               <td>
-                                 <button
-                                    className="text-button"
+                                 <Button
+                                    size="small"
                                     disabled={busy}
                                     onClick={() =>
                                        run(
@@ -532,7 +585,7 @@ function AdminSetupPanel({ token, role }) {
                                     {program.isActive
                                        ? 'Désactiver'
                                        : 'Activer'}
-                                 </button>
+                                 </Button>
                               </td>
                            </tr>
                         ))}
@@ -550,12 +603,16 @@ function AdminSetupPanel({ token, role }) {
          )}
          {activeCatalog === 'classes' && (
             <div className="panel">
-               <div className="panel-heading">
-                  <div>
-                     <p className="eyebrow">CATALOGUE</p>
-                     <h3>Classes</h3>
-                  </div>
-               </div>
+               <Box className="panel-heading">
+                  <Box>
+                     <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                        CATALOGUE
+                     </Typography>
+                     <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                        Classes
+                     </Typography>
+                  </Box>
+               </Box>
                <div className="table-wrap">
                   <table>
                      <thead>
@@ -577,16 +634,16 @@ function AdminSetupPanel({ token, role }) {
                                  {schoolClass.program?.name}
                               </td>
                               <td>
-                                 <span
-                                    className={`status-pill ${schoolClass.isActive ? 'status-active' : 'status-muted'}`}>
-                                    {schoolClass.isActive
-                                       ? 'Active'
-                                       : 'Inactive'}
-                                 </span>
+                                 <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    label={schoolClass.isActive ? 'Active' : 'Inactive'}
+                                    color={schoolClass.isActive ? 'success' : 'default'}
+                                 />
                               </td>
                               <td>
-                                 <button
-                                    className="text-button"
+                                 <Button
+                                    size="small"
                                     disabled={
                                        busy ||
                                        schoolClass.academicYear?.status ===
@@ -614,7 +671,7 @@ function AdminSetupPanel({ token, role }) {
                                     {schoolClass.isActive
                                        ? 'Désactiver'
                                        : 'Activer'}
-                                 </button>
+                                 </Button>
                               </td>
                            </tr>
                         ))}
@@ -630,7 +687,7 @@ function AdminSetupPanel({ token, role }) {
                </div>
             </div>
          )}
-      </section>
+      </Box>
    );
 }
 
