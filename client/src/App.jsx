@@ -13,6 +13,14 @@ import {
 } from './utils/gradeUtils.js';
 import { Pagination } from './components/Pagination.jsx';
 import { usePagination } from './utils/usePagination.js';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ROLE_LABELS } from './shared/constants/roles.js';
+import {
+   findNavigationItem,
+   getNavigationGroups,
+   PANEL_ROUTES,
+   ROUTE_PANELS,
+} from './shared/constants/navigation.js';
 import * as XLSX from 'xlsx';
 import {
    ArrowDown,
@@ -52,14 +60,6 @@ import {
    UsersRound,
    X,
 } from 'lucide-react';
-
-const ROLE_LABELS = {
-   ADMIN: 'Administrateur général',
-   DIRECTEUR_SCOLARITE: 'Direction de la scolarité',
-   DIRECTEUR_ETUDES: 'Direction des études',
-   ENSEIGNANT: 'Enseignant',
-   ELEVE: 'Élève',
-};
 
 const USER_STATUS_LABELS = {
    ACTIVE: 'Actif',
@@ -9735,9 +9735,18 @@ function StudentResultCard({ result, index }) {
    );
 }
 
-function Dashboard({ user, dashboard, token, onLogout }) {
-   const [activePanel, setActivePanel] = useState('overview');
-   const [initialStudyView, setInitialStudyView] = useState('evaluations');
+function Dashboard({
+   user,
+   dashboard,
+   token,
+   onLogout,
+   routePanel = 'overview',
+   routeStudyView = 'evaluations',
+}) {
+   const navigate = useNavigate();
+   const location = useLocation();
+   const activePanel = ROUTE_PANELS[location.pathname] || routePanel;
+   const [initialStudyView, setInitialStudyView] = useState(routeStudyView);
    const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
    const [navigationQuery, setNavigationQuery] = useState('');
    const [overviewData, setOverviewData] = useState(dashboard);
@@ -9749,8 +9758,13 @@ function Dashboard({ user, dashboard, token, onLogout }) {
    const roleLabel = ROLE_LABELS[user.role] || user.role;
 
    const navigateToPanel = (panel, studyView) => {
-      if (panel === 'pedagogy') setInitialStudyView(studyView || 'evaluations');
-      setActivePanel(panel);
+      if (panel === 'pedagogy') {
+         const view = studyView || 'evaluations';
+         setInitialStudyView(view);
+         navigate(`${PANEL_ROUTES[panel]}?vue=${encodeURIComponent(view)}`);
+         return;
+      }
+      navigate(PANEL_ROUTES[panel] || '/');
    };
 
    const changeOverviewYear = async (academicYearId) => {
@@ -9775,103 +9789,22 @@ function Dashboard({ user, dashboard, token, onLogout }) {
       }
    };
 
-   const navigationGroups = [
-      {
-         label: 'Accueil',
-         items: [
-            {
-               id: 'overview',
-               label: 'Vue d’ensemble',
-               icon: LayoutDashboard,
-               primary: true,
-            },
-            ...([
-               'ADMIN',
-               'DIRECTEUR_ETUDES',
-               'DIRECTEUR_SCOLARITE',
-               'ENSEIGNANT',
-            ].includes(user.role)
-               ? [
-                    {
-                       id: 'results',
-                       label: 'Résultats',
-                       icon: BarChart3,
-                       primary: true,
-                    },
-                 ]
-               : []),
-            { id: 'guide', label: 'Guide d’utilisation', icon: BookOpen },
-         ],
-      },
-      {
-         label: 'Scolarité',
-         items: [
-            ...(['ADMIN', 'DIRECTEUR_ETUDES'].includes(user.role)
-               ? [{ id: 'documents', label: 'Documents scolaires', icon: FileText }]
-               : []),
-            ...(['ADMIN', 'DIRECTEUR_ETUDES', 'DIRECTEUR_SCOLARITE'].includes(
-               user.role
-            )
-               ? [
-                    { id: 'classes', label: 'Classes et élèves', icon: School },
-                    { id: 'headcount', label: 'Effectifs', icon: UsersRound },
-                 ]
-               : []),
-            ...(['ADMIN', 'DIRECTEUR_SCOLARITE'].includes(user.role)
-               ? [{ id: 'enrollments', label: 'Inscriptions', icon: ClipboardList }]
-               : []),
-         ],
-      },
-      {
-         label: 'Pédagogie et notes',
-         items: [
-            ...(user.role === 'DIRECTEUR_ETUDES'
-               ? [{ id: 'pedagogy', label: 'Pédagogie', icon: GraduationCap }]
-               : []),
-            ...(['ADMIN', 'DIRECTEUR_ETUDES'].includes(user.role)
-               ? [{ id: 'setup', label: 'Paramétrage', icon: Settings }]
-               : []),
-            ...(user.role === 'ADMIN'
-               ? [
-                    {
-                       id: 'exceptions',
-                       label: 'Corrections de notes',
-                       icon: SquarePen,
-                    },
-                 ]
-               : []),
-         ],
-      },
-      {
-         label: 'Administration',
-         items: [
-            ...(user.role === 'ADMIN'
-               ? [
-                    { id: 'users', label: 'Utilisateurs', icon: UserCog },
-                    { id: 'audit', label: 'Journal d’audit', icon: ScrollText },
-                 ]
-               : []),
-         ],
-      },
-   ].filter((group) => group.items.length);
+   const navigationGroups = getNavigationGroups(user.role);
 
-   const activeNavigationItem = navigationGroups
-      .flatMap((group) =>
-         group.items.map((item) => ({ ...item, group: group.label }))
-      )
-      .find((item) => item.id === activePanel);
+   const activeNavigationItem = findNavigationItem(activePanel);
    const normalizedNavigationQuery = navigationQuery
       .trim()
       .toLocaleLowerCase('fr');
    const renderNavigationItem = (item) => {
       const Icon = item.icon;
+      const isActive = activePanel === item.panel;
       return (
-         <button
-            key={item.id}
-            className={`nav-item ${item.primary ? 'nav-primary' : ''} ${activePanel === item.id ? 'nav-active' : ''}`}
-            aria-current={activePanel === item.id ? 'page' : undefined}
+         <Link
+            key={item.panel}
+            to={PANEL_ROUTES[item.panel] || '/'}
+            className={`nav-item ${item.primary ? 'nav-primary' : ''} ${isActive ? 'nav-active' : ''}`}
+            aria-current={isActive ? 'page' : undefined}
             onClick={() => {
-               setActivePanel(item.id);
                setMobileNavigationOpen(false);
                setNavigationQuery('');
             }}>
@@ -9879,7 +9812,7 @@ function Dashboard({ user, dashboard, token, onLogout }) {
                <Icon size={17} strokeWidth={1.8} />
             </span>
             {item.label}
-         </button>
+         </Link>
       );
    };
 
@@ -10076,7 +10009,11 @@ function Dashboard({ user, dashboard, token, onLogout }) {
                <SchoolingPanel token={token} role={user.role} />
             ) : activePanel === 'pedagogy' &&
               user.role === 'DIRECTEUR_ETUDES' ? (
-               <StudiesPanel token={token} initialDataView={initialStudyView} />
+               <StudiesPanel
+                  key={initialStudyView}
+                  token={token}
+                  initialDataView={initialStudyView}
+               />
             ) : (
                <>
                   {yearError && (
@@ -10166,122 +10103,5 @@ function Dashboard({ user, dashboard, token, onLogout }) {
    );
 }
 
-function App() {
-   const [session, setSession] = useState(null);
-   const [dashboard, setDashboard] = useState(null);
-   const [loading, setLoading] = useState(true);
-   const [loadError, setLoadError] = useState('');
-   const resetToken = new URLSearchParams(window.location.search).get(
-      'resetToken'
-   );
-
-   const clearSession = useCallback(() => {
-      localStorage.removeItem('gestion-notes-token');
-      localStorage.removeItem('gestion-notes-user');
-      sessionStorage.removeItem('gestion-notes-token');
-      sessionStorage.removeItem('gestion-notes-user');
-      setSession(null);
-      setDashboard(null);
-   }, []);
-
-   const loadDashboard = useCallback(async (token, user) => {
-      const data = await apiRequest('/dashboard/me', { token });
-      setSession({ token, user });
-      setDashboard(data);
-      setLoadError('');
-      localStorage.setItem('gestion-notes-token', token);
-      localStorage.setItem('gestion-notes-user', JSON.stringify(user));
-      sessionStorage.removeItem('gestion-notes-token');
-      sessionStorage.removeItem('gestion-notes-user');
-   }, []);
-
-   useEffect(() => {
-      const token =
-         localStorage.getItem('gestion-notes-token') ||
-         sessionStorage.getItem('gestion-notes-token');
-      const user =
-         localStorage.getItem('gestion-notes-user') ||
-         sessionStorage.getItem('gestion-notes-user');
-      if (!token || !user) {
-         setLoading(false);
-         return;
-      }
-      localStorage.setItem('gestion-notes-token', token);
-      localStorage.setItem('gestion-notes-user', user);
-      sessionStorage.removeItem('gestion-notes-token');
-      sessionStorage.removeItem('gestion-notes-user');
-
-      let parsedUser;
-      try {
-         parsedUser = JSON.parse(user);
-      } catch {
-         clearSession();
-         setLoading(false);
-         return;
-      }
-
-      if (parsedUser.mustChangePassword) {
-         setSession({ token, user: parsedUser });
-         setLoading(false);
-         return;
-      }
-
-      loadDashboard(token, parsedUser)
-         .catch((error) => {
-            setLoadError(error.message);
-            clearSession();
-         })
-         .finally(() => setLoading(false));
-   }, [clearSession, loadDashboard]);
-
-   const handleLogin = async ({ token, user }) => {
-      localStorage.setItem('gestion-notes-token', token);
-      localStorage.setItem('gestion-notes-user', JSON.stringify(user));
-      sessionStorage.removeItem('gestion-notes-token');
-      sessionStorage.removeItem('gestion-notes-user');
-      if (user.mustChangePassword) {
-         setSession({ token, user });
-         return;
-      }
-      await loadDashboard(token, user);
-   };
-
-   const handlePasswordChange = async ({ token, user }) => {
-      await loadDashboard(token, user);
-   };
-
-   if (loading)
-      return <div className="loading-screen">Chargement de votre espace…</div>;
-   if (resetToken) return <ResetPasswordForm token={resetToken} />;
-   if (!session)
-      return (
-         <>
-            <LoginForm onLogin={handleLogin} />
-            {loadError && <div className="toast-error">{loadError}</div>}
-         </>
-      );
-   if (session.user.mustChangePassword) {
-      return (
-         <ChangePasswordForm
-            token={session.token}
-            onComplete={handlePasswordChange}
-            onLogout={clearSession}
-         />
-      );
-   }
-   if (!dashboard)
-      return (
-         <div className="loading-screen">Chargement du tableau de bord…</div>
-      );
-
-   return (
-      <Dashboard
-         user={session.user}
-         dashboard={dashboard}
-         token={session.token}
-         onLogout={clearSession}
-      />
-   );
-}
-
-export default App;
+// Les écrans ci-dessous sont progressivement extraits vers src/features/.
+export { LoginForm, ResetPasswordForm, ChangePasswordForm, Dashboard };
