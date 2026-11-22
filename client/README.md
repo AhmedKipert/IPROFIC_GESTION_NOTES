@@ -37,3 +37,14 @@ Pour une autre origine ou en production, configurez `CLIENT_URL` dans le
 
 Le guide fonctionnel destiné aux utilisateurs est intégré à l’application sous
 **Guide d’utilisation** et présente le parcours correspondant au rôle connecté.
+
+## Organisation du code
+
+L’interface est modulaire : `src/app/` contient le routeur, les layouts et les
+contextes ; `src/shared/` les primitives réutilisables ; `src/features/` un
+dossier par domaine métier avec ses composants et ses pages. Voir
+[`AGENTS.md`](AGENTS.md) pour les conventions et la liste des routes.
+
+Les pages sont chargées à la demande (`React.lazy`) : le bundle initial passe
+d’environ 825 Ko à 291 Ko. Les URLs sont stables et partageables, par exemple
+`/resultats`, `/inscriptions` ou `/pedagogie?vue=notes`.
