@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
+import {
+   Alert,
+   Avatar,
+   Box,
+   Button,
+   Chip,
+   MenuItem,
+   TextField,
+   Typography,
+} from '@mui/material';
+import { Check, Search, SquarePen, X } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
-import { Search, SquarePen } from 'lucide-react';
 import { MatriculeFilter } from '../../../shared/components/ui/MatriculeFilter.jsx';
 import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
 import { formatEvaluationType } from '../../../shared/utils/format.js';
@@ -183,135 +193,172 @@ function ExceptionalGradesPanel({ token }) {
    };
 
    return (
-      <section className="exceptional-grades-workspace">
-         <header className="exceptional-grades-hero">
-            <div>
-               <p className="eyebrow">ADMINISTRATION · DÉCISIONS AUDITÉES</p>
-               <h2>Corrections de notes</h2>
-               <p>
+      <Box component="section" className="exceptional-grades-workspace">
+         <Box
+            component="header"
+            className="exceptional-grades-hero"
+            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3 }}>
+            <Box>
+               <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                  ADMINISTRATION · DÉCISIONS AUDITÉES
+               </Typography>
+               <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
+                  Corrections de notes
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
                   Examinez les demandes de la Direction des études et autorisez
                   ou refusez la réouverture d’une note verrouillée. Chaque
                   décision est conservée dans le journal d’audit.
-               </p>
-            </div>
-            <span className="exceptional-grades-mark" aria-hidden="true">
-               <SquarePen size={20} strokeWidth={1.7} />
-            </span>
-         </header>
-         {error && <p className="alert alert-error">{error}</p>}
-         {notice && <p className="alert alert-success">{notice}</p>}
-         <div className="panel exceptional-evaluation-picker">
-            <div className="exceptional-picker-heading">
-               <p className="eyebrow">RECHERCHE CIBLÉE</p>
-               <strong>Trouvez les notes à corriger</strong>
-               <small>
+               </Typography>
+            </Box>
+            <Avatar variant="rounded" className="exceptional-grades-mark" sx={{ width: 54, height: 54, bgcolor: '#d6eee7', color: '#15574f', flexShrink: 0 }}>
+               <SquarePen size={24} strokeWidth={1.7} />
+            </Avatar>
+         </Box>
+         {error && (
+            <Alert severity="error" className="mb-4">
+               {error}
+            </Alert>
+         )}
+         {notice && (
+            <Alert severity="success" className="mb-4">
+               {notice}
+            </Alert>
+         )}
+         <Box component="div" className="panel exceptional-evaluation-picker">
+            <Box className="exceptional-picker-heading">
+               <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                  RECHERCHE CIBLÉE
+               </Typography>
+               <Typography component="strong" sx={{ fontSize: 15, fontWeight: 800 }}>
+                  Trouvez les notes à corriger
+               </Typography>
+               <Typography component="small" sx={{ color: 'text.secondary', fontSize: 12 }}>
                   {visibleEvaluations.length} évaluation
-                  {visibleEvaluations.length === 1 ? '' : 's'} dans cette
-                  sélection
-               </small>
-            </div>
-            <div className="exceptional-picker-filters">
-               <label>
-                  Année scolaire
-                  <select
-                     value={selectedYear}
-                     onChange={(event) => {
-                        setSelectedYear(event.target.value);
-                        setSelectedClass('');
-                        setSelectedEvaluation('');
-                        setGrades([]);
-                        setMatriculeFilter('');
-                     }}>
-                     <option value="">Toutes les années</option>
-                     {academicYears.map((year) => (
-                        <option key={year._id} value={year._id}>
-                           {year.label}
-                           {year.status === 'ACTIVE' ? ' · En cours' : ''}
-                        </option>
-                     ))}
-                  </select>
-               </label>
-               <label>
-                  Classe
-                  <select
-                     value={selectedClass}
-                     onChange={(event) => {
-                        setSelectedClass(event.target.value);
-                        setSelectedEvaluation('');
-                        setGrades([]);
-                        setMatriculeFilter('');
-                     }}>
-                     <option value="">Toutes les classes</option>
-                     {availableClasses.map((schoolClass) => (
-                        <option key={schoolClass._id} value={schoolClass._id}>
-                           {schoolClass.name} · {schoolClass.level}
-                        </option>
-                     ))}
-                  </select>
-               </label>
-               <label className="exceptional-evaluation-select">
-                  Évaluation
-                  <select
-                     id="exceptional-evaluation-select"
-                     value={selectedEvaluation}
-                     onChange={(event) => selectEvaluation(event.target.value)}>
-                     <option value="">Choisir une évaluation</option>
-                     {visibleEvaluations.map((item) => (
-                        <option key={item._id} value={item._id}>
-                           {formatEvaluationPeriod(item.period)} ·{' '}
-                           {formatEvaluationType(item.type)} · {item.name}
-                        </option>
-                     ))}
-                  </select>
-               </label>
-            </div>
-            <div className="exceptional-picker-side">
-               <span>BARÈME</span>
-               <strong>{selected ? `${selected.scale} pts` : '—'}</strong>
-            </div>
-         </div>
+                  {visibleEvaluations.length === 1 ? '' : 's'} dans cette sélection
+               </Typography>
+            </Box>
+            <Box className="exceptional-picker-filters">
+               <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  label="Année scolaire"
+                  value={selectedYear}
+                  onChange={(event) => {
+                     setSelectedYear(event.target.value);
+                     setSelectedClass('');
+                     setSelectedEvaluation('');
+                     setGrades([]);
+                     setMatriculeFilter('');
+                  }}>
+                  <MenuItem value="">Toutes les années</MenuItem>
+                  {academicYears.map((year) => (
+                     <MenuItem key={year._id} value={year._id}>
+                        {year.label}
+                        {year.status === 'ACTIVE' ? ' · En cours' : ''}
+                     </MenuItem>
+                  ))}
+               </TextField>
+               <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  label="Classe"
+                  value={selectedClass}
+                  onChange={(event) => {
+                     setSelectedClass(event.target.value);
+                     setSelectedEvaluation('');
+                     setGrades([]);
+                     setMatriculeFilter('');
+                  }}>
+                  <MenuItem value="">Toutes les classes</MenuItem>
+                  {availableClasses.map((schoolClass) => (
+                     <MenuItem key={schoolClass._id} value={schoolClass._id}>
+                        {schoolClass.name} · {schoolClass.level}
+                     </MenuItem>
+                  ))}
+               </TextField>
+               <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  className="exceptional-evaluation-select"
+                  label="Évaluation"
+                  value={selectedEvaluation}
+                  onChange={(event) => selectEvaluation(event.target.value)}>
+                  <MenuItem value="">Choisir une évaluation</MenuItem>
+                  {visibleEvaluations.map((item) => (
+                     <MenuItem key={item._id} value={item._id}>
+                        {formatEvaluationPeriod(item.period)} ·{' '}
+                        {formatEvaluationType(item.type)} · {item.name}
+                     </MenuItem>
+                  ))}
+               </TextField>
+            </Box>
+            <Box className="exceptional-picker-side">
+               <Typography component="span" sx={{ fontSize: 11, fontWeight: 800, color: 'text.secondary', letterSpacing: '.1em' }}>
+                  BARÈME
+               </Typography>
+               <Typography component="strong" sx={{ fontSize: 20, fontWeight: 800 }}>
+                  {selected ? `${selected.scale} pts` : '—'}
+               </Typography>
+            </Box>
+         </Box>
          {selected && (
             <>
-               <div className="exceptional-summary">
-                  <div>
-                     <span>ÉVALUATION</span>
-                     <strong>
-                        {formatEvaluationPeriod(selected.period)} ·{' '}
-                        {formatEvaluationType(selected.type)}
-                     </strong>
-                     <small>
-                        {selected.name}
-                        {selected.assignment?.class?.name
-                           ? ` · ${selected.assignment.class.name}`
-                           : ''}
-                     </small>
-                  </div>
-                  <div>
-                     <span>NOTES VERROUILLÉES</span>
-                     <strong>{lockedGrades.length}</strong>
-                     <small>Modifiables avec motif</small>
-                  </div>
-                  <div>
-                     <span>RÉSULTATS AFFICHÉS</span>
-                     <strong>{visibleLockedGrades.length}</strong>
-                     <small>
-                        {matriculeFilter
+               <Box
+                  className="exceptional-summary"
+                  sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2 }}>
+                  {[
+                     {
+                        label: 'ÉVALUATION',
+                        value: `${formatEvaluationPeriod(selected.period)} · ${formatEvaluationType(selected.type)}`,
+                        detail: `${selected.name}${selected.assignment?.class?.name ? ` · ${selected.assignment.class.name}` : ''}`,
+                     },
+                     {
+                        label: 'NOTES VERROUILLÉES',
+                        value: lockedGrades.length,
+                        detail: 'Modifiables avec motif',
+                     },
+                     {
+                        label: 'RÉSULTATS AFFICHÉS',
+                        value: visibleLockedGrades.length,
+                        detail: matriculeFilter
                            ? 'Après filtrage par matricule'
-                           : 'Pour cette évaluation'}
-                     </small>
-                  </div>
-               </div>
+                           : 'Pour cette évaluation',
+                     },
+                  ].map((item) => (
+                     <Box
+                        key={item.label}
+                        sx={{ p: 2, borderRadius: 3, bgcolor: '#fff', border: '1px solid rgba(21,87,79,.08)' }}>
+                        <Typography component="span" sx={{ display: 'block', fontSize: 11, fontWeight: 800, color: 'text.secondary', letterSpacing: '.08em' }}>
+                           {item.label}
+                        </Typography>
+                        <Typography component="strong" sx={{ display: 'block', fontSize: 18, fontWeight: 800 }}>
+                           {item.value}
+                        </Typography>
+                        <Typography component="small" sx={{ color: 'text.secondary', fontSize: 12 }}>
+                           {item.detail}
+                        </Typography>
+                     </Box>
+                  ))}
+               </Box>
                <section className="panel exceptional-corrections-panel">
-                  <div className="panel-heading exceptional-corrections-heading">
-                     <div>
-                        <p className="eyebrow">DEMANDES À TRAITER</p>
-                        <h3>Corrections demandées</h3>
-                        <p>
+                  <Box className="panel-heading exceptional-corrections-heading">
+                     <Box>
+                        <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                           DEMANDES À TRAITER
+                        </Typography>
+                        <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
+                           Corrections demandées
+                        </Typography>
+                        <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                            Vérifiez le motif de la Direction des études avant
                            d’autoriser ou de refuser la réouverture.
-                        </p>
-                     </div>
-                  </div>
+                        </Typography>
+                     </Box>
+                  </Box>
                   <MatriculeFilter
                      id="exceptional-grade-matricule"
                      value={matriculeFilter}
@@ -327,25 +374,27 @@ function ExceptionalGradesPanel({ token }) {
                            <article
                               className="exceptional-grade-card"
                               key={grade._id}>
-                              <header className="exceptional-grade-card-heading">
-                                 <div>
-                                    <span className="exceptional-grade-matricule">
-                                       {student?.matricule ||
-                                          'Matricule inconnu'}
-                                    </span>
-                                    <strong>
+                              <Box component="header" className="exceptional-grade-card-heading">
+                                 <Box>
+                                    <Chip
+                                       className="exceptional-grade-matricule"
+                                       size="small"
+                                       label={student?.matricule || 'Matricule inconnu'}
+                                       variant="outlined"
+                                    />
+                                    <Typography component="strong" sx={{ display: 'block', fontSize: 15, fontWeight: 800, mt: 0.75 }}>
                                        {student?.firstName} {student?.lastName}
-                                    </strong>
-                                 </div>
-                                 <div className="exceptional-grade-average">
-                                    <small>Note verrouillée</small>
-                                    <strong>
-                                       {grade.score == null
-                                          ? '—'
-                                          : grade.score.toFixed(2)}
-                                    </strong>
-                                 </div>
-                              </header>
+                                    </Typography>
+                                 </Box>
+                                 <Box className="exceptional-grade-average" sx={{ textAlign: 'right' }}>
+                                    <Typography component="small" sx={{ display: 'block', fontSize: 11, color: 'text.secondary' }}>
+                                       Note verrouillée
+                                    </Typography>
+                                    <Typography component="strong" sx={{ fontSize: 22, fontWeight: 800 }}>
+                                       {grade.score == null ? '—' : grade.score.toFixed(2)}
+                                    </Typography>
+                                 </Box>
+                              </Box>
                               <p>
                                  {formatEvaluationPeriod(
                                     grade.evaluation?.period
@@ -372,57 +421,64 @@ function ExceptionalGradesPanel({ token }) {
                                     ? ` · ${grade.requestedBy.firstName} ${grade.requestedBy.lastName}`
                                     : ''}
                               </p>
-                              <div className="exceptional-grade-card-footer">
-                                 <label className="exceptional-reason-field">
-                                    Motif du refus (obligatoire pour refuser)
-                                    <input
-                                       aria-label={`Motif obligatoire pour ${student?.matricule || 'cet élève'}`}
-                                       placeholder="Ex. erreur de saisie ou note justifiée"
-                                       value={requestReason}
-                                       maxLength="500"
-                                       onChange={(event) =>
-                                          setEdits((current) => ({
-                                             ...current,
-                                             [grade._id]: {
-                                                ...current[grade._id],
-                                                reason: event.target.value,
-                                             },
-                                          }))
-                                       }
-                                    />
-                                 </label>
-                                 <button
-                                    className="button button-primary exceptional-save-button"
+                              <Box className="exceptional-grade-card-footer">
+                                 <TextField
+                                    className="exceptional-reason-field"
+                                    size="small"
+                                    fullWidth
+                                    label="Motif du refus (obligatoire pour refuser)"
+                                    inputProps={{
+                                       'aria-label': `Motif obligatoire pour ${student?.matricule || 'cet élève'}`,
+                                       maxLength: 500,
+                                    }}
+                                    placeholder="Ex. erreur de saisie ou note justifiée"
+                                    value={requestReason}
+                                    onChange={(event) =>
+                                       setEdits((current) => ({
+                                          ...current,
+                                          [grade._id]: {
+                                             ...current[grade._id],
+                                             reason: event.target.value,
+                                          },
+                                       }))
+                                    }
+                                 />
+                                 <Button
+                                    variant="contained"
+                                    className="exceptional-save-button"
+                                    startIcon={<Check size={17} />}
                                     disabled={busyId === grade._id}
                                     onClick={() => save(grade, 'APPROVED')}>
-                                    {busyId === grade._id
-                                       ? 'Traitement…'
-                                       : 'Autoriser'}
-                                 </button>
-                                 <button
-                                    className="button button-secondary"
+                                    {busyId === grade._id ? 'Traitement…' : 'Autoriser'}
+                                 </Button>
+                                 <Button
+                                    variant="outlined"
+                                    color="error"
+                                    startIcon={<X size={17} />}
                                     disabled={busyId === grade._id}
                                     onClick={() => save(grade, 'REJECTED')}>
                                     Refuser
-                                 </button>
-                              </div>
+                                 </Button>
+                              </Box>
                            </article>
                         );
                      })}
                      {!visibleLockedGrades.length && (
-                        <div className="exceptional-empty-state">
-                           <span aria-hidden="true"><Search size={26} strokeWidth={1.5} /></span>
-                           <strong>
+                        <Box className="exceptional-empty-state">
+                           <Avatar variant="rounded" sx={{ bgcolor: '#eef5f2', color: '#15574f', width: 48, height: 48 }}>
+                              <Search size={24} strokeWidth={1.5} />
+                           </Avatar>
+                           <Typography component="strong" sx={{ fontWeight: 800 }}>
                               {lockedGrades.length
                                  ? 'Aucun élève trouvé'
                                  : 'Aucune demande en attente'}
-                           </strong>
-                           <p>
+                           </Typography>
+                           <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                               {lockedGrades.length
                                  ? 'Vérifiez le matricule saisi ou effacez le filtre.'
                                  : 'Aucune demande de correction de la Direction des études n’attend une décision ADMIN.'}
-                           </p>
-                        </div>
+                           </Typography>
+                        </Box>
                      )}
                   </div>
                   <Pagination
@@ -433,13 +489,19 @@ function ExceptionalGradesPanel({ token }) {
             </>
          )}
          {!selected && (
-            <div className="exceptional-empty-state">
-               <span aria-hidden="true"><Search size={26} strokeWidth={1.5} /></span>
-               <strong>Aucune demande à traiter</strong>
-               <p>Les demandes motivées des enseignants apparaîtront ici.</p>
-            </div>
+            <Box className="exceptional-empty-state">
+               <Avatar variant="rounded" sx={{ bgcolor: '#eef5f2', color: '#15574f', width: 48, height: 48 }}>
+                  <Search size={24} strokeWidth={1.5} />
+               </Avatar>
+               <Typography component="strong" sx={{ fontWeight: 800 }}>
+                  Aucune demande à traiter
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
+                  Les demandes motivées des enseignants apparaîtront ici.
+               </Typography>
+            </Box>
          )}
-      </section>
+      </Box>
    );
 }
 

@@ -1,5 +1,13 @@
+import { Alert, Avatar, Box, Button, Chip, Typography } from '@mui/material';
 import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { ROLE_GUIDES } from '../../../shared/constants/roleGuides.js';
+
+const eyebrowSx = {
+   color: 'primary.main',
+   fontSize: 11,
+   fontWeight: 800,
+   letterSpacing: '.12em',
+};
 
 function UserGuidePanel({ role, dashboard, onNavigate }) {
    const guide = ROLE_GUIDES[role];
@@ -36,88 +44,111 @@ function UserGuidePanel({ role, dashboard, onNavigate }) {
    }
 
    return (
-      <section className="guide-page">
-         <div className="guide-hero">
-            <div className="guide-hero-copy">
-               <p className="eyebrow">GUIDE PERSONNALISÉ</p>
-               <span className="guide-role-tag">{guide.label}</span>
-               <h2>Bienvenue dans votre guide</h2>
-               <p>{guide.intro}</p>
-            </div>
-            <div className="guide-context">
-               <span className="guide-context-icon" aria-hidden="true"><Sparkles size={20} strokeWidth={1.7} /></span>
-               <div>
-                  <strong>Votre situation</strong>
-                  <p>{currentContext}</p>
-               </div>
-            </div>
-         </div>
-         <div className="panel guide-access-note">
-            <strong>Avant de commencer</strong>
-            <p>
+      <Box component="section" className="guide-page">
+         <Box className="guide-hero">
+            <Box className="guide-hero-copy">
+               <Typography component="p" sx={eyebrowSx}>
+                  GUIDE PERSONNALISÉ
+               </Typography>
+               <Chip className="guide-role-tag" label={guide.label} color="primary" sx={{ fontWeight: 700 }} />
+               <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
+                  Bienvenue dans votre guide
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>{guide.intro}</Typography>
+            </Box>
+            <Box className="guide-context">
+               <Avatar variant="rounded" className="guide-context-icon" sx={{ bgcolor: '#d6eee7', color: '#15574f', width: 44, height: 44 }}>
+                  <Sparkles size={20} strokeWidth={1.7} />
+               </Avatar>
+               <Box>
+                  <Typography component="strong" sx={{ fontSize: 14, fontWeight: 800 }}>
+                     Votre situation
+                  </Typography>
+                  <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>{currentContext}</Typography>
+               </Box>
+            </Box>
+         </Box>
+
+         <Alert severity="info" className="panel guide-access-note">
+            <Typography component="strong" sx={{ fontWeight: 800 }}>
+               Avant de commencer
+            </Typography>
+            <Typography sx={{ fontSize: 13 }}>
                Connectez-vous avec votre compte. Si vous utilisez un mot de
                passe provisoire, remplacez-le lors de la première connexion
                avant de suivre les étapes ci-dessous.
-            </p>
-         </div>
-         <div className="guide-layout">
-            <section className="panel guide-steps-panel">
-               <div className="panel-heading">
-                  <div>
-                     <p className="eyebrow">PARCOURS CONSEILLÉ</p>
-                     <h3>Comment utiliser votre espace</h3>
-                  </div>
-                  <span className="guide-step-count">
-                     {guide.steps.length} étapes
-                  </span>
-               </div>
-               <div className="guide-steps">
+            </Typography>
+         </Alert>
+
+         <Box className="guide-layout">
+            <Box component="section" className="panel guide-steps-panel">
+               <Box className="panel-heading">
+                  <Box>
+                     <Typography component="p" sx={eyebrowSx}>
+                        PARCOURS CONSEILLÉ
+                     </Typography>
+                     <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
+                        Comment utiliser votre espace
+                     </Typography>
+                  </Box>
+                  <Chip className="guide-step-count" label={`${guide.steps.length} étapes`} size="small" variant="outlined" />
+               </Box>
+               <Box className="guide-steps">
                   {guide.steps.map((step, index) => (
-                     <article className="guide-step" key={step.title}>
-                        <span className="guide-step-number">
+                     <Box component="article" className="guide-step" key={step.title}>
+                        <Typography component="span" className="guide-step-number">
                            {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <div className="guide-step-content">
-                           <h4>{step.title}</h4>
-                           <p>{step.text}</p>
-                           <button
+                        </Typography>
+                        <Box className="guide-step-content">
+                           <Typography component="h4" sx={{ fontSize: 15, fontWeight: 800 }}>
+                              {step.title}
+                           </Typography>
+                           <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>{step.text}</Typography>
+                           <Button
                               className="guide-link"
-                              onClick={() =>
-                                 onNavigate(step.panel, step.studyView)
-                              }>
+                              endIcon={<ArrowRight size={14} strokeWidth={2} />}
+                              onClick={() => onNavigate(step.panel, step.studyView)}>
                               {step.action}
-                              <span aria-hidden="true"><ArrowRight size={14} strokeWidth={2} /></span>
-                           </button>
-                        </div>
-                     </article>
+                           </Button>
+                        </Box>
+                     </Box>
                   ))}
-               </div>
-            </section>
-            <aside className="panel guide-tips-panel">
-               <div className="panel-heading">
-                  <div>
-                     <p className="eyebrow">À GARDER EN TÊTE</p>
-                     <h3>Conseils utiles</h3>
-                  </div>
-               </div>
-               <ul>
+               </Box>
+            </Box>
+
+            <Box component="aside" className="panel guide-tips-panel">
+               <Box className="panel-heading">
+                  <Box>
+                     <Typography component="p" sx={eyebrowSx}>
+                        À GARDER EN TÊTE
+                     </Typography>
+                     <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
+                        Conseils utiles
+                     </Typography>
+                  </Box>
+               </Box>
+               <Box component="ul">
                   {guide.tips.map((tip) => (
-                     <li key={tip}>
-                        <span aria-hidden="true"><Check size={14} strokeWidth={2.2} /></span>
+                     <Box component="li" key={tip}>
+                        <Avatar sx={{ width: 22, height: 22, bgcolor: '#e7f4ef', color: '#15574f' }}>
+                           <Check size={14} strokeWidth={2.2} />
+                        </Avatar>
                         {tip}
-                     </li>
+                     </Box>
                   ))}
-               </ul>
-               <div className="guide-help-card">
-                  <span>Besoin d’aide ?</span>
-                  <p>
+               </Box>
+               <Box className="guide-help-card">
+                  <Typography component="span" sx={{ fontWeight: 800, fontSize: 13 }}>
+                     Besoin d’aide ?
+                  </Typography>
+                  <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                      Contactez le responsable de votre service en précisant
                      votre rôle et l’écran concerné.
-                  </p>
-               </div>
-            </aside>
-         </div>
-      </section>
+                  </Typography>
+               </Box>
+            </Box>
+         </Box>
+      </Box>
    );
 }
 
