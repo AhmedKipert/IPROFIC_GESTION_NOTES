@@ -6984,3 +6984,130 @@ body {
       display: none !important;
    }
 }
+
+/* ------------------------------------------------------------------ */
+/* Modernisation de l'écran (jamais appliquée à l'impression A4)      */
+/* ------------------------------------------------------------------ */
+@media screen {
+   :root {
+      --shadow-panel: 0 18px 45px -30px rgba(16, 58, 67, .45);
+      --shadow-panel-hover: 0 24px 55px -28px rgba(16, 58, 67, .55);
+      --ring-brand: 0 0 0 3px rgba(47, 139, 120, .18);
+   }
+
+   body {
+      background:
+         radial-gradient(circle at 12% -10%, rgba(47, 139, 120, .10), transparent 35%),
+         radial-gradient(circle at 95% 5%, rgba(16, 58, 67, .07), transparent 30%),
+         #f4f8f7;
+   }
+
+   .panel,
+   .metric-card,
+   .auth-card {
+      border: 1px solid rgba(21, 87, 79, .09);
+      border-radius: 18px;
+      box-shadow: var(--shadow-panel);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+   }
+
+   .panel:hover,
+   .metric-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(47, 139, 120, .25);
+      box-shadow: var(--shadow-panel-hover);
+   }
+
+   .metric-card-action:hover {
+      transform: translateY(-4px);
+   }
+
+   .button {
+      border-radius: 11px;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease,
+         border-color .18s ease;
+   }
+
+   .button:active {
+      transform: translateY(1px);
+   }
+
+   .button-primary {
+      background: linear-gradient(135deg, #2f8b78, #15574f);
+      box-shadow: 0 10px 22px -12px rgba(21, 87, 79, .85);
+   }
+
+   .button-primary:hover {
+      box-shadow: 0 14px 26px -12px rgba(21, 87, 79, .95);
+   }
+
+   .button-secondary:hover {
+      border-color: #2f8b78;
+      background: #eef8f5;
+      color: #15574f;
+   }
+
+   input,
+   select,
+   textarea {
+      border-radius: 10px;
+      transition: border-color .18s ease, box-shadow .18s ease;
+   }
+
+   input:focus-visible,
+   select:focus-visible,
+   textarea:focus-visible,
+   button:focus-visible,
+   a:focus-visible {
+      outline: none;
+      box-shadow: var(--ring-brand);
+      border-color: #2f8b78;
+   }
+
+   .table-wrap thead th {
+      background: #f1f8f5;
+      color: #244a44;
+      font-weight: 700;
+      letter-spacing: .02em;
+   }
+
+   .table-wrap tbody tr {
+      transition: background .16s ease;
+   }
+
+   .table-wrap tbody tr:hover {
+      background: #f5fbf8;
+   }
+
+   .workspace-tabs {
+      border-radius: 14px;
+      background: #eef5f2;
+      padding: 4px;
+   }
+
+   .workspace-tab {
+      border-radius: 10px;
+      transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+   }
+
+   .workspace-tab.active {
+      background: #fff;
+      color: #15574f;
+      box-shadow: 0 4px 14px -8px rgba(16, 58, 67, .55);
+   }
+
+   .sortable-header:hover {
+      color: #15574f;
+   }
+
+   .pagination-button.is-current {
+      background: #15574f;
+      color: #fff;
+      box-shadow: 0 6px 14px -8px rgba(21, 87, 79, .9);
+   }
+
+   ::selection {
+      background: #c9e8dd;
+      color: #103a43;
+   }
+}

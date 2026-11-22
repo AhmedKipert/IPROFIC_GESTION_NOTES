@@ -1,3 +1,4 @@
+import { Card, CardActionArea } from '@mui/material';
 import { ArrowUpRight } from 'lucide-react';
 
 function MetricCard({ label, value, icon, onClick }) {
@@ -22,16 +23,22 @@ function MetricCard({ label, value, icon, onClick }) {
       </>
    );
 
-   return onClick ? (
-      <button
-         type="button"
-         className="metric-card metric-card-action"
-         onClick={onClick}
-         aria-label={`${label} : ${value ?? 'aucune donnée'}. Ouvrir la rubrique`}>
+   if (onClick) {
+      return (
+         <Card className="metric-card metric-card-action" variant="outlined">
+            <CardActionArea
+               onClick={onClick}
+               aria-label={`${label} : ${value ?? 'aucune donnée'}. Ouvrir la rubrique`}>
+               {content}
+            </CardActionArea>
+         </Card>
+      );
+   }
+
+   return (
+      <Card className="metric-card" variant="outlined">
          {content}
-      </button>
-   ) : (
-      <article className="metric-card">{content}</article>
+      </Card>
    );
 }
 

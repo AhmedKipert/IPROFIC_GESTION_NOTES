@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { TableSortLabel } from '@mui/material';
 
 function SortableHeader({ label, column, sort, onSort }) {
    const active = sort.column === column;
@@ -11,23 +11,13 @@ function SortableHeader({ label, column, sort, onSort }) {
                   : 'descending'
                : 'none'
          }>
-         <button
-            type="button"
-            className="sortable-header"
-            onClick={() => onSort(column)}>
+         <TableSortLabel
+            active={active}
+            direction={active ? sort.direction : 'asc'}
+            onClick={() => onSort(column)}
+            sx={{ fontSize: 'inherit', fontWeight: 700, '& .MuiTableSortLabel-icon': { fontSize: 14 } }}>
             {label}
-            <span aria-hidden="true">
-               {active ? (
-                  sort.direction === 'asc' ? (
-                     <ArrowUp size={13} strokeWidth={2.2} />
-                  ) : (
-                     <ArrowDown size={13} strokeWidth={2.2} />
-                  )
-               ) : (
-                  <ArrowUpDown size={13} strokeWidth={2} />
-               )}
-            </span>
-         </button>
+         </TableSortLabel>
       </th>
    );
 }

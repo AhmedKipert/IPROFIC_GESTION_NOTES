@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
+import {
+   Alert,
+   Box,
+   Dialog,
+   DialogContent,
+   DialogTitle,
+   IconButton,
+   Typography,
+} from '@mui/material';
 import { X } from 'lucide-react';
 
 function ModalDialog({ eyebrow, title, onClose, children }) {
-   const dialogRef = useRef(null);
-   const onCloseRef = useRef(onClose);
+   const contentRef = useRef(null);
    const [validationError, setValidationError] = useState('');
 
    const handleInvalid = (event) => {
@@ -12,124 +20,96 @@ function ModalDialog({ eyebrow, title, onClose, children }) {
       const label = field.labels?.[0]?.innerText?.trim().replace(/\s+/g, ' ');
       let message = 'Vérifiez la valeur saisie.';
       if (field.validity.valueMissing) message = 'Ce champ est obligatoire.';
-      else if (field.validity.typeMismatch)
-         message = 'Le format saisi n’est pas valide.';
-      else if (field.validity.patternMismatch)
-         message = 'Le format demandé n’est pas respecté.';
-      else if (field.validity.rangeUnderflow)
-         message = `La valeur minimale est ${field.min}.`;
-      else if (field.validity.rangeOverflow)
-         message = `La valeur maximale est ${field.max}.`;
-      else if (field.validity.stepMismatch)
-         message = 'La valeur ne respecte pas le pas demandé.';
-      else if (field.validity.tooShort)
-         message = `Saisissez au moins ${field.minLength} caractères.`;
-      else if (field.validity.tooLong)
-         message = `Saisissez au maximum ${field.maxLength} caractères.`;
+      else if (field.validity.typeMismatch) message = 'Le format saisi n’est pas valide.';
+      else if (field.validity.patternMismatch) message = 'Le format demandé n’est pas respecté.';
+      else if (field.validity.rangeUnderflow) message = `La valeur minimale est ${field.min}.`;
+      else if (field.validity.rangeOverflow) message = `La valeur maximale est ${field.max}.`;
+      else if (field.validity.stepMismatch) message = 'La valeur ne respecte pas le pas demandé.';
+      else if (field.validity.tooShort) message = `Saisissez au moins ${field.minLength} caractères.`;
+      else if (field.validity.tooLong) message = `Saisissez au maximum ${field.maxLength} caractères.`;
       setValidationError(`${label ? `${label} : ` : ''}${message}`);
-      dialogRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       requestAnimationFrame(() => field.focus());
    };
 
-   useEffect(() => {
-      onCloseRef.current = onClose;
-   }, [onClose]);
+   const clearValidationError = () => setValidationError('');
 
    useEffect(() => {
-      const dialog = dialogRef.current;
-      if (!dialog) return undefined;
+      const content = contentRef.current;
+      if (!content) return undefined;
       const observer = new MutationObserver(() => {
-         dialog
-            .querySelector('.alert-error')
+         content
+            .querySelector('.alert-error, .MuiAlert-root')
             ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       });
-      observer.observe(dialog, { childList: true, subtree: true });
+      observer.observe(content, { childList: true, subtree: true });
       return () => observer.disconnect();
    }, []);
 
-   useEffect(() => {
-      const handleKeyDown = (event) => {
-         if (event.key === 'Escape') {
-            event.preventDefault();
-            onCloseRef.current();
-            return;
-         }
-         if (event.key !== 'Tab' || !dialogRef.current) return;
-         const focusable = dialogRef.current.querySelectorAll(
-            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-         );
-         if (!focusable.length) {
-            event.preventDefault();
-            dialogRef.current.focus();
-            return;
-         }
-         const first = focusable[0];
-         const last = focusable[focusable.length - 1];
-         if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-         } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-         }
-      };
-      const previousFocus = document.activeElement;
-      const previousOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-      requestAnimationFrame(() => {
-         const firstFocusable = dialogRef.current?.querySelector(
-            'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])'
-         );
-         (firstFocusable || dialogRef.current)?.focus();
-      });
-      return () => {
-         document.body.style.overflow = previousOverflow;
-         window.removeEventListener('keydown', handleKeyDown);
-         if (previousFocus instanceof HTMLElement) previousFocus.focus();
-      };
-   }, []);
-
    return (
-      <div
-         className="modal-backdrop"
-         onMouseDown={(event) => {
-            if (event.target === event.currentTarget) onClose();
+      <Dialog
+         open
+         onClose={onClose}
+         maxWidth="md"
+         fullWidth
+         aria-labelledby="modal-title"
+         PaperProps={{
+            sx: {
+               borderRadius: 3,
+               background: 'linear-gradient(180deg, #fff, #f7fbf9)',
+               boxShadow: '0 32px 80px -30px rgba(16,58,67,.6)',
+            },
          }}>
-         <section
-            className="modal-dialog"
-            ref={dialogRef}
-            tabIndex="-1"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-title"
-            onInvalidCapture={handleInvalid}
-            onInputCapture={() => setValidationError('')}
-            onChangeCapture={() => setValidationError('')}>
-            <header className="modal-heading">
-               <div>
-                  <p className="eyebrow">{eyebrow}</p>
-                  <h2 id="modal-title">{title}</h2>
-               </div>
-               <button
-                  className="modal-close"
-                  type="button"
-                  aria-label="Fermer"
-                  onClick={onClose}>
+         <DialogTitle id="modal-title" component="h2" sx={{ p: 0 }}>
+            <Box
+               sx={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  justifyContent: 'space-between',
+                  gap: 2,
+                  px: 3,
+                  py: 2.25,
+                  borderBottom: '1px solid rgba(21,87,79,.1)',
+               }}>
+               <Box>
+                  {eyebrow && (
+                     <Typography
+                        component="span"
+                        sx={{
+                           display: 'block',
+                           color: 'primary.main',
+                           fontSize: 11,
+                           fontWeight: 800,
+                           letterSpacing: '.12em',
+                           textTransform: 'uppercase',
+                        }}>
+                        {eyebrow}
+                     </Typography>
+                  )}
+                  <Typography component="span" sx={{ fontSize: 20, fontWeight: 800 }}>
+                     {title}
+                  </Typography>
+               </Box>
+               <IconButton aria-label="Fermer" onClick={onClose} size="small">
                   <X size={19} strokeWidth={2} />
-               </button>
-            </header>
+               </IconButton>
+            </Box>
+         </DialogTitle>
+         <DialogContent
+            ref={contentRef}
+            dividers
+            onInvalidCapture={handleInvalid}
+            onInputCapture={clearValidationError}
+            onChangeCapture={clearValidationError}
+            sx={{ px: 3, py: 2.5 }}>
             {validationError && (
-               <p
-                  className="alert alert-error modal-validation-error"
-                  role="alert"
-                  aria-live="assertive">
+               <Alert severity="error" role="alert" aria-live="assertive" sx={{ mb: 2 }}>
                   {validationError}
-               </p>
+               </Alert>
             )}
             {children}
-         </section>
-      </div>
+         </DialogContent>
+      </Dialog>
    );
 }
 

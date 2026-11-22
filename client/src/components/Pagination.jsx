@@ -1,117 +1,68 @@
 import {
-   ChevronLeft,
-   ChevronRight,
-   ChevronsLeft,
-   ChevronsRight,
-} from 'lucide-react';
+   Box,
+   FormControl,
+   InputLabel,
+   MenuItem,
+   Pagination as MuiPagination,
+   Select,
+   Typography,
+} from '@mui/material';
 
 const PAGE_SIZES = [10, 20, 50, 100];
-
-function buildPages(current, count) {
-   const wanted = [1, count, current - 1, current, current + 1];
-   if (current <= 4) wanted.push(2, 3, 4, 5);
-   if (current >= count - 3) wanted.push(count - 4, count - 3, count - 2, count - 1);
-
-   const pages = [...new Set(wanted.filter((value) => value >= 1 && value <= count))].sort(
-      (a, b) => a - b
-   );
-
-   return pages.flatMap((value, index) =>
-      index > 0 && value - pages[index - 1] > 1 ? ['…', value] : [value]
-   );
-}
 
 export function Pagination({ pagination, label = 'éléments' }) {
    const { page, setPage, size, setSize, pageCount, total, start, end } = pagination;
    if (total === 0) return null;
 
    return (
-      <div className="pagination">
-         <p className="pagination-summary" aria-live="polite">
-            <strong>
+      <Box
+         className="pagination"
+         sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 2,
+         }}>
+         <Typography className="pagination-summary" sx={{ fontSize: 13, color: 'text.secondary' }}>
+            <Box component="strong" sx={{ color: 'text.primary' }}>
                {start}–{end}
-            </strong>{' '}
+            </Box>{' '}
             sur {total} {label}
-         </p>
+         </Typography>
 
-         <label className="pagination-size">
-            <span>Par page</span>
-            <select
-               value={size}
-               onChange={(event) => {
-                  setSize(Number(event.target.value));
-                  setPage(1);
-               }}
-               aria-label="Nombre d'éléments par page"
-            >
-               {PAGE_SIZES.map((value) => (
-                  <option key={value} value={value}>
-                     {value}
-                  </option>
-               ))}
-            </select>
-         </label>
+         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>Par page</Typography>
+            <FormControl size="small" sx={{ minWidth: 76 }}>
+               <InputLabel id="pagination-size-label">Par page</InputLabel>
+               <Select
+                  labelId="pagination-size-label"
+                  value={size}
+                  label="Par page"
+                  onChange={(event) => {
+                     setSize(Number(event.target.value));
+                     setPage(1);
+                  }}>
+                  {PAGE_SIZES.map((value) => (
+                     <MenuItem key={value} value={value}>
+                        {value}
+                     </MenuItem>
+                  ))}
+               </Select>
+            </FormControl>
+         </Box>
 
-         <nav className="pagination-controls" aria-label="Navigation entre les pages">
-            <button
-               type="button"
-               className="pagination-button"
-               onClick={() => setPage(1)}
-               disabled={page === 1}
-               aria-label="Première page"
-            >
-               <ChevronsLeft size={16} aria-hidden="true" />
-            </button>
-            <button
-               type="button"
-               className="pagination-button"
-               onClick={() => setPage((value) => Math.max(1, value - 1))}
-               disabled={page === 1}
-               aria-label="Page précédente"
-            >
-               <ChevronLeft size={16} aria-hidden="true" />
-            </button>
-
-            {buildPages(page, pageCount).map((value, index) =>
-               value === '…' ? (
-                  <span key={`gap-${index}`} className="pagination-gap">
-                     …
-                  </span>
-               ) : (
-                  <button
-                     key={value}
-                     type="button"
-                     className={`pagination-button pagination-number${
-                        value === page ? ' is-current' : ''
-                     }`}
-                     onClick={() => setPage(value)}
-                     aria-current={value === page ? 'page' : undefined}
-                     aria-label={`Page ${value}`}
-                  >
-                     {value}
-                  </button>
-               )
-            )}
-
-            <button
-               type="button"
-               className="pagination-button"
-               onClick={() => setPage((value) => Math.min(pageCount, value + 1))}
-               disabled={page === pageCount}
-               aria-label="Page suivante"
-            >
-               <ChevronRight size={16} aria-hidden="true" />
-            </button>
-            <button
-               type="button"
-               className="pagination-button"
-               onClick={() => setPage(pageCount)}
-               disabled={page === pageCount}
-               aria-label="Dernière page"
-            >
-               <ChevronsRight size={16} aria-hidden="true" />
-            </button>
-         </nav>
-      </div>
+         <MuiPagination
+            count={pageCount}
+            page={page}
+            onChange={(_, value) => setPage(value)}
+            color="primary"
+            shape="rounded"
+            size="small"
+            showFirstButton
+            showLastButton
+            aria-label="Navigation entre les pages"
+         />
+      </Box>
    );
 }
