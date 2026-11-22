@@ -49,6 +49,10 @@ Les pages sont chargées à la demande (`React.lazy`). Les URLs sont stables et
 partageables, par exemple `/resultats`, `/inscriptions` ou `/pedagogie?vue=notes`.
 
 L'interface combine le CSS maison historique, Tailwind (utilitaires, Preflight
-désactivé) et Material UI (composants interactifs, thème IPROFIC). La vue
-générale est déjà migrée ; les pages individuelles le sont progressivement.
-Voir [`AGENTS.md`](AGENTS.md) pour les règles de coexistence des trois systèmes.
+désactivé) et Material UI (composants interactifs, thème IPROFIC). Sont déjà
+modernisés : le shell responsive (Drawer/AppBar), la vue générale, les écrans
+d'authentification, la page Résultats et les composants partagés (pagination,
+onglets, filtres, cartes, tri, modales, alertes). Les autres rubriques profitent
+automatiquement de ces primitives et sont converties individuellement au fil
+des itérations. Voir [`AGENTS.md`](AGENTS.md) pour les règles de coexistence
+des trois systèmes.

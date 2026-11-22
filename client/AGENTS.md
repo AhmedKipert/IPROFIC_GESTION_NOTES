@@ -89,12 +89,18 @@ ses appels API/hooks. Une page lit le contexte du layout via
 
 ## Migration MUI + Tailwind
 
-La **vue générale** est migrée en premier : thème, shell (`DashboardLayout`) et
-`OverviewPage`. Les pages individuelles seront converties rubrique par rubrique.
-Pour une nouvelle page, utiliser les composants MUI du thème pour les contrôles
-(`Alert`, `Chip`, `Avatar`, `IconButton`…) et les utilitaires Tailwind pour les
-écarts/grilles, tout en conservant les classes CSS existantes là où l'impression
-ou la mise en page historique en dépend.
+Sont modernisés : le thème, le shell responsive (`DashboardLayout` : Drawer +
+AppBar), les écrans d'authentification (`LoginForm`, `ResetPasswordForm`,
+`ChangePasswordForm`, `AuthLayout`), la `OverviewPage`, la `ResultsPage` et les
+primitives partagées (`Pagination`, `ModalDialog`, `MetricCard`,
+`ManagementTabs`, `MatriculeFilter`, `SortableHeader`). Le rafraîchissement
+visuel global est isolé dans un bloc `@media screen` en fin de `index.css` pour
+ne jamais affecter l'impression A4. Les pages restantes sont converties
+rubrique par rubrique. Pour une nouvelle page, utiliser les composants MUI du
+thème pour les contrôles (`Alert`, `Chip`, `Avatar`, `IconButton`, `TextField`,
+`Button`…) et les utilitaires Tailwind pour les écarts/grilles, tout en
+conservant les classes CSS existantes là où l'impression ou la mise en page
+historique en dépend.
 
 ## Points d'attention
 
