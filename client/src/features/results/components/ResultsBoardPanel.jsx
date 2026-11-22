@@ -1,8 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
+import {
+   Alert,
+   Avatar,
+   Box,
+   Button,
+   Chip,
+   InputAdornment,
+   TextField,
+   Typography,
+} from '@mui/material';
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
-import { FileText } from 'lucide-react';
+import { FileText, LockKeyhole, Printer, Search } from 'lucide-react';
 import { gradeStatusLabels } from '../../../shared/constants/labels.js';
 import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
@@ -290,94 +300,129 @@ function ResultsBoardPanel({
    });
 
    return (
-      <section className="bulletin-workspace">
-         <header className="bulletin-hero">
-            <div>
-               <p className="eyebrow">RÉSULTATS</p>
-               <h2>Classements académiques</h2>
-               <p>
+      <Box component="section" className="bulletin-workspace">
+         <Box
+            component="header"
+            className="bulletin-hero"
+            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3 }}>
+            <Box>
+               <Typography
+                  className="eyebrow"
+                  sx={{ color: 'primary.main', fontWeight: 800, letterSpacing: '.12em' }}>
+                  RÉSULTATS
+               </Typography>
+               <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
+                  Classements académiques
+               </Typography>
+               <Typography sx={{ color: 'text.secondary', fontSize: 14, mt: 0.5 }}>
                   {role === 'ENSEIGNANT'
                      ? 'Résultats des classes associées à vos notes saisies.'
                      : 'Les résultats provisoires évoluent avec les notes saisies et deviennent définitifs après validation complète.'}
-               </p>
-            </div>
-            <span aria-hidden="true"><FileText size={20} strokeWidth={1.7} /></span>
-         </header>
-         {error && <p className="alert alert-error">{error}</p>}
-         <section className="panel bulletin-finder">
-            <div className="bulletin-finder-heading">
-               <p className="eyebrow">FILTRES</p>
-               <h3>Résultats à consulter</h3>
-            </div>
-            <div className="bulletin-select-grid">
-               <label>
-                  Année
-                  <select
-                     value={selectedYearId}
-                     onChange={(event) => {
-                        setSelectedYearId(event.target.value);
-                        setSelectedClassId('');
-                     }}>
-                     <option value="">Toutes les années</option>
-                     {years.map((year) => (
-                        <option key={year._id} value={year._id}>
-                           {year.label}
-                        </option>
-                     ))}
-                  </select>
-               </label>
-               <label>
-                  Classe
-                  <select
-                     value={selectedClassId}
-                     onChange={(event) =>
-                        setSelectedClassId(event.target.value)
-                     }>
-                     <option value="">Toutes les classes</option>
-                     {availableClasses.map((schoolClass) => (
-                        <option key={schoolClass._id} value={schoolClass._id}>
-                           {schoolClass.name} · {schoolClass.level}
-                        </option>
-                     ))}
-                  </select>
-               </label>
-               <label>
-                  Module
-                  <select
-                     value={moduleFilter}
-                     onChange={(event) => setModuleFilter(event.target.value)}>
-                     {moduleOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                           {option.label}
-                        </option>
-                     ))}
-                  </select>
-               </label>
-            </div>
-         </section>
-         {notice && (
-            <p className="form-note" role="status">
-               {notice}
-            </p>
+               </Typography>
+            </Box>
+            <Avatar
+               variant="rounded"
+               sx={{
+                  width: 54,
+                  height: 54,
+                  bgcolor: '#d6eee7',
+                  color: '#15574f',
+                  flexShrink: 0,
+               }}>
+               <FileText size={24} strokeWidth={1.7} />
+            </Avatar>
+         </Box>
+         {error && (
+            <Alert severity="error" className="mb-4">
+               {error}
+            </Alert>
          )}
-         <section className="panel bulletin-roster-panel">
-            <div className="panel-heading bulletin-roster-heading">
-               <div>
-                  <p className="eyebrow">CLASSEMENT</p>
-                  <h3>
+         <Box component="section" className="panel bulletin-finder">
+            <Box className="bulletin-finder-heading">
+               <Typography
+                  className="eyebrow"
+                  sx={{ color: 'primary.main', fontWeight: 800, letterSpacing: '.12em' }}>
+                  FILTRES
+               </Typography>
+               <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
+                  Résultats à consulter
+               </Typography>
+            </Box>
+            <Box className="bulletin-select-grid">
+               <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  label="Année"
+                  value={selectedYearId}
+                  onChange={(event) => {
+                     setSelectedYearId(event.target.value);
+                     setSelectedClassId('');
+                  }}>
+                  <MenuItem value="">Toutes les années</MenuItem>
+                  {years.map((year) => (
+                     <MenuItem key={year._id} value={year._id}>
+                        {year.label}
+                     </MenuItem>
+                  ))}
+               </TextField>
+               <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  label="Classe"
+                  value={selectedClassId}
+                  onChange={(event) => setSelectedClassId(event.target.value)}>
+                  <MenuItem value="">Toutes les classes</MenuItem>
+                  {availableClasses.map((schoolClass) => (
+                     <MenuItem key={schoolClass._id} value={schoolClass._id}>
+                        {schoolClass.name} · {schoolClass.level}
+                     </MenuItem>
+                  ))}
+               </TextField>
+               <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  label="Module"
+                  value={moduleFilter}
+                  onChange={(event) => setModuleFilter(event.target.value)}>
+                  {moduleOptions.map((option) => (
+                     <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                     </MenuItem>
+                  ))}
+               </TextField>
+            </Box>
+         </Box>
+         {notice && (
+            <Alert severity="success" className="mb-4" role="status">
+               {notice}
+            </Alert>
+         )}
+         <Box component="section" className="panel bulletin-roster-panel">
+            <Box className="panel-heading bulletin-roster-heading">
+               <Box>
+                  <Typography
+                     className="eyebrow"
+                     sx={{ color: 'primary.main', fontWeight: 800, letterSpacing: '.12em' }}>
+                     CLASSEMENT
+                  </Typography>
+                  <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
                      {displayedResults.length} résultat
                      {displayedResults.length === 1 ? '' : 's'}
-                  </h3>
-                  <p>
+                  </Typography>
+                  <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                      {role === 'ENSEIGNANT'
                         ? 'Ordre de mérite calculé séparément pour chaque classe.'
                         : 'Ordre de mérite établi sur la moyenne générale finale, par classe.'}
-                  </p>
-               </div>
-               <div className="table-actions">
+                  </Typography>
+               </Box>
+               <Box className="table-actions">
                   {role === 'DIRECTEUR_ETUDES' && (
-                     <button
-                        className="button button-primary"
+                     <Button
+                        variant="contained"
+                        startIcon={<LockKeyhole size={17} />}
                         onClick={finalizeSelectedResults}
                         disabled={
                            !selectedYearId ||
@@ -388,41 +433,50 @@ function ResultsBoardPanel({
                            )
                         }>
                         {isFinalizing ? 'Finalisation…' : 'Rendre définitifs'}
-                     </button>
+                     </Button>
                   )}
-                  <button
-                     className="button button-primary"
+                  <Button
+                     variant="contained"
+                     startIcon={<Printer size={17} />}
                      onClick={printResults}
                      disabled={!displayedResults.length}>
                      {moduleFilter === 'ALL'
                         ? 'Imprimer le classement'
                         : 'Imprimer le détail du module'}
-                  </button>
-               </div>
-            </div>
-            <div className="results-search-row">
-               <label htmlFor="results-student-search">
-                  Rechercher un élève
-                  <input
-                     id="results-student-search"
-                     type="search"
-                     value={studentSearch}
-                     onChange={(event) => setStudentSearch(event.target.value)}
-                     placeholder="Nom, prénom ou matricule"
-                  />
-               </label>
-               <span className="muted" aria-live="polite">
+                  </Button>
+               </Box>
+            </Box>
+            <Box className="results-search-row">
+               <TextField
+                  id="results-student-search"
+                  size="small"
+                  value={studentSearch}
+                  onChange={(event) => setStudentSearch(event.target.value)}
+                  label="Rechercher un élève"
+                  placeholder="Nom, prénom ou matricule"
+                  sx={{ minWidth: 280 }}
+                  InputProps={{
+                     startAdornment: (
+                        <InputAdornment position="start">
+                           <Search size={16} />
+                        </InputAdornment>
+                     ),
+                  }}
+               />
+               <Typography className="muted" sx={{ fontSize: 13 }} aria-live="polite">
                   {displayedResults.length} sur {rankedResults.length} élèves
-               </span>
-            </div>
+               </Typography>
+            </Box>
             {loading ? (
-               <p className="bulletin-loading">Chargement des résultats…</p>
+               <Typography sx={{ p: 3, color: 'text.secondary' }}>
+                  Chargement des résultats…
+               </Typography>
             ) : !displayedResults.length ? (
-               <p className="muted">
+               <Typography sx={{ p: 3, color: 'text.secondary' }}>
                   {role === 'ENSEIGNANT'
                      ? 'Aucun résultat accessible pour cette sélection. Une classe apparaît ici dès qu’une note y a été saisie.'
                      : 'Aucun résultat disponible pour cette sélection. Vérifiez l’année, la classe ou la saisie des notes.'}
-               </p>
+               </Typography>
             ) : (
                <>
                <div className="table-wrap">
@@ -494,21 +548,21 @@ function ResultsBoardPanel({
                               )}
                               <td>{result.decision || '—'}</td>
                               <td>
-                                 <span
-                                    className={`status-pill ${result.status === 'FINAL' ? 'status-active' : 'status-pending'}`}>
-                                    {result.status === 'FINAL'
-                                       ? 'Définitif'
-                                       : 'Provisoire'}
-                                 </span>
+                                 <Chip
+                                    size="small"
+                                    label={result.status === 'FINAL' ? 'Définitif' : 'Provisoire'}
+                                    color={result.status === 'FINAL' ? 'success' : 'warning'}
+                                    variant="outlined"
+                                 />
                               </td>
                               <td>
-                                 <button
-                                    type="button"
-                                    className="text-button result-detail-trigger"
+                                 <Button
+                                    size="small"
+                                    className="result-detail-trigger"
                                     onClick={() => setSelectedResult(result)}
                                     aria-label={`Voir le détail de ${result.student?.firstName || ''} ${result.student?.lastName || ''}`}>
                                     Détail
-                                 </button>
+                                 </Button>
                               </td>
                            </tr>
                         ))}
@@ -518,7 +572,7 @@ function ResultsBoardPanel({
                <Pagination pagination={resultsPagination} label="résultats" />
                </>
             )}
-         </section>
+         </Box>
          {selectedResult && (
             <ModalDialog
                eyebrow="DOSSIER DE RÉSULTATS"
@@ -527,34 +581,57 @@ function ResultsBoardPanel({
                   'Résultat élève'
                }
                onClose={() => setSelectedResult(null)}>
-               <div className="result-detail-summary">
-                  <div>
-                     <span>CLASSE</span>
-                     <strong>
-                        {selectedResult.class?.name || '—'}
-                        {selectedResult.class?.level
-                           ? ` · ${selectedResult.class.level}`
-                           : ''}
-                     </strong>
-                  </div>
-                  <div>
-                     <span>MATRICULE</span>
-                     <strong>{selectedResult.student?.matricule || '—'}</strong>
-                  </div>
-                  <div>
-                     <span>MOYENNE GÉNÉRALE</span>
-                     <strong>
-                        {formatScaledResult(
-                           selectedResult.average,
-                           selectedResult.scale
-                        )}
-                     </strong>
-                  </div>
-                  <div>
-                     <span>DÉCISION</span>
-                     <strong>{selectedResult.decision || 'En attente'}</strong>
-                  </div>
-               </div>
+               <Box
+                  className="result-detail-summary"
+                  sx={{
+                     display: 'grid',
+                     gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' },
+                     gap: 1.5,
+                     mb: 2.5,
+                  }}>
+                  {[
+                     {
+                        label: 'CLASSE',
+                        value: `${selectedResult.class?.name || '—'}${selectedResult.class?.level ? ` · ${selectedResult.class.level}` : ''}`,
+                     },
+                     {
+                        label: 'MATRICULE',
+                        value: selectedResult.student?.matricule || '—',
+                     },
+                     {
+                        label: 'MOYENNE GÉNÉRALE',
+                        value: formatScaledResult(selectedResult.average, selectedResult.scale),
+                     },
+                     {
+                        label: 'DÉCISION',
+                        value: selectedResult.decision || 'En attente',
+                     },
+                  ].map((item) => (
+                     <Box
+                        key={item.label}
+                        sx={{
+                           p: 1.75,
+                           borderRadius: 2.5,
+                           bgcolor: '#f1f8f5',
+                           border: '1px solid rgba(21,87,79,.08)',
+                        }}>
+                        <Typography
+                           component="span"
+                           sx={{
+                              display: 'block',
+                              color: 'text.secondary',
+                              fontSize: 11,
+                              fontWeight: 800,
+                              letterSpacing: '.08em',
+                           }}>
+                           {item.label}
+                        </Typography>
+                        <Typography component="strong" sx={{ fontSize: 14, fontWeight: 800 }}>
+                           {item.value}
+                        </Typography>
+                     </Box>
+                  ))}
+               </Box>
                <div className="table-wrap result-detail-table">
                   <table>
                      <thead>
@@ -765,7 +842,7 @@ function ResultsBoardPanel({
                </>
             )}
          </section>
-      </section>
+      </Box>
    );
 }
 
