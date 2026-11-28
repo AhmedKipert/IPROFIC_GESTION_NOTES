@@ -13,7 +13,7 @@
   Thème aligné sur les couleurs IPROFIC dans `app/providers/ThemeProvider.jsx`,
   monté avec `StyledEngineProvider injectFirst` (le CSS maison garde la priorité).
 - Icônes SVG : `lucide-react` uniquement (pas de `@mui/icons-material`).
-- **SheetJS (`xlsx`)** pour l'import Excel côté navigateur.
+- **SheetJS (`xlsx`)** pour l'import et l'export des classeurs côté navigateur.
 
 ## Commandes
 
@@ -49,7 +49,7 @@ src/
 │  ├─ users/        components/ + pages/UsersPage
 │  ├─ audit/        components/ + pages/AuditPage
 │  ├─ corrections/  components/ + pages/ExceptionsPage
-│  ├─ schooling/    components/ + pages/Classes, Enrollments, Headcount
+│  ├─ schooling/    components/ + pages/Classes (import Excel des élèves)
 │  ├─ studies/      components/ + pages/PedagogyPage
 │  ├─ results/      components/ + pages/ResultsPage
 │  ├─ documents/    components/ + pages/DocumentsPage
@@ -78,12 +78,12 @@ ses appels API/hooks. Une page lit le contexte du layout via
 
 | Chemin | Rubrique |
 | --- | --- |
-| `/connexion` | Connexion / inscription élève / mot de passe oublié |
+| `/connexion` | Connexion / mot de passe oublié |
 | `/reinitialiser-mot-de-passe?resetToken=…` | Lien de réinitialisation |
 | `/changer-mot-de-passe` | Mot de passe temporaire (obligatoire) |
 | `/` | Vue d'ensemble |
 | `/resultats`, `/guide` | Résultats, guide |
-| `/documents`, `/classes`, `/effectifs`, `/inscriptions` | Scolarité |
+| `/documents`, `/classes` | Scolarité (import des élèves) |
 | `/pedagogie?vue=…`, `/parametrage`, `/corrections` | Pédagogie et notes |
 | `/utilisateurs`, `/audit` | Administration |
 
@@ -92,7 +92,8 @@ ses appels API/hooks. Une page lit le contexte du layout via
 Sont modernisés : le thème, le shell responsive (`DashboardLayout` : Drawer +
 AppBar), les écrans d'authentification (`LoginForm`, `ResetPasswordForm`,
 `ChangePasswordForm`, `AuthLayout`), l'`OverviewPage` et ses composants, la
-`ResultsPage`, les bulletins, la scolarité (inscriptions, classes, effectifs),
+`ResultsPage` (classement et export officiel), les bulletins et attestations,
+la scolarité (classes, import Excel),
 la pédagogie (`StudiesPanel`, `TeacherWorkspace`), le paramétrage, les
 utilisateurs, l'audit, les corrections et le guide, ainsi que les primitives
 partagées (`Pagination`, `ModalDialog`, `MetricCard`, `ManagementTabs`,
@@ -108,9 +109,16 @@ dépend.
 
 ## Points d'attention
 
+- Les parcours « Inscriptions » et « Effectifs » ont été retirés : les élèves
+  arrivent uniquement par l'import Excel depuis **Classes et élèves**.
+- Le backend conserve un dossier scolaire interne (`Enrollment`) comme clé
+  technique des notes et résultats ; il n'existe plus de route ni d'écran pour
+  le créer, le valider ou le corriger manuellement.
 - `mustChangePassword` bloque toutes les rubriques tant que le mot de passe
   temporaire n'a pas été changé.
 - Les films d'impression A4 vivent dans les composants de documents ; ne pas
-  les remplacer par des utilitaires responsive.
+  les remplacer par des utilitaires responsive. Le modèle de classement et les
+  quatre attestations sont reproduits dans `BulletinPanel`, `ResultsBoardPanel`
+  et `AttestationPanel` ; l'export `.xlsx` est dans `shared/utils/resultsExport.js`.
 - Le logo IPROFIC est servi depuis `public/logo.png`.
 - `xlsx` vient du CDN SheetJS (versions npm plus anciennes et vulnérables).

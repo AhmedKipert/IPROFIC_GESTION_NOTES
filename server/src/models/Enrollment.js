@@ -30,10 +30,12 @@ const enrollmentSchema = new mongoose.Schema(
          index: true,
       },
 
+      // Anciens statuts conservés uniquement pour lire les données historiques.
+      // Tout dossier créé désormais est actif : il n'y a plus de validation manuelle.
       status: {
          type: String,
          enum: ['PENDING', 'APPROVED', 'REJECTED'],
-         default: 'PENDING',
+         default: 'APPROVED',
          index: true,
       },
 
@@ -86,7 +88,7 @@ const enrollmentSchema = new mongoose.Schema(
 
 /**
  * Un élève ne peut normalement avoir qu'une
- * inscription dans une même année scolaire.
+ * dossier scolaire dans une même année scolaire.
  */
 enrollmentSchema.index(
    {

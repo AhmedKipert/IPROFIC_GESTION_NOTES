@@ -1,5 +1,4 @@
 import { USER_STATUS_LABELS } from '../constants/labels.js';
-import { ENROLLMENT_STATUS_LABELS } from '../constants/labels.js';
 import { ACADEMIC_YEAR_STATUS_LABELS } from '../constants/labels.js';
 import { GRADE_STATUS_LABELS } from '../constants/labels.js';
 import { AUDIT_ACTION_LABELS } from '../constants/labels.js';
@@ -8,9 +7,6 @@ import { EVALUATION_PERIOD_LABELS } from '../constants/domain.js';
 import { EVALUATION_TYPE_LABELS } from '../constants/domain.js';
 
 const formatUserStatus = (status) => USER_STATUS_LABELS[status] || status;
-
-const formatEnrollmentStatus = (status) =>
-   ENROLLMENT_STATUS_LABELS[status] || status;
 
 const formatAcademicYearStatus = (status) =>
    ACADEMIC_YEAR_STATUS_LABELS[status] || status;
@@ -45,4 +41,4 @@ const auditActionLabel = (action) =>
 const auditEntityLabel = (entityType) =>
    AUDIT_ENTITY_LABELS[entityType] || entityType;
 
-export { formatUserStatus, formatEnrollmentStatus, formatAcademicYearStatus, formatGradeStatus, gradeStatusClass, formatEvaluationStatus, formatEvaluationPeriod, formatEvaluationType, auditActionLabel, auditEntityLabel };
+export { formatUserStatus, formatAcademicYearStatus, formatGradeStatus, gradeStatusClass, formatEvaluationStatus, formatEvaluationPeriod, formatEvaluationType, auditActionLabel, auditEntityLabel };

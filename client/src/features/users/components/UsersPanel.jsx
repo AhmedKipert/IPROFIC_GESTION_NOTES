@@ -303,7 +303,7 @@ function UsersPanel({ token, currentUserId }) {
                      Son accès sera retiré.
                   </Typography>
                   <Typography className="muted" sx={{ fontSize: 13, mt: 1 }}>
-                     Les inscriptions, notes et dossiers scolaires restent
+                     Les notes, les résultats et les dossiers scolaires restent
                      conservés. Seul le compte utilisateur est supprimé.
                   </Typography>
                   {error && (

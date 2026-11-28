@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Student from '../models/Student.js';
 import Enrollment from '../models/Enrollment.js';
 import Grade from '../models/Grade.js';
@@ -21,6 +22,7 @@ export const createStudent = async (data, actorId) => {
 
    const student = await Student.create({
       matricule: data.matricule.toUpperCase(),
+      ina: data.ina || '',
       firstName: data.firstName,
       lastName: data.lastName,
       dateOfBirth: data.dateOfBirth || null,
@@ -54,6 +56,7 @@ export const getAllStudents = async (filters = {}) => {
       const search = escapeRegExp(filters.search.trim());
       query.$or = [
          { matricule: { $regex: search, $options: 'i' } },
+         { ina: { $regex: search, $options: 'i' } },
          { firstName: { $regex: search, $options: 'i' } },
          { lastName: { $regex: search, $options: 'i' } },
       ];
@@ -174,4 +177,25 @@ export const getStudentProfileByUser = async (userId) => {
       .sort({ createdAt: -1 });
 
    return { student, enrollments };
+};
+
+/**
+ * Liste en lecture seule des dossiers scolaires actifs.
+ * Sert de source unique aux classes, aux résultats et aux bulletins.
+ */
+export const getStudentRoster = async (filters = {}) => {
+   const query = { status: 'APPROVED' };
+
+   for (const [key, value] of Object.entries(filters)) {
+      if (value && mongoose.isValidObjectId(value)) {
+         query[key] = value;
+      }
+   }
+
+   return Enrollment.find(query)
+      .populate('student')
+      .populate('academicYear')
+      .populate('program')
+      .populate('class')
+      .sort({ createdAt: -1 });
 };

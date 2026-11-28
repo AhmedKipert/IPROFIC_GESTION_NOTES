@@ -9,7 +9,7 @@ import {
    Typography,
 } from '@mui/material';
 import { ArrowRight, Eye, EyeOff } from 'lucide-react';
-import { apiRequest, login, requestPasswordReset } from '../../../api.js';
+import { login, requestPasswordReset } from '../../../api.js';
 import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
 
 const eyebrowSx = {
@@ -22,8 +22,6 @@ const eyebrowSx = {
 function LoginForm({ onLogin }) {
    const [email, setEmail] = useState('');
    const [password, setPassword] = useState('');
-   const [matricule, setMatricule] = useState('');
-   const [registerMode, setRegisterMode] = useState(false);
    const [forgotMode, setForgotMode] = useState(false);
    const [showPassword, setShowPassword] = useState(false);
    const [error, setError] = useState('');
@@ -43,12 +41,7 @@ function LoginForm({ onLogin }) {
             );
             return;
          }
-         const result = registerMode
-            ? await apiRequest('/auth/register-student', {
-                 method: 'POST',
-                 body: { matricule, email, password },
-              })
-            : await login({ email, password });
+         const result = await login({ email, password });
          await onLogin(result);
       } catch (requestError) {
          setError(requestError.message);
@@ -73,8 +66,7 @@ function LoginForm({ onLogin }) {
                IPROFIC Nelson Mandela
             </Typography>
             <Typography className="muted-light" sx={{ maxWidth: 420 }}>
-               Un espace sécurisé pour suivre la scolarité, les évaluations et
-               les résultats.
+               Un espace sécurisé pour suivre les évaluations et les résultats.
             </Typography>
             <Box component="div" className="aside-foot">
                Gestion des notes · Années, classes et résultats réunis
@@ -84,39 +76,16 @@ function LoginForm({ onLogin }) {
          <Box component="section" className="auth-main">
             <Box component="form" className="auth-card" onSubmit={submit}>
                <Typography component="p" sx={eyebrowSx}>
-                  {forgotMode
-                     ? 'RÉCUPÉRATION DU COMPTE'
-                     : registerMode
-                       ? 'ESPACE ÉLÈVE'
-                       : 'BON RETOUR'}
+                  {forgotMode ? 'RÉCUPÉRATION DU COMPTE' : 'BON RETOUR'}
                </Typography>
                <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
-                  {forgotMode
-                     ? 'Mot de passe oublié ?'
-                     : registerMode
-                       ? 'Créer mon compte'
-                       : 'Connexion'}
+                  {forgotMode ? 'Mot de passe oublié ?' : 'Connexion'}
                </Typography>
                <Typography className="muted" sx={{ fontSize: 14 }}>
                   {forgotMode
                      ? 'Indiquez l’adresse email liée à votre compte pour recevoir un lien sécurisé.'
-                     : registerMode
-                       ? 'Votre inscription doit être approuvée et votre matricule doit être connu.'
-                       : 'Connectez-vous avec les identifiants fournis par votre établissement.'}
+                     : 'Connectez-vous avec les identifiants fournis par votre établissement.'}
                </Typography>
-
-               {registerMode && (
-                  <TextField
-                     id="matricule"
-                     fullWidth
-                     required
-                     label="Matricule"
-                     value={matricule}
-                     onChange={(event) => setMatricule(event.target.value)}
-                     autoComplete="off"
-                     sx={{ mt: 2.5 }}
-                  />
-               )}
 
                <TextField
                   id="email"
@@ -137,10 +106,9 @@ function LoginForm({ onLogin }) {
                      required
                      label="Mot de passe"
                      type={showPassword ? 'text' : 'password'}
-                     autoComplete={registerMode ? 'new-password' : 'current-password'}
+                     autoComplete="current-password"
                      value={password}
                      onChange={(event) => setPassword(event.target.value)}
-                     inputProps={{ minLength: registerMode ? 8 : undefined }}
                      sx={{ mt: 2.5 }}
                      InputProps={{
                         endAdornment: (
@@ -179,20 +147,11 @@ function LoginForm({ onLogin }) {
                      ? 'Veuillez patienter…'
                      : forgotMode
                        ? 'Envoyer le lien'
-                       : registerMode
-                         ? 'Créer mon compte'
-                         : 'Se connecter'}
+                       : 'Se connecter'}
                </Button>
 
-               {!forgotMode && registerMode && (
-                  <Typography className="form-note" sx={{ mt: 2, fontSize: 12 }}>
-                     Un compte ne peut être créé qu’après approbation de votre
-                     inscription.
-                  </Typography>
-               )}
-
                <Box className="auth-switch-actions" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, mt: 2 }}>
-                  {!registerMode && !forgotMode && (
+                  {!forgotMode ? (
                      <Button
                         size="small"
                         onClick={() => {
@@ -201,8 +160,7 @@ function LoginForm({ onLogin }) {
                         }}>
                         Mot de passe oublié ?
                      </Button>
-                  )}
-                  {forgotMode && (
+                  ) : (
                      <Button
                         size="small"
                         onClick={() => {
@@ -210,18 +168,6 @@ function LoginForm({ onLogin }) {
                            resetMessages();
                         }}>
                         Retour à la connexion
-                     </Button>
-                  )}
-                  {!forgotMode && (
-                     <Button
-                        size="small"
-                        onClick={() => {
-                           setRegisterMode((current) => !current);
-                           resetMessages();
-                        }}>
-                        {registerMode
-                           ? 'J’ai déjà un compte'
-                           : 'Créer un compte élève'}
                      </Button>
                   )}
                </Box>

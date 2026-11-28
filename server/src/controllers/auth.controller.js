@@ -2,7 +2,6 @@ import {
    changePassword,
    requestPasswordReset,
    login,
-   registerStudent,
    resetPassword,
 } from '../services/auth.service.js';
 
@@ -12,16 +11,6 @@ export const loginController = async (req, res) => {
    return res.status(200).json({
       success: true,
       message: 'Connexion réussie.',
-      data: result,
-   });
-};
-
-export const registerStudentController = async (req, res) => {
-   const result = await registerStudent(req.body);
-
-   return res.status(201).json({
-      success: true,
-      message: 'Compte élève créé avec succès.',
       data: result,
    });
 };

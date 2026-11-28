@@ -1,6 +1,6 @@
 # Guide des rôles — qui fait quoi dans l'application
 
-Ce document explique **comment se connecter**, **qui peut faire quelle action**, et surtout **où cliquer** — notamment pour ajouter un élève.
+Ce document explique **comment se connecter**, **qui peut faire quelle action** et surtout **où cliquer** — notamment pour ajouter un élève.
 
 ---
 
@@ -19,24 +19,26 @@ Après connexion, la barre latérale affiche **uniquement** les rubriques autori
 
 ## 2. ⭐ Je veux ajouter un élève — la réponse directe
 
-**Il faut se connecter en tant que `DIRECTEUR_SCOLARITE` (direction de la scolarité).**
+**Il faut se connecter en tant que `DIRECTEUR_SCOLARITE` ou `ADMIN`.**
 
 1. Ouvrez `http://localhost:5173`.
-2. Connectez-vous avec :
+2. Connectez-vous avec, par exemple :
    - **Email :** `scolarite@iprof.gn`
    - **Mot de passe :** `demo1234`
-3. Dans la barre latérale, sous **« Scolarité »**, cliquez sur **« Inscriptions »**.
-4. En haut de la page, dans le bloc **« Créer un dossier »**, cliquez sur **« Nouvel élève »**.
-5. Renseignez le matricule, le prénom, le nom, puis validez.
-6. Ensuite, cliquez sur **« Nouvelle inscription »** (juste à côté) pour affecter l'élève à une classe et à une année scolaire.
+3. Dans la barre latérale, sous **« Scolarité »**, cliquez sur **« Classes et élèves »**.
+4. Sélectionnez l'année et la classe souhaitées.
+5. Cliquez sur **« Importer des élèves »** (Excel `.xlsx`/`.xls` ou CSV).
 
-> **Important :** « Nouvel élève » crée la **fiche** de l'élève. Tant qu'il n'a pas d'**inscription**, il n'apparaît pas dans l'effectif d'une classe.
+L'import crée la fiche de l'élève **et** son dossier scolaire actif dans la classe
+choisie : l'élève est immédiatement disponible pour la saisie des notes, les
+résultats et les bulletins. Il n'existe plus de création manuelle ni d'étape de
+validation à faire.
 
-### Ajouter plusieurs élèves d'un coup
+> **Astuce :** cliquez d'abord sur **« Vérifier le fichier »** pour simuler
+> l'import sans rien écrire, corrigez les éventuelles erreurs, puis lancez
+> l'import réel. Le rapport peut être téléchargé en CSV.
 
-Toujours dans le même écran **Inscriptions**, cliquez sur **« Importer un fichier Excel »** (Excel `.xlsx`/`.xls` ou CSV). Vous pouvez vérifier le fichier avant d'écrire, corriger les colonnes et télécharger un modèle. Voir `IMPORT_ELEVES.md`.
-
-> ⚠️ Si vous êtes connecté en **ADMIN**, le bouton « Nouvel élève » **n'existe pas** : l'administrateur ne peut qu'**importer** des élèves. C'est la cause la plus fréquente du « je ne vois rien ».
+Le format détaillé est décrit dans `IMPORT_ELEVES.md`.
 
 ---
 
@@ -44,8 +46,8 @@ Toujours dans le même écran **Inscriptions**, cliquez sur **« Importer un fic
 
 | Rôle | Responsabilité principale |
 |---|---|
-| **ADMIN** — Administrateur général | Pilotage global : comptes, année scolaire, approbation des inscriptions, corrections de notes, journal d'audit. |
-| **DIRECTEUR_SCOLARITE** — Scolarité | Dossiers des élèves : création, inscriptions, effectifs, import Excel. |
+| **ADMIN** — Administrateur général | Pilotage global : comptes, référentiels, corrections de notes, journal d'audit et import des élèves. |
+| **DIRECTEUR_SCOLARITE** — Scolarité | Annuaire des élèves : import Excel, classes et suivi des dossiers scolaires. |
 | **DIRECTEUR_ETUDES** — Études | Pédagogie : matières, affectations, évaluations, validation des notes et résultats définitifs. |
 | **ENSEIGNANT** | Saisie des notes de ses propres classes, puis soumission. |
 | **ELEVE** | Consultation de son profil, de ses notes et de ses bulletins. |
@@ -67,7 +69,7 @@ Tous les comptes ci-dessous utilisent **`demo1234`**.
 | `kadiatou.soumah@iprof.gn` | ENSEIGNANT | Économie, Comptabilité |
 | `mohamedlamine.fofana@iprof.gn` | ELEVE | GI-L3-A (2 ans d'historique) |
 | `mmah.bangoura@iprof.gn` | ELEVE | SG-L2-A (2 ans d'historique) |
-| `binta.diallo@iprof.gn` | ELEVE | Inscription en attente |
+| `binta.diallo@iprof.gn` | ELEVE | GI-L1-A (dossier actif) |
 
 Les 30 élèves de démo ont des adresses de la forme `prenom.nom@iprof.gn` (matricules `IPR-26-001` à `IPR-26-030`).
 
@@ -77,40 +79,38 @@ Les 30 élèves de démo ont des adresses de la forme `prenom.nom@iprof.gn` (mat
 
 ### 5.1 Administrateur général — `admin@iprof.gn`
 
-**Menu visible :** Vue d'ensemble · Résultats · Guide · Documents scolaires · Classes et élèves · Effectifs · Inscriptions · Paramétrage · Corrections de notes · Utilisateurs · Journal d'audit.
+**Menu visible :** Vue d'ensemble · Résultats · Guide · Documents scolaires · Classes et élèves · Paramétrage · Corrections de notes · Utilisateurs · Journal d'audit.
 
 **Peut :**
 - créer une **année scolaire** et en changer le statut (en attente → active → clôturée) ;
 - créer une **filière**, une **classe**, une **matière** ;
 - créer des **comptes** (direction, enseignants, administration), changer leur statut, les supprimer ;
-- **approuver ou rejeter** une inscription en attente ;
-- **supprimer un élève** ;
-- **traiter les demandes de correction de notes** (Rubrique « Corrections de notes ») ;
-- **importer des élèves** et choisir le statut d'inscription (en attente ou approuvée) ;
+- **supprimer un élève** (ses notes et résultats sont conservés tant que le compte existe) ;
+- **traiter les demandes de correction de notes** (rubrique « Corrections de notes ») ;
+- **importer des élèves** depuis « Classes et élèves » ;
 - consulter le **journal d'audit** (`STUDENTS_IMPORTED`, `USER_CREATED`, etc.).
 
-**Ne peut pas :** créer un élève manuellement, créer une inscription manuellement, saisir ou valider des notes.
+**Ne peut pas :** créer un élève manuellement, saisir ou valider des notes.
 
 ---
 
 ### 5.2 Direction de la scolarité — `scolarite@iprof.gn`
 
-**Menu visible :** Vue d'ensemble · Résultats · Guide · Classes et élèves · Effectifs · Inscriptions.
+**Menu visible :** Vue d'ensemble · Résultats · Guide · Documents scolaires · Classes et élèves.
 
 **Peut :**
-- **créer un élève** (bouton « Nouvel élève ») ;
-- **créer une inscription** (bouton « Nouvelle inscription ») ;
-- **renvoyer une inscription rejetée** après correction du dossier ;
-- **importer des élèves** par Excel/CSV (les inscriptions créées restent toujours « En attente ») ;
-- consulter les classes, les effectifs et les résultats.
+- **importer des élèves** par Excel/CSV depuis « Classes et élèves » ;
+- consulter les classes, l'annuaire des élèves et les résultats ;
+- **générer les attestations** (inscription, réinscription, scolarité, fin de cycle) depuis « Documents scolaires » ;
+- mettre à jour les élèves existants via un nouvel import (upsert par matricule).
 
-**Ne peut pas :** approuver une inscription (c'est l'admin), supprimer un élève, modifier des notes, accéder au paramétrage ou à l'audit.
+**Ne peut pas :** créer un élève manuellement, supprimer un élève, modifier des notes, accéder au paramétrage ou à l'audit.
 
 ---
 
 ### 5.3 Direction des études — `etudes@iprof.gn`
 
-**Menu visible :** Vue d'ensemble · Résultats · Guide · Documents scolaires · Classes et élèves · Effectifs · Pédagogie · Paramétrage.
+**Menu visible :** Vue d'ensemble · Résultats · Guide · Documents scolaires · Classes et élèves · Pédagogie · Paramétrage.
 
 **Peut :**
 - créer des **enseignants** ;
@@ -122,7 +122,7 @@ Les 30 élèves de démo ont des adresses de la forme `prenom.nom@iprof.gn` (mat
 - **demander une correction** de note (l'admin la traite ensuite) ;
 - régler le **barème**, le seuil de réussite et la méthode de calcul.
 
-**Ne peut pas :** créer des élèves ou des inscriptions, importer des élèves, approuver des inscriptions, voir le journal d'audit ni les comptes utilisateurs.
+**Ne peut pas :** créer ni importer des élèves, modifier l'annuaire, voir le journal d'audit ni les comptes utilisateurs.
 
 ---
 
@@ -147,7 +147,7 @@ Les 30 élèves de démo ont des adresses de la forme `prenom.nom@iprof.gn` (mat
 **Menu visible :** Vue d'ensemble · Guide.
 
 **Peut :**
-- voir sa **fiche**, ses **inscriptions** et ses **relevés/bulletins** ;
+- voir sa **fiche**, ses **dossiers scolaires** et ses **relevés/bulletins** ;
 - consulter ses résultats des années précédentes ;
 - changer son mot de passe.
 
@@ -160,11 +160,8 @@ Les 30 élèves de démo ont des adresses de la forme `prenom.nom@iprof.gn` (mat
 | Action | ADMIN | SCOLARITÉ | ÉTUDES | ENSEIGNANT | ÉLÈVE |
 |---|:--:|:--:|:--:|:--:|:--:|
 | Voir le tableau de bord | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Créer un élève (manuel)** | — | ✅ | — | — | — |
-| **Importer des élèves (Excel)** | ✅ | ✅ | — | — | — |
-| Créer une inscription | — | ✅ | — | — | — |
-| Approuver / rejeter une inscription | ✅ | — | — | — | — |
-| Renvoyer une inscription rejetée | — | ✅ | — | — | — |
+| **Importer des élèves (Excel/CSV)** | ✅ | ✅ | — | — | — |
+| Mettre à jour des élèves existants | ✅ | ✅ | — | — | — |
 | Supprimer un élève | ✅ | — | — | — | — |
 | Créer une année scolaire | ✅ | — | — | — | — |
 | Créer une filière / une classe | ✅ | — | ✅ | — | — |
@@ -180,8 +177,7 @@ Les 30 élèves de démo ont des adresses de la forme `prenom.nom@iprof.gn` (mat
 | Rendre les résultats définitifs | — | — | ✅ | — | — |
 | Voir le tableau de bord des résultats | ✅ | ✅ | ✅ | ✅ | — |
 | Voir ses propres résultats | — | — | — | — | ✅ |
-| Voir les bulletins / documents scolaires | ✅ | — | ✅ | — | — |
-| Voir les effectifs | ✅ | ✅ | ✅ | — | — |
+| Voir les bulletins / documents scolaires | ✅ | ✅ | ✅ | — | — |
 | Paramétrage (barème, seuil) | ✅ | — | ✅ | — | — |
 | Journal d'audit | ✅ | — | — | — | — |
 
@@ -192,17 +188,26 @@ Les 30 élèves de démo ont des adresses de la forme `prenom.nom@iprof.gn` (mat
 | Domaine | Statuts | Signification |
 |---|---|---|
 | Année scolaire | `PENDING` → `ACTIVE` → `CLOSED` | En attente, active, clôturée (plus modifiable). |
-| Inscription | `PENDING` → `APPROVED` / `REJECTED` | En attente de validation de l'admin, acceptée, refusée. |
 | Note | `DRAFT` → `SUBMITTED` → `VALIDATED` → `LOCKED` | Brouillon, déposée, vérifiée, verrouillée. `NEEDS_CORRECTION` = à corriger. |
 | Résultat | `PROVISIONAL` / `FINAL` | Provisoire tant que des notes manquent, puis définitif. |
 | Compte | `ACTIVE` / `BLOCKED` / `DISABLED` | Actif, bloqué, désactivé. |
+
+Le dossier scolaire créé par l'import est toujours actif : il n'y a pas de statut
+à faire évoluer manuellement.
+
+**Modèle de résultats retenu :** la moyenne annuelle est la moyenne arithmétique
+des deux modules (`(module 1 + module 2) / 2`), le rang est calculé avec ex æquo
+(comme `RANK()` dans Excel) et l'appréciation est **Admis** au-delà de 9,99,
+sinon **Ajourné**. Le détail par matière et par coefficient reste disponible dans
+le bulletin. Le tableau de bord permet d'**exporter un classeur `.xlsx`** avec un
+onglet par filière et par niveau, conforme au modèle fourni par l'école.
 
 ---
 
 ## 8. Dépannage
 
-**« Je ne vois pas le bouton Nouvel élève »**
-→ Connectez-vous avec `scolarite@iprof.gn`, allez dans **Inscriptions**. L'admin et la direction des études ne le voient pas.
+**« Je ne vois pas le bouton Importer des élèves »**
+→ Connectez-vous avec `scolarite@iprof.gn` ou `admin@iprof.gn`, allez dans **Classes et élèves**. La direction des études et les enseignants ne le voient pas.
 
 **« On me demande de changer mon mot de passe »**
 → Les comptes créés par un administrateur reçoivent un mot de passe temporaire et doivent le changer à la première connexion. Tant que ce n'est pas fait, **toutes** les autres actions sont bloquées (y compris par l'API).
@@ -220,10 +225,12 @@ Les 30 élèves de démo ont des adresses de la forme `prenom.nom@iprof.gn` (mat
 
 ## 9. À retenir
 
-- **Ajouter un élève = rôle Scolarité**, menu **Inscriptions**, bouton **Nouvel élève**.
-- **Importer des élèves = Scolarité ou Admin**, menu **Inscriptions**, bouton **Importer un fichier Excel**.
+- **Ajouter un élève = Scolarité ou Admin**, menu **Classes et élèves**, bouton **Importer des élèves**.
+- **Un import crée directement le dossier scolaire actif** : aucune validation manuelle.
 - **Valider les notes et les résultats = Direction des études**.
-- **Approuver les inscriptions et gérer les comptes = Admin**.
+- **Exporter le classeur officiel = Résultats**, bouton « Exporter (modèle officiel) ».
+- **Générer les attestations = Documents scolaires**, quatre modèles imprimables en A4.
+- **Gérer les comptes et les corrections = Admin**.
 - L'interface masque les actions non autorisées, mais **la sécurité réelle est dans le backend** : les rôles sont vérifiés à chaque appel API.
 
 > ⚠️ La commande `npm run seed` réinitialise toutes les données métier et supprime tous les comptes non-administrateurs. À n'utiliser que pour la démonstration.

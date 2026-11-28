@@ -1,7 +1,7 @@
 import { importStudents } from '../services/import.service.js';
 
 export const importStudentsController = async (req, res) => {
-   const report = await importStudents(req.body, req.user._id, req.user.role);
+   const report = await importStudents(req.body, req.user._id);
 
    return res.status(200).json({
       success: true,

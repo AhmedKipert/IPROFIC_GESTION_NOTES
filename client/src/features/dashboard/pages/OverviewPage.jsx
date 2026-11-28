@@ -11,7 +11,6 @@ export function OverviewPage() {
       user,
       dashboard,
       token,
-      roleLabel,
       selectedYearId,
       loadingYear,
       yearError,
@@ -42,7 +41,6 @@ export function OverviewPage() {
             <OverviewHero
                user={user}
                dashboard={dashboard}
-               roleLabel={roleLabel}
                selectedYearId={selectedYearId}
                loadingYear={loadingYear}
                onYearChange={changeOverviewYear}
@@ -83,7 +81,7 @@ export function OverviewPage() {
                           label={`Matricule ${dashboard.student.matricule}`}
                        />
                     </Box>
-                     <div className="student-enrollments">
+                     <div className="student-records">
                         {dashboard.results?.map((result) => (
                            <p key={result.enrollment}>
                               <strong>

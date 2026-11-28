@@ -10,6 +10,13 @@ const studentSchema = new mongoose.Schema(
          unique: true,
       },
 
+      ina: {
+         type: String,
+         trim: true,
+         uppercase: true,
+         default: '',
+      },
+
       firstName: {
          type: String,
          required: [true, 'Le prénom est obligatoire'],

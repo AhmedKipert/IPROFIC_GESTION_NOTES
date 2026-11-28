@@ -2,9 +2,9 @@ import { useDashboardLayout } from '../../../app/providers/dashboard.hooks.js';
 import { ClassRosterPanel } from '../components/ClassRosterPanel.jsx';
 
 export function ClassesPage() {
-   const { token } = useDashboardLayout();
+   const { token, user } = useDashboardLayout();
 
    return (
-      <ClassRosterPanel token={token} />
+      <ClassRosterPanel token={token} role={user.role} />
    );
 }

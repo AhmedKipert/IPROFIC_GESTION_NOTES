@@ -34,12 +34,6 @@ const DocumentsPage = lazy(() =>
 const ClassesPage = lazy(() =>
    named(import('../features/schooling/pages/ClassesPage.jsx'), 'ClassesPage')
 );
-const HeadcountPage = lazy(() =>
-   named(import('../features/schooling/pages/HeadcountPage.jsx'), 'HeadcountPage')
-);
-const EnrollmentsPage = lazy(() =>
-   named(import('../features/schooling/pages/EnrollmentsPage.jsx'), 'EnrollmentsPage')
-);
 const PedagogyPage = lazy(() =>
    named(import('../features/studies/pages/PedagogyPage.jsx'), 'PedagogyPage')
 );
@@ -61,8 +55,6 @@ const ROUTE_PAGES = {
    '/guide': GuidePage,
    '/documents': DocumentsPage,
    '/classes': ClassesPage,
-   '/effectifs': HeadcountPage,
-   '/inscriptions': EnrollmentsPage,
    '/pedagogie': PedagogyPage,
    '/parametrage': SetupPage,
    '/corrections': ExceptionsPage,

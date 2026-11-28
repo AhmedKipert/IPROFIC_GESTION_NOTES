@@ -18,9 +18,13 @@ import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
 import { formatScaledResult } from '../../../shared/utils/results.js';
+import {
+   getAppreciation,
+   getResultScore,
+} from '../../../shared/utils/results.js';
 
 function BulletinPanel({ token }) {
-   const [enrollments, setEnrollments] = useState([]);
+   const [studentRecords, setStudentRecords] = useState([]);
    const [selectedYearId, setSelectedYearId] = useState('');
    const [selectedClassId, setSelectedClassId] = useState('');
    const [selectedId, setSelectedId] = useState('');
@@ -31,9 +35,9 @@ function BulletinPanel({ token }) {
 
    useEffect(() => {
       let active = true;
-      apiRequest('/enrollments?status=APPROVED', { token })
+      apiRequest('/students/roster', { token })
          .then((data) => {
-            if (active) setEnrollments(data);
+            if (active) setStudentRecords(data);
          })
          .catch((requestError) => {
             if (active) setError(requestError.message);
@@ -45,11 +49,11 @@ function BulletinPanel({ token }) {
 
    const academicYears = [
       ...new Map(
-         enrollments
-            .filter((enrollment) => enrollment.academicYear?._id)
-            .map((enrollment) => [
-               enrollment.academicYear._id,
-               enrollment.academicYear,
+         studentRecords
+            .filter((record) => record.academicYear?._id)
+            .map((record) => [
+               record.academicYear._id,
+               record.academicYear,
             ])
       ).values(),
    ].sort((first, second) =>
@@ -57,29 +61,29 @@ function BulletinPanel({ token }) {
    );
    const availableClasses = [
       ...new Map(
-         enrollments
+         studentRecords
             .filter(
-               (enrollment) =>
+               (record) =>
                   (!selectedYearId ||
-                     enrollment.academicYear?._id === selectedYearId) &&
-                  enrollment.class?._id
+                     record.academicYear?._id === selectedYearId) &&
+                  record.class?._id
             )
-            .map((enrollment) => [enrollment.class._id, enrollment.class])
+            .map((record) => [record.class._id, record.class])
       ).values(),
    ].sort((first, second) =>
       first.name.localeCompare(second.name, 'fr', { numeric: true })
    );
-   const classEnrollments = enrollments
+   const classStudentRecords = studentRecords
       .filter(
-         (enrollment) =>
+         (record) =>
             (!selectedYearId ||
-               enrollment.academicYear?._id === selectedYearId) &&
-            (!selectedClassId || enrollment.class?._id === selectedClassId)
+               record.academicYear?._id === selectedYearId) &&
+            (!selectedClassId || record.class?._id === selectedClassId)
       )
       .filter(
-         (enrollment) =>
+         (record) =>
             !matriculeSearch.trim() ||
-            enrollment.student?.matricule
+            record.student?.matricule
                ?.toLocaleUpperCase('fr')
                .includes(matriculeSearch.trim().toLocaleUpperCase('fr'))
       )
@@ -94,15 +98,15 @@ function BulletinPanel({ token }) {
       matriculeSearch.trim() || selectedYearId || selectedClassId
    );
 
-   const loadResult = async (enrollmentId) => {
-      setSelectedId(enrollmentId);
+   const loadResult = async (recordId) => {
+      setSelectedId(recordId);
       setResult(null);
       setError('');
-      if (!enrollmentId) return;
+      if (!recordId) return;
       setBusy(true);
       try {
          setResult(
-            await apiRequest(`/results/enrollments/${enrollmentId}`, { token })
+            await apiRequest(`/results/students/${recordId}`, { token })
          );
       } catch (requestError) {
          setError(requestError.message);
@@ -131,7 +135,7 @@ function BulletinPanel({ token }) {
       window.print();
    };
 
-   const bulletinEnrollmentsPagination = usePagination(classEnrollments, {
+   const bulletinStudentRecordsPagination = usePagination(classStudentRecords, {
       pageSize: 20,
       resetKey: `${selectedYearId}|${selectedClassId}|${matriculeSearch}`,
    });
@@ -151,7 +155,7 @@ function BulletinPanel({ token }) {
                </Typography>
                <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
                   Entrez le matricule de l’élève. Vous pouvez préciser l’année
-                  et la classe s’il possède plusieurs inscriptions.
+                  et la classe s’il possède plusieurs dossiers.
                </Typography>
             </Box>
             <Avatar variant="rounded" sx={{ width: 54, height: 54, bgcolor: '#d6eee7', color: '#15574f', flexShrink: 0 }}>
@@ -229,14 +233,14 @@ function BulletinPanel({ token }) {
                <Box className="panel-heading bulletin-roster-heading">
                   <Box>
                      <Typography component="p" sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
-                        INSCRIPTIONS APPROUVÉES
+                        DOSSIERS SCOLAIRES ACTIFS
                      </Typography>
                      <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
-                        {classEnrollments.length} résultat
-                        {classEnrollments.length === 1 ? '' : 's'}
+                        {classStudentRecords.length} résultat
+                        {classStudentRecords.length === 1 ? '' : 's'}
                      </Typography>
                      <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
-                        Choisissez l’inscription correspondante pour afficher le
+                        Choisissez le dossier correspondant pour afficher le
                         bulletin individuel.
                      </Typography>
                   </Box>
@@ -254,42 +258,42 @@ function BulletinPanel({ token }) {
                         </tr>
                      </thead>
                      <tbody>
-                        {bulletinEnrollmentsPagination.pageItems.map((enrollment) => (
-                           <tr key={enrollment._id}>
-                              <td>{enrollment.student?.matricule || '—'}</td>
+                        {bulletinStudentRecordsPagination.pageItems.map((record) => (
+                           <tr key={record._id}>
+                              <td>{record.student?.matricule || '—'}</td>
                               <td>
-                                 {enrollment.student?.firstName}{' '}
-                                 {enrollment.student?.lastName}
+                                 {record.student?.firstName}{' '}
+                                 {record.student?.lastName}
                               </td>
-                              <td>{enrollment.academicYear?.label || '—'}</td>
+                              <td>{record.academicYear?.label || '—'}</td>
                               <td>
-                                 {enrollment.class?.name || '—'}
-                                 {enrollment.class?.level
-                                    ? ` · ${enrollment.class.level}`
+                                 {record.class?.name || '—'}
+                                 {record.class?.level
+                                    ? ` · ${record.class.level}`
                                     : ''}
                               </td>
-                              <td>{enrollment.program?.name || '—'}</td>
+                              <td>{record.program?.name || '—'}</td>
                               <td>
                                  <Button
                                     className="bulletin-view-button"
                                     variant={
-                                       selectedId === enrollment._id
+                                       selectedId === record._id
                                           ? 'contained'
                                           : 'outlined'
                                     }
                                     size="small"
                                     disabled={busy}
-                                    onClick={() => loadResult(enrollment._id)}>
-                                    {busy && selectedId === enrollment._id
+                                    onClick={() => loadResult(record._id)}>
+                                    {busy && selectedId === record._id
                                        ? 'Calcul…'
-                                       : selectedId === enrollment._id
+                                       : selectedId === record._id
                                          ? 'Bulletin ouvert'
                                          : 'Voir le bulletin'}
                                  </Button>
                               </td>
                            </tr>
                         ))}
-                        {!classEnrollments.length && (
+                        {!classStudentRecords.length && (
                            <tr>
                               <td colSpan="6" className="empty-cell">
                                  Aucun élève ne correspond à cette recherche.
@@ -301,7 +305,7 @@ function BulletinPanel({ token }) {
                      </tbody>
                   </table>
                </div>
-               <Pagination pagination={bulletinEnrollmentsPagination} label="bulletins" />
+               <Pagination pagination={bulletinStudentRecordsPagination} label="bulletins" />
             </Box>
          ) : (
             <Box className="bulletin-search-hint">
@@ -312,7 +316,7 @@ function BulletinPanel({ token }) {
                   Commencez par saisir un matricule
                </Typography>
                <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
-                  Vous verrez les inscriptions approuvées de l’élève, année et
+                  Vous verrez les dossiers scolaires actifs de l’élève, année et
                   classe comprises.
                </Typography>
             </Box>
@@ -334,7 +338,11 @@ function BulletinPanel({ token }) {
                      <h3>Bulletin individuel</h3>
                      <p>
                         {result.student?.firstName} {result.student?.lastName} ·{' '}
-                        {result.student?.matricule} · {result.class?.name}
+                        {result.student?.matricule} ·{' '}
+                        {result.student?.ina
+                           ? `INA ${result.student.ina}`
+                           : 'INA non renseigné'}{' '}
+                        · {result.class?.name}
                      </p>
                   </div>
                   <div className="result-actions">
@@ -426,8 +434,14 @@ function BulletinPanel({ token }) {
                   </table>
                </div>
                <p className="result-average">
-                  {result.average == null ? '—' : result.average.toFixed(2)}{' '}
+                  {Number.isFinite(getResultScore(result))
+                     ? getResultScore(result).toFixed(2)
+                     : '—'}{' '}
                   <span>/ {result.scale || '—'}</span>
+               </p>
+               <p className="form-note result-summary-line">
+                  Moyenne annuelle (moyenne des deux modules) · Appréciation :{' '}
+                  <strong>{getAppreciation(result)}</strong>
                </p>
                <p className="form-note">
                   Décision :{' '}

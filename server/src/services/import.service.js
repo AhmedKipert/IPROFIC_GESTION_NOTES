@@ -48,20 +48,16 @@ const normalizeDate = (value) => {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const importStudents = async (payload, actorId, actorRole) => {
+export const importStudents = async (payload, actorId) => {
    const rows = Array.isArray(payload?.rows) ? payload.rows : [];
    const options = payload?.options ?? {};
 
    const dryRun = Boolean(options.dryRun);
    const createAccounts = Boolean(options.createAccounts);
    const updateExisting = Boolean(options.updateExisting);
-   const requestedStatus =
-      options.enrollmentStatus === 'APPROVED' ? 'APPROVED' : 'PENDING';
-   // Seul l'administrateur peut créer directement des inscriptions approuvées.
-   const enrollmentStatus =
-      requestedStatus === 'APPROVED' && actorRole === ROLES.ADMIN
-         ? 'APPROVED'
-         : 'PENDING';
+   // L'import est la seule porte d'entrée des élèves : chaque dossier créé est
+   // immédiatement actif afin d'alimenter les notes et les résultats.
+   const enrollmentStatus = 'APPROVED';
    const defaultPassword = clean(options.defaultPassword) || 'Changer1234';
 
    const [years, programs, classes, existingStudents, users, enrollmentCounts] =
@@ -244,6 +240,7 @@ export const importStudents = async (payload, actorId, actorRole) => {
          const studentFields = {
             firstName,
             lastName,
+            ina: upper(row.ina),
             dateOfBirth: dateOfBirth || null,
             placeOfBirth: clean(row.placeOfBirth),
             gender: gender || null,
@@ -265,11 +262,11 @@ export const importStudents = async (payload, actorId, actorRole) => {
          });
 
          if (existingEnrollment) {
-            warnings.push('Inscription déjà présente pour cette année.');
+            warnings.push('Dossier scolaire déjà présent pour cette année.');
          } else {
             const currentCount = classCounts.get(schoolClass._id.toString()) || 0;
             if (currentCount >= schoolClass.capacity) {
-               warnings.push("Capacité de la classe atteinte : inscription non créée.");
+               warnings.push('Capacité de la classe atteinte : dossier non créé.');
             } else {
                await Enrollment.create({
                   student: student._id,
@@ -283,9 +280,8 @@ export const importStudents = async (payload, actorId, actorRole) => {
                      observation: clean(row.observation),
                   },
                   submittedBy: actorId,
-                  ...(enrollmentStatus === 'APPROVED'
-                     ? { reviewedBy: actorId, reviewedAt: new Date() }
-                     : {}),
+                  reviewedBy: actorId,
+                  reviewedAt: new Date(),
                });
                classCounts.set(schoolClass._id.toString(), currentCount + 1);
                enrollmentsCreated += 1;
@@ -360,7 +356,6 @@ export const importStudents = async (payload, actorId, actorRole) => {
       accountsCreated,
       enrollmentsCreated,
       dryRun,
-      enrollmentStatus,
       results,
    };
 };

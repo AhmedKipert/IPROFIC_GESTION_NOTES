@@ -11,7 +11,6 @@ import academicYearRoutes from './routes/academic-year.routes.js';
 import programRoutes from './routes/program.routes.js';
 import classRoutes from './routes/class.routes.js';
 import studentRoutes from './routes/student.routes.js';
-import enrollmentRoutes from './routes/enrollment.routes.js';
 import importRoutes from './routes/import.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
@@ -91,7 +90,6 @@ app.use('/api/academic-years', academicYearRoutes);
 app.use('/api/programs', programRoutes);
 app.use('/api/classes', classRoutes);
 app.use('/api/students', studentRoutes);
-app.use('/api/enrollments', enrollmentRoutes);
 app.use('/api/import', importRoutes);
 
 /**

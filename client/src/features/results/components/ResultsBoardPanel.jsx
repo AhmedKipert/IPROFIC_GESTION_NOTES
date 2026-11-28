@@ -8,11 +8,12 @@ import {
    InputAdornment,
    TextField,
    Typography,
+   MenuItem
 } from '@mui/material';
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
-import { FileText, LockKeyhole, Printer, Search } from 'lucide-react';
+import { FileSpreadsheet, FileText, LockKeyhole, Printer, Search } from 'lucide-react';
 import { gradeStatusLabels } from '../../../shared/constants/labels.js';
 import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
@@ -22,6 +23,12 @@ import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
 import { compareResultsByClassAndMerit } from '../../../shared/utils/results.js';
 import { resultHasEnteredGrades } from '../../../shared/utils/results.js';
 import { formatScaledResult } from '../../../shared/utils/results.js';
+import {
+   getAppreciation,
+   getResultScore,
+   rankResults,
+} from '../../../shared/utils/results.js';
+import { downloadResultsWorkbook } from '../../../shared/utils/resultsExport.js';
 
 function ResultsBoardPanel({
    token,
@@ -31,7 +38,7 @@ function ResultsBoardPanel({
 }) {
    const [years, setYears] = useState(academicYears);
    const [classes, setClasses] = useState([]);
-   const [enrollments, setEnrollments] = useState([]);
+   const [studentRecords, setStudentRecords] = useState([]);
    const [results, setResults] = useState([]);
    const [selectedYearId, setSelectedYearId] = useState('');
    const [selectedClassId, setSelectedClassId] = useState('');
@@ -55,7 +62,7 @@ function ResultsBoardPanel({
             setSelectedYearId(activeYear._id);
          }
          setClasses([]);
-         setEnrollments([]);
+         setStudentRecords([]);
          setLoading(false);
          return () => {
             active = false;
@@ -64,13 +71,13 @@ function ResultsBoardPanel({
       Promise.all([
          apiRequest('/academic-years', { token }),
          apiRequest('/classes', { token }),
-         apiRequest('/enrollments?status=APPROVED', { token }),
+         apiRequest('/students/roster', { token }),
       ])
-         .then(([yearData, classData, enrollmentData]) => {
+         .then(([yearData, classData, recordData]) => {
             if (!active) return;
             setYears(yearData);
             setClasses(classData);
-            setEnrollments(enrollmentData);
+            setStudentRecords(recordData);
             if (yearData.length && !selectedYearId) {
                const activeYear =
                   yearData.find((year) => year.status === 'ACTIVE') ||
@@ -100,18 +107,18 @@ function ResultsBoardPanel({
       return null;
    }, [assignments, role]);
 
-   const visibleEnrollments = useMemo(() => {
-      return enrollments.filter((enrollment) => {
-         const classId = enrollment.class?._id;
-         if (enrollment.status !== 'APPROVED') return false;
-         if (selectedYearId && enrollment.academicYear?._id !== selectedYearId)
+   const visibleStudentRecords = useMemo(() => {
+      return studentRecords.filter((record) => {
+         const classId = record.class?._id;
+         if (record.status !== 'APPROVED') return false;
+         if (selectedYearId && record.academicYear?._id !== selectedYearId)
             return false;
          if (selectedClassId && classId !== selectedClassId) return false;
          if (allowedClassIds && (!classId || !allowedClassIds.has(classId)))
             return false;
          return true;
       });
-   }, [allowedClassIds, enrollments, selectedClassId, selectedYearId]);
+   }, [allowedClassIds, studentRecords, selectedClassId, selectedYearId]);
 
    useEffect(() => {
       if (role === 'ENSEIGNANT') {
@@ -148,7 +155,7 @@ function ResultsBoardPanel({
             active = false;
          };
       }
-      if (!visibleEnrollments.length) {
+      if (!visibleStudentRecords.length) {
          setResults([]);
          setLoading(false);
          return undefined;
@@ -156,8 +163,8 @@ function ResultsBoardPanel({
       let active = true;
       setLoading(true);
       Promise.all(
-         visibleEnrollments.map((enrollment) =>
-            apiRequest(`/results/enrollments/${enrollment._id}`, { token })
+         visibleStudentRecords.map((record) =>
+            apiRequest(`/results/students/${record._id}`, { token })
          )
       )
          .then((items) => {
@@ -176,7 +183,7 @@ function ResultsBoardPanel({
       return () => {
          active = false;
       };
-   }, [refreshKey, role, selectedYearId, token, visibleEnrollments]);
+   }, [refreshKey, role, selectedYearId, token, visibleStudentRecords]);
 
    const availableClasses = useMemo(() => {
       if (role === 'ENSEIGNANT') {
@@ -211,21 +218,23 @@ function ResultsBoardPanel({
    const scopedResults = results.filter(
       (result) => !selectedClassId || result.class?._id === selectedClassId
    );
-   const rankedResults = scopedResults
-      .filter(
+   const rankedResults = rankResults(
+      scopedResults.filter(
          (result) =>
             moduleFilter === 'ALL' ||
             Number.isFinite(result.modules?.[moduleFilter])
       )
-      .sort((first, second) =>
-         compareResultsByClassAndMerit(first, second, moduleFilter)
-      );
+   );
    const normalizedStudentSearch = studentSearch.trim().toLocaleLowerCase('fr');
    const displayedResults = rankedResults.filter((result) =>
-      `${result.student?.matricule || ''} ${result.student?.firstName || ''} ${result.student?.lastName || ''}`
+      `${result.student?.matricule || ''} ${result.student?.ina || ''} ${result.student?.firstName || ''} ${result.student?.lastName || ''}`
          .toLocaleLowerCase('fr')
          .includes(normalizedStudentSearch)
    );
+   const ranksByRecord = new Map(
+      rankedResults.map((result) => [String(result.enrollment), result.rank])
+   );
+   const primaryResult = displayedResults[0] || null;
    const modulePrintRows =
       moduleFilter === 'ALL'
          ? []
@@ -238,20 +247,18 @@ function ResultsBoardPanel({
                  ),
               }))
            );
-   const ranksByEnrollment = new Map();
-   const classRanks = new Map();
-   rankedResults.forEach((result) => {
-      const classId = result.class?._id || 'unknown';
-      const rank = (classRanks.get(classId) || 0) + 1;
-      classRanks.set(classId, rank);
-      ranksByEnrollment.set(String(result.enrollment), rank);
-   });
-
    const printResults = () => {
       const cleanup = () => document.body.classList.remove('print-bulletin');
       document.body.classList.add('print-bulletin');
       window.addEventListener('afterprint', cleanup, { once: true });
       window.print();
+   };
+
+   const exportOfficialResults = () => {
+      downloadResultsWorkbook(displayedResults, {
+         academicYearLabel:
+            years.find((year) => year._id === selectedYearId)?.label || '',
+      });
    };
 
    const finalizeSelectedResults = async () => {
@@ -415,8 +422,8 @@ function ResultsBoardPanel({
                   </Typography>
                   <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                      {role === 'ENSEIGNANT'
-                        ? 'Ordre de mérite calculé séparément pour chaque classe.'
-                        : 'Ordre de mérite établi sur la moyenne générale finale, par classe.'}
+                        ? 'Ordre de mérite calculé par filière et niveau.'
+                        : 'Ordre de mérite établi sur la moyenne annuelle, par filière et niveau.'}
                   </Typography>
                </Box>
                <Box className="table-actions">
@@ -436,6 +443,13 @@ function ResultsBoardPanel({
                         {isFinalizing ? 'Finalisation…' : 'Rendre définitifs'}
                      </Button>
                   )}
+                  <Button
+                     variant="outlined"
+                     startIcon={<FileSpreadsheet size={17} />}
+                     onClick={exportOfficialResults}
+                     disabled={!displayedResults.length}>
+                     Exporter (modèle officiel)
+                  </Button>
                   <Button
                      variant="contained"
                      startIcon={<Printer size={17} />}
@@ -483,36 +497,39 @@ function ResultsBoardPanel({
                      <thead>
                         <tr>
                            <th>Rang</th>
-                           <th>Matricule</th>
+                           <th>N°</th>
+                           <th>INA</th>
                            <th>Élève</th>
                            <th>Classe</th>
-                           <th>Moyenne</th>
-                           {moduleFilter === 'ALL' && (
+                           <th>M. annuelle</th>
+                           {moduleFilter === 'ALL' ? (
                               <>
                                  <th>Module 1</th>
                                  <th>Module 2</th>
                               </>
-                           )}{' '}
-                           {moduleFilter !== 'ALL' && (
+                           ) : (
                               <th>Module sélectionné</th>
                            )}
-                           <th>Décision</th>
+                           <th>Appréciation</th>
                            <th>Statut</th>
                            <th>Détail</th>
                         </tr>
                      </thead>
                      <tbody>
-                        {resultsPagination.pageItems.map((result) => (
+                        {resultsPagination.pageItems.map((result, index) => (
                            <tr key={result.enrollment}>
                               <td>
-                                 {ranksByEnrollment.get(
+                                 {ranksByRecord.get(
                                     String(result.enrollment)
-                                 )}
+                                 ) ?? '—'}
                               </td>
-                              <td>{result.student?.matricule || '—'}</td>
+                              <td>{index + 1}</td>
+                              <td>{result.student?.ina || '—'}</td>
                               <td>
                                  {result.student?.firstName}{' '}
                                  {result.student?.lastName}
+                                 <br />
+                                 <small>{result.student?.matricule || '—'}</small>
                               </td>
                               <td>
                                  {result.class?.name || '—'} ·{' '}
@@ -520,7 +537,7 @@ function ResultsBoardPanel({
                               </td>
                               <td>
                                  {formatScaledResult(
-                                    result.average,
+                                    getResultScore(result),
                                     result.scale
                                  )}
                               </td>
@@ -545,7 +562,18 @@ function ResultsBoardPanel({
                                     )}
                                  </td>
                               )}
-                              <td>{result.decision || '—'}</td>
+                              <td>
+                                 <Chip
+                                    size="small"
+                                    label={getAppreciation(result)}
+                                    color={
+                                       getAppreciation(result) === 'Admis'
+                                          ? 'success'
+                                          : 'warning'
+                                    }
+                                    variant="outlined"
+                                 />
+                              </td>
                               <td>
                                  <Chip
                                     size="small"
@@ -598,12 +626,16 @@ function ResultsBoardPanel({
                         value: selectedResult.student?.matricule || '—',
                      },
                      {
-                        label: 'MOYENNE GÉNÉRALE',
-                        value: formatScaledResult(selectedResult.average, selectedResult.scale),
+                        label: 'INA',
+                        value: selectedResult.student?.ina || '—',
                      },
                      {
-                        label: 'DÉCISION',
-                        value: selectedResult.decision || 'En attente',
+                        label: 'MOYENNE ANNUELLE',
+                        value: formatScaledResult(getResultScore(selectedResult), selectedResult.scale),
+                     },
+                     {
+                        label: 'APPRÉCIATION',
+                        value: getAppreciation(selectedResult),
                      },
                   ].map((item) => (
                      <Box
@@ -691,71 +723,74 @@ function ResultsBoardPanel({
                <UniversityLogo className="print-logo" />
                <p className="print-institution">IPROFIC Nelson Mandela</p>
             </div>
+            <p className="official-line">REPUBLIQUE DE GUINEE</p>
+            <p className="official-line">TRAVAIL-JUSTICE-SOLIDARITE</p>
+            <p className="official-line official-ministry">
+               MINISTERE DE L'ENSEIGNEMENT TECHNIQUE DE LA FORMATION
+               PROFESSIONELLE ET DE L'EMPLOI
+            </p>
             <p className="eyebrow">
-               {years.find((year) => year._id === selectedYearId)?.label ||
-                  'ANNÉE SCOLAIRE'}
-               {' · '}
-               {availableClasses.find(
-                  (schoolClass) => schoolClass._id === selectedClassId
-               )?.name || 'Toutes les classes'}
+               SERVICE EXAMEN CONCOURS ET EVALUATIONS DU COMPLEXE
             </p>
             <h2>
-               {moduleFilter === 'ALL'
-                  ? 'Classement général'
-                  : `Résultats détaillés · ${moduleFilter === 'MODULE_1' ? 'Module 1' : 'Module 2'}`}
+               RESULTATS DE FIN D'ANNEE (
+               {years.find((year) => year._id === selectedYearId)?.label ||
+                  'ANNEE SCOLAIRE'}
+               )
             </h2>
+            <p className="official-line">
+               FILIERE :{' '}
+               {(primaryResult?.program?.name || 'FILIERE').toUpperCase()} —
+               NIVEAU : {primaryResult?.class?.level || 'NIVEAU'}
+            </p>
             {moduleFilter === 'ALL' ? (
-               <div className="table-wrap">
+               <div className="table-wrap official-results-table">
                   <table>
                      <thead>
                         <tr>
-                           <th>Rang</th>
-                           <th>Matricule</th>
-                           <th>Élève</th>
-                           <th>Classe</th>
-                           <th>Moyenne générale</th>
-                           <th>Module 1</th>
-                           <th>Module 2</th>
-                           <th>Statut</th>
+                           <th>N°</th>
+                           <th>INA</th>
+                           <th>PRENOMS</th>
+                           <th>NOMS</th>
+                           <th>MOY. 1ER MOD</th>
+                           <th>MOY. 2E MOD</th>
+                           <th>M. ANNUELLE</th>
+                           <th>RANG</th>
+                           <th>APPRECIATION</th>
                         </tr>
                      </thead>
                      <tbody>
-                        {displayedResults.map((result) => (
+                        {displayedResults.map((result, index) => (
                            <tr key={result.enrollment}>
+                              <td>{index + 1}</td>
+                              <td>{result.student?.ina || '—'}</td>
+                              <td>{result.student?.firstName || '—'}</td>
+                              <td>{result.student?.lastName || '—'}</td>
                               <td>
-                                 {ranksByEnrollment.get(
+                                 {Number.isFinite(result.modules?.MODULE_1)
+                                    ? result.modules.MODULE_1.toFixed(2)
+                                    : '—'}
+                              </td>
+                              <td>
+                                 {Number.isFinite(result.modules?.MODULE_2)
+                                    ? result.modules.MODULE_2.toFixed(2)
+                                    : '—'}
+                              </td>
+                              <td>
+                                 {Number.isFinite(getResultScore(result))
+                                    ? getResultScore(result).toFixed(2)
+                                    : '—'}
+                              </td>
+                              <td>
+                                 {ranksByRecord.get(
                                     String(result.enrollment)
-                                 )}
+                                 ) ?? '—'}
+                                 {' '}
+                                 {ranksByRecord.get(String(result.enrollment)) === 1
+                                    ? 'er/ère'
+                                    : 'ème'}
                               </td>
-                              <td>{result.student?.matricule || '—'}</td>
-                              <td>
-                                 {result.student?.firstName}{' '}
-                                 {result.student?.lastName}
-                              </td>
-                              <td>{result.class?.name || '—'}</td>
-                              <td>
-                                 {formatScaledResult(
-                                    result.average,
-                                    result.scale
-                                 )}
-                              </td>
-                              <td>
-                                 {formatScaledResult(
-                                    result.modules?.MODULE_1,
-                                    result.scale
-                                 )}
-                              </td>
-                              <td>
-                                 {formatScaledResult(
-                                    result.modules?.MODULE_2,
-                                    result.scale
-                                 )}
-                              </td>
-                              <td>
-                                 {result.status === 'FINAL'
-                                    ? 'Définitif'
-                                    : 'Provisoire'}
-                              </td>
+                              <td>{getAppreciation(result)}</td>
                            </tr>
                         ))}
                      </tbody>
@@ -765,7 +800,7 @@ function ResultsBoardPanel({
                <>
                   <p>
                      Les moyennes du module sont affichées sur le barème global
-                     propre à chaque inscription.
+                     propre à chaque dossier scolaire.
                   </p>
                   <div className="table-wrap">
                      <table>
@@ -790,7 +825,7 @@ function ResultsBoardPanel({
                                  <tr
                                     key={`${result.enrollment}-${subject.subject?._id || subject.subject}`}>
                                     <td>
-                                       {ranksByEnrollment.get(
+                                       {ranksByRecord.get(
                                           String(result.enrollment)
                                        )}
                                     </td>
@@ -840,6 +875,13 @@ function ResultsBoardPanel({
                   </div>
                </>
             )}
+            <p className="official-date">
+               Conakry, le ………/………./{new Date().getFullYear()}
+            </p>
+            <div className="official-signatures">
+               <span>Le Directeur des Etudes</span>
+               <span>Le Directeur du SEC</span>
+            </div>
          </section>
       </Box>
    );

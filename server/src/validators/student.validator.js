@@ -8,6 +8,12 @@ export const createStudentValidator = [
       .isLength({ min: 3, max: 30 })
       .withMessage('Le matricule doit contenir entre 3 et 30 caractères.'),
 
+   body('ina')
+      .optional({ nullable: true, checkFalsy: true })
+      .trim()
+      .isLength({ max: 50 })
+      .withMessage("L'INA ne peut pas dépasser 50 caractères."),
+
    body('firstName')
       .trim()
       .notEmpty()

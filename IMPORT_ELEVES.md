@@ -3,7 +3,10 @@
 ## Accès
 
 Direction de la scolarité ou administrateur général :
-**Scolarité → Importer un fichier Excel**.
+**Scolarité → Classes et élèves → Importer des élèves**.
+
+C'est le seul parcours d'ajout d'élèves : la création manuelle et la validation
+de dossier ont été retirées de l'interface et de l'API.
 
 ## Principe
 
@@ -14,15 +17,20 @@ L'import se fait en 4 étapes dans une seule fenêtre :
 2. **Correspondance des colonnes** — détection automatique des en-têtes français/anglais,
    corrigeable manuellement via une liste déroulante pour chaque champ.
 3. **Options** — valeurs par défaut (année, filière, classe), mot de passe initial,
-   création des comptes, mise à jour des élèves existants, statut d'inscription (admin).
+   création des comptes et mise à jour des élèves existants.
 4. **Vérification puis import** — bouton « Vérifier le fichier » (simulation sans écriture),
    puis « Importer N élève(s) ».
+
+Chaque ligne importée crée directement un **dossier scolaire actif** dans la classe
+cible. L'élève est immédiatement disponible pour les notes, les résultats et les
+bulletins.
 
 ## Colonnes reconnues
 
 | Champ | En-têtes acceptés (exemples) | Obligatoire |
 |---|---|---|
 | Matricule | Matricule, Matricule élève, INE | oui |
+| INA | INA, Identifiant national, Identifiant nationale, ID national apprenant | non |
 | Prénom | Prénom, Prenom, First name | oui |
 | Nom | Nom, Nom de famille, Last name | oui |
 | Email | Email, E-mail, Mail, Courriel | si création de comptes |
@@ -33,10 +41,17 @@ L'import se fait en 4 étapes dans une seule fenêtre :
 | Année scolaire | Année scolaire, Année, Year | non (sinon valeur par défaut) |
 | Filière | Filière, Programme, Section | non (sinon valeur par défaut) |
 | Classe | Classe, Class | non (sinon valeur par défaut) |
-| Numéro d'inscription | Numéro inscription | non |
-| Date d'inscription | Date inscription | non |
+| Numéro de dossier | Numéro de dossier, Numéro inscription | non |
+| Date d'ouverture du dossier | Date dossier, Date inscription | non |
 | Observation | Observation, Remarque | non |
 | Mot de passe initial | Mot de passe, Password | non |
+
+L'**INA** est l'identifiant national de l'apprenant : il alimente les tableaux de
+résultats et les attestations. S'il est absent du fichier, l'élève est quand même
+importé et la mention « INA non renseigné » apparaît dans les documents.
+
+Les anciens en-têtes « Numéro inscription » et « Date inscription » restent
+reconnus pour ne pas casser les fichiers déjà préparés.
 
 Dates acceptées : `AAAA-MM-JJ` ou `JJ/MM/AAAA`.
 
@@ -45,18 +60,16 @@ tant que la correspondance est renseignée dans l'interface.
 
 ## Règles métier
 
-- **Une ligne = un élève**, avec son inscription et, optionnellement, son compte de connexion.
+- **Une ligne = un élève**, avec son dossier scolaire actif et, optionnellement, son compte de connexion.
 - **Traitement ligne par ligne** : une ligne en erreur n'empêche pas les autres.
 - **Doublons** : matricule ou email en double dans le fichier → ligne rejetée.
 - **Mise à jour** : si « Mettre à jour les élèves existants » est actif, un matricule
-  connu met à jour la fiche au lieu d'échouer ; l'inscription existante n'est pas dupliquée.
-- **Capacité** : si la classe est pleine, l'élève est créé mais l'inscription est ignorée,
+  connu met à jour la fiche au lieu d'échouer ; le dossier existant n'est pas dupliqué.
+- **Capacité** : si la classe est pleine, l'élève est créé mais le dossier est ignoré,
   avec un avertissement dans le rapport.
 - **Comptes** : créés avec le rôle `ELEVE` et `mustChangePassword = true`.
   L'élève doit choisir son mot de passe à la première connexion.
   Mot de passe par défaut : `Changer1234` (modifiable dans l'interface).
-- **Statut** : les inscriptions sont créées « En attente ». Un administrateur peut
-  demander des inscriptions « Approuvées » ; ce choix est ignoré pour la scolarité.
 - **Audit** : chaque import réel écrit une entrée `STUDENTS_IMPORTED` dans le journal.
 
 ## Simulation et rapport
@@ -64,7 +77,7 @@ tant que la correspondance est renseignée dans l'interface.
 La vérification préalable (`dryRun`) valide toutes les lignes sans rien écrire.
 Le rapport affiche :
 
-- nombre de lignes, créations, mises à jour, échecs, comptes et inscriptions créés ;
+- nombre de lignes, créations, mises à jour, échecs, comptes et dossiers créés ;
 - le détail ligne par ligne (statut, message d'erreur, avertissements) ;
 - un bouton **Télécharger le rapport** (CSV, séparateur `;`, BOM UTF-8 pour Excel).
 
@@ -78,9 +91,13 @@ Rôles autorisés : ADMIN, DIRECTEUR_SCOLARITE
 
 Corps : `{ "rows": [ ... ], "options": { "academicYear": "...", "program": "...",
 "className": "...", "createAccounts": true, "updateExisting": true,
-"enrollmentStatus": "PENDING", "defaultPassword": "Changer1234", "dryRun": false } }`
+"defaultPassword": "Changer1234", "dryRun": false } }`
 
 Réponse : `{ success, message, data: { total, created, updated, failed,
 accountsCreated, enrollmentsCreated, dryRun, results: [ ... ] } }`
+
+> Le champ technique `enrollmentsCreated` correspond au nombre de dossiers
+> scolaires actifs créés. L'interface l'affiche sous le libellé « dossier(s)
+> scolaire(s) créé(s) ».
 
 Limite : 1 à 1000 lignes par import (corps JSON accepté jusqu'à 2 Mo).

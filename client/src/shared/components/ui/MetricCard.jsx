@@ -17,9 +17,6 @@ function MetricCard({ label, value, icon, onClick }) {
          </div>
          <p>{label}</p>
          <strong>{value ?? '—'}</strong>
-         {onClick && (
-            <span className="metric-card-hint">Ouvrir la rubrique</span>
-         )}
       </>
    );
 

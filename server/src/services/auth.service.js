@@ -1,7 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
 import User from '../models/User.js';
-import Student from '../models/Student.js';
-import Enrollment from '../models/Enrollment.js';
 import { ROLES } from '../constants/roles.js';
 import AppError from '../utils/AppError.js';
 import { generateToken } from '../utils/jwt.js';
@@ -128,85 +126,4 @@ export const resetPassword = async ({ token, newPassword }) => {
    user.passwordResetExpiresAt = undefined;
    user.passwordResetRequestedAt = undefined;
    await user.save();
-};
-
-export const registerStudent = async ({ matricule, email, password }) => {
-   const registrationError = () => new AppError(
-      'Impossible de créer le compte. Vérifiez le matricule et l’adresse email, ou contactez la scolarité.',
-      400
-   );
-   // 1. Rechercher l'élève avec son matricule
-   const student = await Student.findOne({
-      matricule: matricule.toUpperCase(),
-   });
-
-   if (!student) {
-      throw registrationError();
-   }
-
-   if (!student.email || student.email.toLowerCase() !== email.toLowerCase()) {
-      throw registrationError();
-   }
-
-   // 2. Vérifier si un compte existe déjà
-   if (student.user) {
-      throw registrationError();
-   }
-
-   // 3. Vérifier qu'il existe une inscription APPROVED
-   const approvedEnrollment = await Enrollment.findOne({
-      student: student._id,
-      status: 'APPROVED',
-   });
-
-   if (!approvedEnrollment) {
-      throw registrationError();
-   }
-
-   // 4. Vérifier que l'email n'est pas déjà utilisé
-   const existingUser = await User.findOne({
-      email: email.toLowerCase(),
-   });
-
-   if (existingUser) {
-      throw registrationError();
-   }
-
-   // 5. Créer le compte
-   const user = await User.create({
-      firstName: student.firstName,
-      lastName: student.lastName,
-      email: email.toLowerCase(),
-      password,
-      role: ROLES.ELEVE,
-      status: USER_STATUS.ACTIVE,
-      mustChangePassword: false,
-   });
-
-   // 6. Relier le compte à l'élève
-   let linkedStudent;
-   try {
-      linkedStudent = await Student.findOneAndUpdate(
-         { _id: student._id, user: null },
-         { $set: { user: user._id } },
-         { new: true, runValidators: true }
-      );
-   } catch (error) {
-      await User.deleteOne({ _id: user._id });
-      throw error;
-   }
-
-   if (!linkedStudent) {
-      await User.deleteOne({ _id: user._id });
-      throw registrationError();
-   }
-
-   // 7. Générer directement le token
-   const token = generateToken(user);
-
-   return {
-      token,
-      user,
-      student: linkedStudent,
-   };
 };

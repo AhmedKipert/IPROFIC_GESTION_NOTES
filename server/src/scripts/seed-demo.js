@@ -3,7 +3,7 @@
  *
  * Crée des comptes pour chaque rôle et un jeu de données fictives complet
  * (années, filières, classes, matières, affectations, évaluations, notes,
- * élèves, inscriptions, résultats, demandes de correction, journal d'audit)
+ * élèves, dossiers scolaires, résultats, demandes de correction, journal d'audit)
  * afin de pouvoir parcourir toute l'application.
  *
  * Deux années sont alimentées :
@@ -129,7 +129,7 @@ const buildConfigPlan = (gi, sg) => [
    },
 ];
 
-/** Élèves : classe d'affectation (année active) + état d'inscription. */
+/** Élèves : classe d'affectation pour l'année active. */
 const STUDENT_BLUEPRINT = [
    { first: 'Mamadou', last: 'Diallo', gender: 'M', className: 'GI-L1-A' },
    { first: 'Fatoumata', last: 'Bah', gender: 'F', className: 'GI-L1-A' },
@@ -157,12 +157,10 @@ const STUDENT_BLUEPRINT = [
    { first: 'Ansoumane', last: 'Kourouma', gender: 'M', className: 'SG-L2-A' },
    { first: 'Sayon', last: 'Mara', gender: 'F', className: 'SG-L2-A' },
    { first: 'Fodé', last: 'Bangoura', gender: 'M', className: 'SG-L2-A' },
-   // Inscriptions en attente de validation par l'administrateur.
-   { first: 'Sekouba', last: 'Camara', gender: 'M', className: 'GI-L1-A', status: 'PENDING' },
-   { first: 'Binta', last: 'Diallo', gender: 'F', className: 'GI-L1-A', status: 'PENDING' },
-   { first: 'Fanta', last: 'Cissé', gender: 'F', className: 'SG-L1-A', status: 'PENDING' },
-   // Inscription rejetée (dossier incomplet).
-   { first: 'Mamadou Saliou', last: 'Bah', gender: 'M', className: 'SG-L2-A', status: 'REJECTED' },
+      { first: 'Sekouba', last: 'Camara', gender: 'M', className: 'GI-L1-A' },
+   { first: 'Binta', last: 'Diallo', gender: 'F', className: 'GI-L1-A' },
+   { first: 'Fanta', last: 'Cissé', gender: 'F', className: 'SG-L1-A' },
+      { first: 'Mamadou Saliou', last: 'Bah', gender: 'M', className: 'SG-L2-A' },
 ];
 
 /**
@@ -507,7 +505,7 @@ const run = async () => {
          startDate: new Date('2026-10-01'),
          endDate: new Date('2027-07-31'),
       },
-      { label: '2027-2028', status: 'PENDING' },
+      { label: '2027-2028' },
    ]);
 
    // --- 5. Filières ---------------------------------------------------------
@@ -599,12 +597,12 @@ const run = async () => {
       }))
    );
 
-   // --- Inscriptions (année active) ----------------------------------------
+   // --- Dossiers scolaires de l'année active -------------------------------
    const enrollments = await Enrollment.insertMany(
       students.map((student, index) => {
          const item = STUDENT_BLUEPRINT[index];
          const schoolClass = classByName[item.className];
-         const status = item.status || 'APPROVED';
+         const status = 'APPROVED';
          return {
             student: student._id,
             academicYear: activeYear._id,
@@ -614,15 +612,12 @@ const run = async () => {
             administrativeInfo: {
                registrationDate: new Date('2026-09-15'),
                registrationNumber: `INS-26-${String(index + 1).padStart(3, '0')}`,
-               observation: status === 'REJECTED' ? 'Acte de naissance manquant.' : '',
+               observation: '',
             },
             submittedBy: scolarite._id,
-            reviewedBy: status === 'PENDING' ? null : admin._id,
-            reviewedAt: status === 'PENDING' ? null : new Date('2026-09-20'),
-            rejectionReason:
-               status === 'REJECTED'
-                  ? 'Dossier incomplet : acte de naissance manquant.'
-                  : '',
+            reviewedBy: admin._id,
+            reviewedAt: new Date('2026-09-20'),
+            rejectionReason: '',
          };
       })
    );
@@ -798,20 +793,6 @@ const run = async () => {
          newValue: { name: 'Bases de données — Module 1' },
       },
       {
-         actor: scolarite._id,
-         action: 'ENROLLMENT_SUBMITTED',
-         entityType: 'Enrollment',
-         entityId: enrollments[0]._id,
-         newValue: { status: 'PENDING' },
-      },
-      {
-         actor: admin._id,
-         action: 'ENROLLMENT_APPROVED',
-         entityType: 'Enrollment',
-         entityId: enrollments[0]._id,
-         newValue: { status: 'APPROVED' },
-      },
-      {
          actor: etudes._id,
          action: 'GRADE_VALIDATED',
          entityType: 'Grade',
@@ -833,7 +814,7 @@ const run = async () => {
       Affectations: await TeachingAssignment.countDocuments(),
       Évaluations: await Evaluation.countDocuments(),
       Élèves: await Student.countDocuments(),
-      Inscriptions: await Enrollment.countDocuments(),
+      'Dossiers scolaires': await Enrollment.countDocuments(),
       Notes: await Grade.countDocuments(),
       'Comptes utilisateurs': await User.countDocuments(),
    };
@@ -853,7 +834,7 @@ const run = async () => {
    console.log('  ENSEIGNANT .............. kadiatou.soumah@iprof.gn   (Économie, Comptabilité)');
    console.log('  ÉLÈVE (historique 2 ans)  mohamedlamine.fofana@iprof.gn (GI-L3-A)');
    console.log('  ÉLÈVE (historique 2 ans)  mmah.bangoura@iprof.gn        (SG-L2-A)');
-   console.log('  ÉLÈVE (inscription en attente) . binta.diallo@iprof.gn   (GI-L1-A)');
+   console.log('  ÉLÈVE ......................... binta.diallo@iprof.gn   (GI-L1-A)');
    console.log('\n  (Les emails des élèves suivent le format prenom.nom@iprof.gn.)');
    console.log('\nSeed terminé avec succès.\n');
 };

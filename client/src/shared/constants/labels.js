@@ -6,12 +6,6 @@ const USER_STATUS_LABELS = {
    DISABLED: 'Désactivé',
 };
 
-const ENROLLMENT_STATUS_LABELS = {
-   PENDING: 'En attente',
-   APPROVED: 'Approuvée',
-   REJECTED: 'Rejetée · à corriger',
-};
-
 const ACADEMIC_YEAR_STATUS_LABELS = {
    PENDING: 'À venir',
    ACTIVE: 'En cours',
@@ -33,10 +27,10 @@ const AUDIT_ACTION_LABELS = {
    USER_STATUS_CHANGED: 'Statut du compte modifié',
    STUDENT_CREATED: 'Élève enregistré',
    STUDENT_DELETED: 'Dossier élève supprimé',
-   ENROLLMENT_CREATED: 'Inscription créée',
-   ENROLLMENT_APPROVED: 'Inscription approuvée',
-   ENROLLMENT_REJECTED: 'Inscription rejetée',
-   ENROLLMENT_RESUBMITTED: 'Inscription renvoyée',
+   ENROLLMENT_CREATED: 'Dossier scolaire créé',
+   ENROLLMENT_APPROVED: 'Dossier scolaire activé',
+   ENROLLMENT_REJECTED: 'Dossier scolaire rejeté',
+   ENROLLMENT_RESUBMITTED: 'Dossier scolaire renvoyé',
    ACADEMIC_YEAR_CREATED: 'Année scolaire créée',
    ACADEMIC_YEAR_STATUS_CHANGED: 'Statut de l’année modifié',
    PROGRAM_CREATED: 'Programme créé',
@@ -65,7 +59,7 @@ const AUDIT_ACTION_LABELS = {
 const AUDIT_ENTITY_LABELS = {
    User: 'Compte utilisateur',
    Student: 'Élève',
-   Enrollment: 'Inscription',
+   Enrollment: 'Dossier scolaire',
    AcademicYear: 'Année scolaire',
    Program: 'Programme',
    Class: 'Classe',
@@ -79,4 +73,4 @@ const AUDIT_ENTITY_LABELS = {
 
 const gradeStatusLabels = GRADE_STATUS_LABELS;
 
-export { USER_STATUS_LABELS, ENROLLMENT_STATUS_LABELS, ACADEMIC_YEAR_STATUS_LABELS, GRADE_STATUS_LABELS, AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS, gradeStatusLabels };
+export { USER_STATUS_LABELS, ACADEMIC_YEAR_STATUS_LABELS, GRADE_STATUS_LABELS, AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS, gradeStatusLabels };

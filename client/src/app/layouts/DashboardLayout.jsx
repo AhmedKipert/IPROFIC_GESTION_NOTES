@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
    AppBar,
@@ -8,18 +8,25 @@ import {
    Divider,
    Drawer,
    IconButton,
+   InputBase,
    List,
    ListItemButton,
    ListItemIcon,
    ListItemText,
-   TextField,
    Toolbar,
    Tooltip,
    Typography,
    useMediaQuery,
    useTheme,
 } from '@mui/material';
-import { LogOut, Menu as MenuIcon, Search, X } from 'lucide-react';
+import {
+   LogOut,
+   Menu as MenuIcon,
+   PanelLeftClose,
+   PanelLeftOpen,
+   Search,
+   X,
+} from 'lucide-react';
 import { apiRequest } from '../../api.js';
 import { ROLE_LABELS } from '../../shared/constants/roles.js';
 import {
@@ -29,8 +36,20 @@ import {
    ROUTE_PANELS,
 } from '../../shared/constants/navigation.js';
 import { UniversityLogo } from '../../shared/components/ui/UniversityLogo.jsx';
+import brandBanner from '../../IPROFIC_LOGO.jpg';
 
-const DRAWER_WIDTH = 268;
+const EXPANDED_DRAWER_WIDTH = 268;
+const COLLAPSED_DRAWER_WIDTH = 80;
+
+const getDrawerPaperSx = (width) => ({
+   width,
+   boxSizing: 'border-box',
+   border: 0,
+   borderRadius: 0,
+   background: 'linear-gradient(165deg, #103a43, #15574f 70%, #1d6a5c)',
+   overflowX: 'hidden',
+   transition: 'width .2s ease',
+});
 
 /** Shell moderne : navigation latérale MUI, en-tête vitré et zone de contenu. */
 export function DashboardLayout({ user, dashboard, token, onLogout }) {
@@ -40,6 +59,13 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
    const isDesktop = useMediaQuery(theme.breakpoints.up('lg'));
 
    const [mobileOpen, setMobileOpen] = useState(false);
+   const [collapsed, setCollapsed] = useState(() => {
+      try {
+         return localStorage.getItem('sidebar-collapsed') === 'true';
+      } catch {
+         return false;
+      }
+   });
    const [navigationQuery, setNavigationQuery] = useState('');
    const [overviewData, setOverviewData] = useState(dashboard);
    const [selectedYearId, setSelectedYearId] = useState(
@@ -48,6 +74,18 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
    const [loadingYear, setLoadingYear] = useState(false);
    const [yearError, setYearError] = useState('');
 
+   useEffect(() => {
+      try {
+         localStorage.setItem('sidebar-collapsed', String(collapsed));
+      } catch {
+         // Le mode réduit reste valable pour la session si le stockage est indisponible.
+      }
+   }, [collapsed]);
+
+   const isCompact = isDesktop && collapsed;
+   const drawerWidth = isCompact
+      ? COLLAPSED_DRAWER_WIDTH
+      : EXPANDED_DRAWER_WIDTH;
    const activePanel = ROUTE_PANELS[location.pathname] || 'overview';
    const roleLabel = ROLE_LABELS[user.role] || user.role;
    const activeNavigationItem = findNavigationItem(activePanel);
@@ -117,65 +155,112 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
 
    const drawerContent = (
       <Box className="flex h-full flex-col">
-         <Box className="flex items-center gap-3 px-6 py-6">
-            <UniversityLogo className="small-mark" />
-            <Box>
-               <Typography sx={{ fontWeight: 800, letterSpacing: '.04em' }}>
-                  IPROFIC
-               </Typography>
-               <Typography variant="caption" sx={{ color: '#9fc4bc' }}>
-                  Nelson Mandela
-               </Typography>
+         {isCompact ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', px: 2, py: 2 }}>
+               <UniversityLogo className="small-mark" />
             </Box>
-            {!isDesktop && (
-               <IconButton
-                  className="ml-auto"
-                  aria-label="Fermer le menu"
-                  onClick={closeMobile}
-                  sx={{ color: '#fff' }}>
-                  <X size={18} />
-               </IconButton>
-            )}
-         </Box>
+         ) : (
+            <Box sx={{ px: 2, pt: 1.5 }}>
+               <Box
+                  sx={{
+                     position: 'relative',
+                     p: 1,
+                     borderRadius: '14px',
+                     bgcolor: 'rgba(255,255,255,.96)',
+                     boxShadow: '0 14px 30px -20px rgba(3, 24, 20, .95)',
+                  }}>
+                  <Box
+                     component="img"
+                     src={brandBanner}
+                     alt="IPROFIC Nelson Mandela"
+                     sx={{
+                        display: 'block',
+                        width: '100%',
+                        height: 64,
+                        objectFit: 'contain',
+                     }}
+                  />
+                  {!isDesktop && (
+                     <IconButton
+                        aria-label="Fermer le menu"
+                        onClick={closeMobile}
+                        sx={{
+                           position: 'absolute',
+                           top: 10,
+                           right: 10,
+                           color: '#15574f',
+                           bgcolor: 'rgba(255,255,255,.78)',
+                           '&:hover': { bgcolor: '#e7f4ef' },
+                        }}>
+                        <X size={18} />
+                     </IconButton>
+                  )}
+               </Box>
+            </Box>
+         )}
 
          <Divider sx={{ borderColor: 'rgba(255,255,255,.14)' }} />
 
-         <Box className="px-4 pt-4">
-            <TextField
-               size="small"
-               fullWidth
-               value={navigationQuery}
-               onChange={(event) => setNavigationQuery(event.target.value)}
-               placeholder="Rechercher une rubrique…"
-               inputProps={{ 'aria-label': 'Rechercher une rubrique' }}
-               InputProps={{ startAdornment: <Search size={16} /> }}
-               sx={{
-                  bgcolor: 'rgba(255,255,255,.07)',
-                  borderRadius: 2,
-                  '& .MuiOutlinedInput-notchedOutline': {
-                     borderColor: 'rgba(255,255,255,.18)',
-                  },
-                  '& input': { color: '#fff', fontSize: 13 },
-                  '& input::placeholder': { color: '#9fc4bc' },
-               }}
-            />
-         </Box>
+         {!isCompact && (
+            <Box sx={{ px: 2, pt: 1, pb: 1.5 }}>
+               <InputBase
+                  className="sidebar-search"
+                  fullWidth
+                  value={navigationQuery}
+                  onChange={(event) => setNavigationQuery(event.target.value)}
+                  placeholder="Rechercher…"
+                  inputProps={{ 'aria-label': 'Rechercher une rubrique' }}
+                  startAdornment={<Search size={14} />}
+                  sx={{
+                     height: 32,
+                     px: 1.25,
+                     borderRadius: '999px',
+                     bgcolor: 'rgba(255,255,255,.07)',
+                     color: '#fff',
+                     fontSize: 12,
+                     transition: 'background .18s ease',
+                     '& input': {
+                        p: 0,
+                        color: '#fff',
+                        fontSize: 12,
+                        border: 0,
+                        boxShadow: 'none !important',
+                     },
+                     '& input::placeholder': { color: '#9fc4bc', opacity: 1 },
+                     '&.Mui-focused': {
+                        bgcolor: 'rgba(255,255,255,.13)',
+                        boxShadow: 'none',
+                     },
+                  }}
+               />
+            </Box>
+         )}
 
          <Box className="flex-1 overflow-y-auto px-2 py-4">
             {visibleGroups.map((group) => (
                <Box key={group.label} sx={{ mb: 2 }}>
-                  <Typography
-                     sx={{
-                        px: 2,
-                        pb: 0.75,
-                        color: '#8fb7ad',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        letterSpacing: '.1em',
-                        textTransform: 'uppercase',
-                     }}>
-                     {group.label}
-                  </Typography>
+                  {isCompact ? (
+                     <Divider
+                        sx={{
+                           mx: 2,
+                           my: 1.5,
+                           borderColor: 'rgba(255,255,255,.12)',
+                        }}
+                     />
+                  ) : (
+                     <Typography
+                        sx={{
+                           px: 2,
+                           pb: 0.75,
+                           color: '#8fb7ad',
+                           fontSize: 11,
+                           fontWeight: 700,
+                           letterSpacing: '.1em',
+                           textTransform: 'uppercase',
+                        }}>
+                        {group.label}
+                     </Typography>
+                  )}
                   <List dense disablePadding>
                      {group.items.map((item) => {
                         const Icon = item.icon;
@@ -194,10 +279,17 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
                                     mb: 0.5,
                                     borderRadius: 2.5,
                                     color: isActive ? '#fff' : '#c7ded8',
+                                    minWidth: 0,
+                                    justifyContent: isCompact
+                                       ? 'center'
+                                       : 'flex-start',
+                                    px: isCompact ? 0 : 1,
                                     '&.Mui-selected': {
                                        bgcolor: 'rgba(255,255,255,.14)',
                                        color: '#fff',
-                                       boxShadow: 'inset 3px 0 0 #7ad3bd',
+                                       boxShadow: isCompact
+                                          ? 'none'
+                                          : 'inset 3px 0 0 #7ad3bd',
                                     },
                                     '&:hover': {
                                        bgcolor: 'rgba(255,255,255,.09)',
@@ -205,18 +297,21 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
                                  }}>
                                  <ListItemIcon
                                     sx={{
-                                       minWidth: 36,
+                                       minWidth: isCompact ? 0 : 36,
+                                       mr: isCompact ? 0 : undefined,
                                        color: isActive ? '#7ad3bd' : '#9fc4bc',
                                     }}>
                                     <Icon size={18} strokeWidth={1.9} />
                                  </ListItemIcon>
-                                 <ListItemText
-                                    primary={item.label}
-                                    primaryTypographyProps={{
-                                       fontSize: 13,
-                                       fontWeight: isActive ? 700 : 500,
-                                    }}
-                                 />
+                                 {!isCompact && (
+                                    <ListItemText
+                                       primary={item.label}
+                                       primaryTypographyProps={{
+                                          fontSize: 13,
+                                          fontWeight: isActive ? 700 : 500,
+                                       }}
+                                    />
+                                 )}
                               </ListItemButton>
                            </Tooltip>
                         );
@@ -224,7 +319,7 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
                   </List>
                </Box>
             ))}
-            {!visibleGroups.length && (
+            {!visibleGroups.length && !isCompact && (
                <Typography sx={{ px: 2, color: '#9fc4bc', fontSize: 13 }}>
                   Aucune rubrique trouvée.
                </Typography>
@@ -232,21 +327,31 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
          </Box>
 
          <Divider sx={{ borderColor: 'rgba(255,255,255,.14)' }} />
-         <Box className="p-3">
+         <Box className="p-3" sx={{ mt: 'auto' }}>
             <ListItemButton
                onClick={onLogout}
                sx={{
                   borderRadius: 2.5,
                   color: '#ffd9d2',
+                  minWidth: 0,
+                  justifyContent: isCompact ? 'center' : 'flex-start',
+                  px: isCompact ? 0 : 1,
                   '&:hover': { bgcolor: 'rgba(255,120,100,.14)' },
                }}>
-               <ListItemIcon sx={{ minWidth: 36, color: '#ffb4a8' }}>
+               <ListItemIcon
+                  sx={{
+                     minWidth: isCompact ? 0 : 36,
+                     mr: isCompact ? 0 : undefined,
+                     color: '#ffb4a8',
+                  }}>
                   <LogOut size={18} />
                </ListItemIcon>
-               <ListItemText
-                  primary="Déconnexion"
-                  primaryTypographyProps={{ fontSize: 13, fontWeight: 600 }}
-               />
+               {!isCompact && (
+                  <ListItemText
+                     primary="Déconnexion"
+                     primaryTypographyProps={{ fontSize: 13, fontWeight: 600 }}
+                  />
+               )}
             </ListItemButton>
          </Box>
       </Box>
@@ -258,6 +363,10 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
          : activePanel === 'results'
            ? 'Résultats par classe'
            : activeNavigationItem?.label || 'Espace de travail';
+   const ActiveIcon = activeNavigationItem?.icon;
+   const todayLabel = new Intl.DateTimeFormat('fr-FR', {
+      dateStyle: 'long',
+   }).format(new Date());
 
    return (
       <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
@@ -268,12 +377,7 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
             ModalProps={{ keepMounted: true }}
             sx={{
                display: { xs: 'block', lg: 'none' },
-               '& .MuiDrawer-paper': {
-                  width: DRAWER_WIDTH,
-                  boxSizing: 'border-box',
-                  border: 0,
-                  background: 'linear-gradient(165deg, #103a43, #15574f 70%, #1d6a5c)',
-               },
+               '& .MuiDrawer-paper': getDrawerPaperSx(EXPANDED_DRAWER_WIDTH),
             }}>
             {drawerContent}
          </Drawer>
@@ -282,14 +386,10 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
             variant="permanent"
             sx={{
                display: { xs: 'none', lg: 'block' },
-               width: DRAWER_WIDTH,
+               width: drawerWidth,
                flexShrink: 0,
-               '& .MuiDrawer-paper': {
-                  width: DRAWER_WIDTH,
-                  boxSizing: 'border-box',
-                  border: 0,
-                  background: 'linear-gradient(165deg, #103a43, #15574f 70%, #1d6a5c)',
-               },
+               transition: 'width .2s ease',
+               '& .MuiDrawer-paper': getDrawerPaperSx(drawerWidth),
             }}>
             {drawerContent}
          </Drawer>
@@ -304,7 +404,7 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
                   backdropFilter: 'blur(16px)',
                   borderBottom: '1px solid rgba(21,87,79,.1)',
                }}>
-               <Toolbar className="gap-3">
+               <Toolbar sx={{ gap: 1.5, minHeight: 76, px: { xs: 2, sm: 3 } }}>
                   {!isDesktop && (
                      <IconButton
                         edge="start"
@@ -313,7 +413,38 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
                         <MenuIcon size={20} />
                      </IconButton>
                   )}
-                  <Box className="min-w-0 flex-1">
+                  {isDesktop && (
+                     <Tooltip
+                        title={collapsed ? 'Agrandir le menu' : 'Réduire le menu'}>
+                        <IconButton
+                           edge="start"
+                           aria-label={
+                              collapsed ? 'Agrandir le menu' : 'Réduire le menu'
+                           }
+                           onClick={() => setCollapsed((value) => !value)}
+                           sx={{ color: 'text.secondary' }}>
+                           {collapsed ? (
+                              <PanelLeftOpen size={20} />
+                           ) : (
+                              <PanelLeftClose size={20} />
+                           )}
+                        </IconButton>
+                     </Tooltip>
+                  )}
+                  <Box
+                     sx={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: 2.5,
+                        display: 'grid',
+                        placeItems: 'center',
+                        bgcolor: '#e7f4ef',
+                        color: '#15574f',
+                        flexShrink: 0,
+                     }}>
+                     {ActiveIcon ? <ActiveIcon size={20} /> : null}
+                  </Box>
+                  <Box className="min-w-0">
                      <Typography
                         sx={{
                            color: 'text.secondary',
@@ -332,48 +463,82 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
                         {pageTitle}
                      </Typography>
                   </Box>
-                  <Chip
-                     label={roleLabel}
-                     size="small"
+                  <Box
+                     className="topbar-account"
                      sx={{
-                        display: { xs: 'none', md: 'inline-flex' },
-                        bgcolor: '#e7f4ef',
-                        color: '#15574f',
-                        fontWeight: 700,
-                     }}
-                  />
-                  <Box className="hidden text-right sm:block">
-                     <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
-                        {user.firstName} {user.lastName}
-                     </Typography>
-                     <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>
-                        {new Intl.DateTimeFormat('fr-FR', {
-                           dateStyle: 'long',
-                        }).format(new Date())}
-                     </Typography>
-                  </Box>
-                  <Avatar
-                     sx={{
-                        bgcolor: '#d6eee7',
-                        color: '#15574f',
-                        fontWeight: 800,
-                        fontSize: 13,
+                        ml: 'auto',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
                      }}>
-                     {user.firstName?.[0]}
-                     {user.lastName?.[0]}
-                  </Avatar>
-                  <Tooltip title="Déconnexion">
-                     <IconButton
-                        aria-label="Déconnexion"
-                        onClick={onLogout}
-                        sx={{ color: 'text.secondary' }}>
-                        <LogOut size={19} />
-                     </IconButton>
-                  </Tooltip>
+                     <Chip
+                        label={roleLabel}
+                        size="small"
+                        sx={{
+                           display: { xs: 'none', md: 'inline-flex' },
+                           bgcolor: '#e7f4ef',
+                           color: '#15574f',
+                           fontWeight: 700,
+                        }}
+                     />
+                     <Tooltip
+                        title={`${user.firstName} ${user.lastName}`}
+                        placement="bottom">
+                        <Box
+                           sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 1.25,
+                              px: { xs: 0, sm: 1.25 },
+                              py: 0.5,
+                              borderRadius: 999,
+                              bgcolor: {
+                                 xs: 'transparent',
+                                 sm: 'rgba(21,87,79,.05)',
+                              },
+                              cursor: 'default',
+                           }}>
+                           <Avatar
+                              sx={{
+                                 width: 34,
+                                 height: 34,
+                                 bgcolor: '#d6eee7',
+                                 color: '#15574f',
+                                 fontWeight: 800,
+                                 fontSize: 12,
+                              }}>
+                              {user.firstName?.[0]}
+                              {user.lastName?.[0]}
+                           </Avatar>
+                           <Box
+                              sx={{
+                                 display: { xs: 'none', sm: 'block' },
+                                 minWidth: 0,
+                              }}>
+                              <Typography noWrap sx={{ fontSize: 13, fontWeight: 700 }}>
+                                 {user.firstName} {user.lastName}
+                              </Typography>
+                              <Typography
+                                 noWrap
+                                 sx={{ color: 'text.secondary', fontSize: 11 }}>
+                                 {todayLabel}
+                              </Typography>
+                           </Box>
+                        </Box>
+                     </Tooltip>
+                     <Tooltip title="Déconnexion">
+                        <IconButton
+                           aria-label="Déconnexion"
+                           onClick={onLogout}
+                           sx={{ color: 'text.secondary' }}>
+                           <LogOut size={19} />
+                        </IconButton>
+                     </Tooltip>
+                  </Box>
                </Toolbar>
             </AppBar>
 
-            <Box className="px-4 py-6 sm:px-6 lg:px-8">
+            <Box className="content-shell">
                <Outlet
                   context={{
                      token,

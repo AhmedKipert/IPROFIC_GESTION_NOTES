@@ -29,9 +29,9 @@ export const saveDraftGradeValidator = [
       .withMessage("L'identifiant de l’évaluation est invalide."),
    body('enrollment')
       .notEmpty()
-      .withMessage('L’inscription est obligatoire.')
+      .withMessage('Le dossier scolaire est obligatoire.')
       .isMongoId()
-      .withMessage('L’identifiant de l’inscription est invalide.'),
+      .withMessage('L’identifiant du dossier scolaire est invalide.'),
    body('components')
       .isObject()
       .withMessage('Les trois composantes de note sont obligatoires.'),

@@ -3,7 +3,6 @@ import {
    changePasswordController,
    forgotPasswordController,
    loginController,
-   registerStudentController,
    resetPasswordController,
 } from '../controllers/auth.controller.js';
 import authenticate from '../middleware/authenticate.js';
@@ -13,7 +12,6 @@ import {
    changePasswordValidator,
    forgotPasswordValidator,
    loginValidator,
-   registerStudentValidator,
    resetPasswordValidator,
 } from '../validators/auth.validator.js';
 
@@ -29,12 +27,4 @@ router.post(
    validate,
    changePasswordController
 );
-router.post(
-   '/register-student',
-   rateLimit({ limit: 5, windowMs: 60 * 60 * 1000, keyPrefix: 'register-student' }),
-   registerStudentValidator,
-   validate,
-   registerStudentController
-);
-
 export default router;

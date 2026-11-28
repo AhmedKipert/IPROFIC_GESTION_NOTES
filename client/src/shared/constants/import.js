@@ -2,6 +2,7 @@
 
 const IMPORT_FIELDS = [
    { key: 'matricule', label: 'Matricule *' },
+   { key: 'ina', label: 'INA' },
    { key: 'firstName', label: 'Prénom *' },
    { key: 'lastName', label: 'Nom *' },
    { key: 'email', label: 'Email' },
@@ -12,14 +13,15 @@ const IMPORT_FIELDS = [
    { key: 'academicYear', label: 'Année scolaire' },
    { key: 'program', label: 'Filière' },
    { key: 'className', label: 'Classe' },
-   { key: 'registrationNumber', label: 'Numéro d’inscription' },
-   { key: 'registrationDate', label: 'Date d’inscription' },
+   { key: 'registrationNumber', label: 'Numéro de dossier' },
+   { key: 'registrationDate', label: 'Date d’ouverture du dossier' },
    { key: 'observation', label: 'Observation' },
    { key: 'password', label: 'Mot de passe initial' },
 ];
 
 const IMPORT_ALIASES = {
    matricule: ['matricule', 'matricule eleve', 'ine', 'id'],
+   ina: ['ina', 'identifiant nationale', 'identifiant national', 'id national apprenant'],
    firstName: ['prenom', 'firstname', 'first name', 'prenoms'],
    lastName: ['nom', 'nom de famille', 'lastname', 'last name'],
    email: ['email', 'e mail', 'mail', 'courriel'],
@@ -30,8 +32,8 @@ const IMPORT_ALIASES = {
    academicYear: ['annee scolaire', 'annee', 'year', 'promotion'],
    program: ['filiere', 'programme', 'program', 'section'],
    className: ['classe', 'class'],
-   registrationNumber: ['numero inscription', 'numero d inscription', 'inscription'],
-   registrationDate: ['date inscription', 'date d inscription'],
+   registrationNumber: ['numero dossier', 'numero de dossier', 'numero inscription', 'numero d inscription', 'inscription'],
+   registrationDate: ['date dossier', 'date d ouverture', 'date inscription', 'date d inscription'],
    observation: ['observation', 'remarque', 'commentaire'],
    password: ['mot de passe', 'password', 'mdp'],
 };
@@ -39,6 +41,7 @@ const IMPORT_ALIASES = {
 const IMPORT_TEMPLATE = [
    [
       'Matricule',
+      'INA',
       'Prénom',
       'Nom',
       'Email',
@@ -49,11 +52,12 @@ const IMPORT_TEMPLATE = [
       'Année scolaire',
       'Filière',
       'Classe',
-      'Numéro inscription',
+      'Numéro de dossier',
       'Observation',
    ],
    [
       'IPR-26-031',
+      'IPRINA26031',
       'Jean',
       'Dupont',
       'jean.dupont@iprof.gn',

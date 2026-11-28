@@ -46,14 +46,15 @@ dossier par domaine métier avec ses composants et ses pages. Voir
 [`AGENTS.md`](AGENTS.md) pour les conventions et la liste des routes.
 
 Les pages sont chargées à la demande (`React.lazy`). Les URLs sont stables et
-partageables, par exemple `/resultats`, `/inscriptions` ou `/pedagogie?vue=notes`.
+partageables, par exemple `/resultats`, `/classes` ou `/pedagogie?vue=notes`.
 
 L'interface combine le CSS maison historique, Tailwind (utilitaires, Preflight
 désactivé) et Material UI (composants interactifs, thème IPROFIC). Sont déjà
 modernisés : le shell responsive (Drawer/AppBar), la vue générale, les écrans
-d'authentification, les résultats, les bulletins, la scolarité (inscriptions,
-classes, effectifs), la pédagogie, l'espace enseignant, le paramétrage, les
-utilisateurs, l'audit, les corrections et le guide, ainsi que les composants
+d'authentification, les résultats (classement officiel et export `.xlsx`), les
+bulletins et attestations A4, la scolarité (classes et import des élèves), la
+pédagogie, l'espace enseignant, le paramétrage, les utilisateurs, l'audit, les
+corrections et le guide, ainsi que les composants
 partagés (pagination, onglets, filtres, cartes, tri, modales, alertes, états de
 chargement). Les documents imprimables conservent leur CSS A4 historique. Voir
 [`AGENTS.md`](AGENTS.md) pour les règles de coexistence des trois systèmes.

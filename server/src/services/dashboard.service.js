@@ -32,9 +32,7 @@ const getAdminDashboard = async (academicYearId) => {
    const yearFilter = academicYearId ? { academicYear: academicYearId } : {};
    const [
       users,
-      pendingEnrollments,
-      approvedEnrollments,
-      rejectedEnrollments,
+      studentIds,
       academicYears,
       academicYearCount,
       classes,
@@ -42,17 +40,9 @@ const getAdminDashboard = async (academicYearId) => {
       recentActivity,
    ] = await Promise.all([
       User.countDocuments(),
-      Enrollment.countDocuments({
-         ...yearFilter,
-         status: ENROLLMENT_STATUS.PENDING,
-      }),
-      Enrollment.countDocuments({
+      Enrollment.distinct('student', {
          ...yearFilter,
          status: ENROLLMENT_STATUS.APPROVED,
-      }),
-      Enrollment.countDocuments({
-         ...yearFilter,
-         status: ENROLLMENT_STATUS.REJECTED,
       }),
       AcademicYear.find().sort({ label: -1 }).limit(5),
       AcademicYear.countDocuments(),
@@ -67,11 +57,7 @@ const getAdminDashboard = async (academicYearId) => {
    return {
       role: ROLES.ADMIN,
       users,
-      enrollments: {
-         pending: pendingEnrollments,
-         approved: approvedEnrollments,
-         rejected: rejectedEnrollments,
-      },
+      students: studentIds.length,
       academicYears,
       academicYearCount,
       classes,
@@ -82,29 +68,23 @@ const getAdminDashboard = async (academicYearId) => {
 
 const getRegistrarDashboard = async (academicYearId) => {
    const yearFilter = academicYearId ? { academicYear: academicYearId } : {};
-   const [studentIds, enrollments, pending, rejected, approved] =
-      await Promise.all([
-         Enrollment.distinct('student', yearFilter),
-         Enrollment.countDocuments(yearFilter),
-         Enrollment.countDocuments({
-            ...yearFilter,
-            status: ENROLLMENT_STATUS.PENDING,
-         }),
-         Enrollment.countDocuments({
-            ...yearFilter,
-            status: ENROLLMENT_STATUS.REJECTED,
-         }),
-         Enrollment.countDocuments({
-            ...yearFilter,
-            status: ENROLLMENT_STATUS.APPROVED,
-         }),
-      ]);
+   const [studentIds, classes, resultsCount] = await Promise.all([
+      Enrollment.distinct('student', {
+         ...yearFilter,
+         status: ENROLLMENT_STATUS.APPROVED,
+      }),
+      SchoolClass.countDocuments(yearFilter),
+      Enrollment.countDocuments({
+         ...yearFilter,
+         status: ENROLLMENT_STATUS.APPROVED,
+      }),
+   ]);
 
    return {
       role: ROLES.DIRECTEUR_SCOLARITE,
       students: studentIds.length,
-      enrollments,
-      enrollmentStatuses: { pending, rejected, approved },
+      classes,
+      resultsCount,
    };
 };
 

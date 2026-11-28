@@ -13,7 +13,7 @@ const router = express.Router();
 
 /**
  * POST /api/import/students
- * Import par lot d'élèves, d'inscriptions et (optionnellement) de comptes.
+ * Import par lot d'élèves et de leurs dossiers scolaires actifs.
  * La scolarité et l'administration peuvent importer.
  */
 router.post(

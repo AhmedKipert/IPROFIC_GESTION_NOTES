@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import {
-   getEnrollmentResultController,
+   getStudentRecordResultController,
    finalizeResultsController,
    getMyResultsController,
    getTeacherClassResultsController,
@@ -10,7 +10,7 @@ import authorize from '../middleware/authorize.js';
 import validate from '../middleware/validate.js';
 import { ROLES } from '../constants/roles.js';
 import {
-   enrollmentResultIdValidator,
+   studentRecordResultIdValidator,
    finalizeResultsValidator,
    myResultsValidator,
    teacherResultsValidator,
@@ -44,7 +44,7 @@ router.get(
    getTeacherClassResultsController
 );
 router.get(
-   '/enrollments/:id',
+   '/students/:id',
    authenticate,
    authorize(
       ROLES.ADMIN,
@@ -52,9 +52,9 @@ router.get(
       ROLES.ENSEIGNANT,
       ROLES.ELEVE
    ),
-   enrollmentResultIdValidator,
+   studentRecordResultIdValidator,
    validate,
-   getEnrollmentResultController
+   getStudentRecordResultController
 );
 
 export default router;

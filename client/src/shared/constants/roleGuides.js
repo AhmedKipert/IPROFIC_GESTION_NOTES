@@ -1,13 +1,11 @@
-
-
 const ROLE_GUIDES = {
    ADMIN: {
       label: 'Administrateur général',
-      intro: 'Préparez le cadre scolaire, ouvrez les accès, puis suivez les dossiers et les opérations dans l’ordre.',
+      intro: 'Préparez le cadre scolaire, ouvrez les accès, puis suivez les notes et les résultats.',
       steps: [
          {
             title: 'Préparer les référentiels',
-            text: 'Dans Paramétrage, créez ou activez d’abord l’année scolaire, les programmes et les classes. La Direction des études pourra ensuite configurer les matières et les barèmes.',
+            text: 'Dans Paramétrage, créez ou activez d’abord l’année scolaire, les programmes et les classes. La Direction des études configurera ensuite les matières et les barèmes.',
             panel: 'setup',
             action: 'Ouvrir le paramétrage',
          },
@@ -18,22 +16,10 @@ const ROLE_GUIDES = {
             action: 'Gérer les comptes',
          },
          {
-            title: 'Traiter les inscriptions',
-            text: 'Consultez les dossiers soumis, vérifiez les informations, puis approuvez-les ou rejetez-les avec un motif. Les élèves approuvés pourront apparaître dans les classes et les évaluations.',
-            panel: 'enrollments',
-            action: 'Traiter les dossiers',
-         },
-         {
-            title: 'Vérifier les classes et les effectifs',
-            text: 'Après le traitement des dossiers, consultez la liste des élèves par classe et leur statut d’inscription.',
+            title: 'Importer les élèves',
+            text: 'Depuis Classes et élèves, téléchargez le modèle, remplissez-le puis importez la liste. Les comptes et les dossiers scolaires sont créés automatiquement.',
             panel: 'classes',
-            action: 'Parcourir les classes',
-         },
-         {
-            title: 'Consulter les effectifs',
-            text: 'Contrôlez le nombre d’élèves inscrits et leur répartition par programme et par classe.',
-            panel: 'headcount',
-            action: 'Voir les effectifs',
+            action: 'Ouvrir classes et élèves',
          },
          {
             title: 'Traiter les demandes de correction',
@@ -43,15 +29,9 @@ const ROLE_GUIDES = {
          },
          {
             title: 'Consulter les résultats et les bulletins',
-            text: 'Consultez les résultats par classe après leur validation par la Direction des études.',
+            text: 'Consultez les résultats par classe après leur validation par la Direction des études, puis recherchez le bulletin d’un élève.',
             panel: 'results',
             action: 'Consulter les résultats',
-         },
-         {
-            title: 'Rechercher un bulletin',
-            text: 'Lorsque les résultats sont définitifs, recherchez le bulletin de l’élève concerné et utilisez son option d’impression.',
-            panel: 'documents',
-            action: 'Ouvrir les bulletins',
          },
          {
             title: 'Vérifier les opérations sensibles',
@@ -61,7 +41,7 @@ const ROLE_GUIDES = {
          },
       ],
       tips: [
-         'Respectez l’ordre année scolaire → programmes → classes avant de traiter les inscriptions.',
+         'Respectez l’ordre année scolaire → programmes → classes avant d’importer les élèves.',
          'Attribuez uniquement le rôle nécessaire à chaque compte et transmettez les accès de façon sécurisée.',
          'Une année clôturée reste consultable, mais ses données ne peuvent plus être modifiées.',
       ],
@@ -131,69 +111,57 @@ const ROLE_GUIDES = {
             action: 'Ouvrir les bulletins',
          },
          {
-            title: 'Consulter les classes',
-            text: 'Vérifiez les élèves inscrits dans les classes lorsque vous contrôlez une affectation ou une évaluation.',
+            title: 'Vérifier les classes',
+            text: 'Consultez les élèves d’une classe lorsque vous contrôlez une affectation ou une évaluation.',
             panel: 'classes',
             action: 'Parcourir les classes',
-         },
-         {
-            title: 'Consulter les effectifs',
-            text: 'Consultez la répartition des élèves par programme et par classe.',
-            panel: 'headcount',
-            action: 'Voir les effectifs',
          },
       ],
       tips: [
          'Vérifiez les coefficients et le barème avant de créer les évaluations.',
-         'Seuls les élèves avec une inscription approuvée sont disponibles dans une classe.',
+         'Les élèves disponibles dans une classe proviennent de l’import de la scolarité.',
          'Une évaluation clôturée ne peut plus recevoir de notes ; les résultats définitifs ne peuvent pas être modifiés.',
       ],
    },
    DIRECTEUR_SCOLARITE: {
       label: 'Direction de la scolarité',
-      intro: 'Vérifiez les référentiels disponibles, créez les dossiers d’élèves et suivez leur validation dans l’ordre.',
+      intro: 'Tenez la liste des élèves à jour par import Excel, puis consultez les classes et les résultats.',
       steps: [
          {
-            title: 'Vérifier les informations scolaires',
-            text: 'Avant de créer un dossier, confirmez auprès de la Direction des études que l’année, le programme et la classe concernés sont disponibles.',
-            panel: 'enrollments',
-            action: 'Ouvrir les inscriptions',
+            title: 'Vérifier les référentiels',
+            text: 'Confirmez auprès de la Direction des études que l’année, le programme et la classe concernés existent avant d’importer.',
+            panel: 'setup',
+            action: 'Vérifier le paramétrage',
          },
          {
-            title: 'Enregistrer l’élève',
-            text: 'Dans Inscriptions, créez son dossier personnel en renseignant soigneusement le matricule et les informations demandées.',
-            panel: 'enrollments',
-            action: 'Enregistrer un élève',
+            title: 'Importer la liste des élèves',
+            text: 'Dans Classes et élèves, téléchargez le modèle si besoin, choisissez votre fichier, vérifiez la correspondance des colonnes puis lancez l’import.',
+            panel: 'classes',
+            action: 'Importer des élèves',
          },
          {
-            title: 'Créer et soumettre son inscription',
-            text: 'Sélectionnez l’élève, l’année scolaire, le programme et la classe. Vérifiez les informations puis soumettez le dossier à l’approbation.',
-            panel: 'enrollments',
-            action: 'Créer une inscription',
-         },
-         {
-            title: 'Suivre la décision',
-            text: 'Consultez l’état du dossier. Si l’inscription est rejetée, lisez le motif, corrigez les informations concernées et soumettez-la de nouveau.',
-            panel: 'enrollments',
-            action: 'Suivre les dossiers',
-         },
-         {
-            title: 'Vérifier les classes et les effectifs',
-            text: 'Une fois les inscriptions approuvées, consultez la liste des élèves de chaque classe et leur statut.',
+            title: 'Contrôler les résultats',
+            text: 'Après l’import, ouvrez une classe et vérifiez que les élèves et leurs informations sont correctement renseignés.',
             panel: 'classes',
             action: 'Parcourir les classes',
          },
          {
-            title: 'Consulter les effectifs',
-            text: 'Contrôlez le nombre d’élèves inscrits et leur répartition par programme et par classe.',
-            panel: 'headcount',
-            action: 'Voir les effectifs',
+            title: 'Consulter les résultats',
+            text: 'Suivez les moyennes et décisions par classe, puis ouvrez les bulletins individuels lorsque les résultats sont disponibles.',
+            panel: 'results',
+            action: 'Consulter les résultats',
+         },
+         {
+            title: 'Retrouver un bulletin',
+            text: 'Recherchez un élève par matricule dans Documents scolaires et imprimez son bulletin au format A4.',
+            panel: 'documents',
+            action: 'Ouvrir les bulletins',
          },
       ],
       tips: [
-         'Vérifiez le matricule et l’année avant de créer l’inscription.',
-         'Un élève ne peut avoir qu’une inscription par année scolaire.',
-         'Un dossier en attente ou rejeté ne donne pas accès aux évaluations de la classe.',
+         'Vérifiez le matricule avant chaque import : une ligne existante met à jour la fiche au lieu de la dupliquer.',
+         'Un élève est rattaché à une seule classe par année scolaire.',
+         'Le rapport d’import signale ligne par ligne les réussites, les avertissements et les échecs.',
       ],
    },
    ENSEIGNANT: {
@@ -213,8 +181,8 @@ const ROLE_GUIDES = {
             action: 'Ouvrir mon espace de travail',
          },
          {
-            title: 'Vérifier la liste puis saisir les notes',
-            text: 'La liste comprend les élèves dont l’inscription est approuvée. Respectez le barème affiché et enregistrez chaque note.',
+            title: 'Saisir les notes',
+            text: 'La liste affiche les élèves de la classe. Respectez le barème affiché et enregistrez chaque note.',
             panel: 'overview',
             action: 'Revenir à la saisie',
          },
@@ -233,23 +201,23 @@ const ROLE_GUIDES = {
       ],
       tips: [
          'Enregistrez les notes avant de soumettre l’évaluation.',
-         'Seuls les élèves dont l’inscription est approuvée figurent dans la liste.',
+         'Une classe vide signale généralement un import d’élèves manquant : contactez la scolarité.',
          'Une évaluation clôturée ou une note verrouillée ne peut pas être modifiée depuis votre espace.',
       ],
    },
    ELEVE: {
       label: 'Élève',
-      intro: 'Retrouvez votre dossier, consultez les résultats par module et imprimez un relevé lorsque nécessaire.',
+      intro: 'Retrouvez votre classe, consultez les résultats par module et imprimez un relevé lorsque nécessaire.',
       steps: [
          {
             title: 'Vérifier votre dossier',
-            text: 'Depuis le tableau de bord, vérifiez votre matricule, vos inscriptions et les classes associées.',
+            text: 'Depuis le tableau de bord, vérifiez votre matricule et la classe associée à votre compte.',
             panel: 'overview',
             action: 'Ouvrir mon tableau de bord',
          },
          {
             title: 'Ouvrir vos résultats',
-            text: 'Accédez à vos relevés disponibles et choisissez l’année ou l’inscription que vous souhaitez consulter.',
+            text: 'Accédez à vos relevés disponibles et choisissez l’année que vous souhaitez consulter.',
             panel: 'overview',
             action: 'Revenir à mes résultats',
          },
@@ -268,7 +236,7 @@ const ROLE_GUIDES = {
       ],
       tips: [
          'Gardez votre matricule pour toute demande auprès de la scolarité.',
-         'Si une inscription ou un résultat manque, adressez-vous à la scolarité de votre établissement.',
+         'Si une classe ou un résultat manque, adressez-vous à la scolarité de votre établissement.',
          'Le relevé imprimé indique s’il est provisoire ou définitif.',
       ],
    },

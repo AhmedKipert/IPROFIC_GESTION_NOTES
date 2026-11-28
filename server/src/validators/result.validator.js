@@ -1,9 +1,9 @@
 import { body, param, query } from 'express-validator';
 
-export const enrollmentResultIdValidator = [
+export const studentRecordResultIdValidator = [
    param('id')
       .isMongoId()
-      .withMessage("L'identifiant de l'inscription est invalide."),
+      .withMessage("L'identifiant du dossier scolaire est invalide."),
 ];
 
 export const myResultsValidator = [

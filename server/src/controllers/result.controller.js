@@ -1,6 +1,6 @@
 import {
    getMyResults,
-   getResultForEnrollment,
+   getResultForStudentRecord,
    getTeacherClassResults,
    finalizeResults,
 } from '../services/result.service.js';
@@ -10,8 +10,8 @@ export const getMyResultsController = async (req, res) => {
    return res.status(200).json({ success: true, data: results });
 };
 
-export const getEnrollmentResultController = async (req, res) => {
-   const result = await getResultForEnrollment(req.params.id, req.user);
+export const getStudentRecordResultController = async (req, res) => {
+   const result = await getResultForStudentRecord(req.params.id, req.user);
    return res.status(200).json({ success: true, data: result });
 };
 

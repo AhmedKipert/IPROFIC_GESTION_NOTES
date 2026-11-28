@@ -174,7 +174,7 @@ export const saveDraftGrade = async (evaluationId, data, teacher) => {
    });
    if (!enrollment) {
       throw new AppError(
-         'L’élève ne possède pas d’inscription approuvée dans cette classe.',
+         'L’élève ne possède pas de dossier scolaire actif dans cette classe.',
          404
       );
    }

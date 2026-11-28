@@ -8,6 +8,7 @@
       "start": "node ./src/server.js",
       "test": "node --test",
       "bootstrap:admin": "node ./src/scripts/bootstrap-admin.js",
+      "migrate:enrollments": "node ./src/scripts/migrate-enrollments.js",
       "seed": "node ./src/scripts/seed-demo.js"
    },
    "dependencies": {

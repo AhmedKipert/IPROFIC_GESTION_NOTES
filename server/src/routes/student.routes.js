@@ -14,6 +14,7 @@ import {
    getStudentsController,
    getStudentController,
    getStudentByMatriculeController,
+   getStudentRosterController,
    getMyStudentProfileController,
    deleteStudentController,
 } from '../controllers/student.controller.js';
@@ -48,6 +49,22 @@ router.get(
    authenticate,
    authorize(ROLES.ADMIN, ROLES.DIRECTEUR_SCOLARITE, ROLES.DIRECTEUR_ETUDES),
    getStudentByMatriculeController
+);
+
+/**
+ * GET /api/students/roster
+ * Lecture seule des dossiers scolaires actifs, pour les classes et les résultats.
+ */
+router.get(
+   '/roster',
+   authenticate,
+   authorize(
+      ROLES.ADMIN,
+      ROLES.DIRECTEUR_SCOLARITE,
+      ROLES.DIRECTEUR_ETUDES,
+      ROLES.ENSEIGNANT
+   ),
+   getStudentRosterController
 );
 
 /**

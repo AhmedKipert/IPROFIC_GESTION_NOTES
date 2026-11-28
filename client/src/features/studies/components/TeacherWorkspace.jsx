@@ -728,7 +728,7 @@ function TeacherWorkspace({
                                              ) : roster.length ? (
                                                 'Aucun élève ne correspond à ce matricule.'
                                              ) : (
-                                                'Aucun élève avec inscription approuvée dans cette classe.'
+                                                'Aucun élève avec dossier scolaire actif dans cette classe.'
                                              )}
                                           </td>
                                        </tr>

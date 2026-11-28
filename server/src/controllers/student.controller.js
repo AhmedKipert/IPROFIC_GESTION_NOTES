@@ -4,6 +4,7 @@ import {
    getStudentById,
    getStudentByMatricule,
    getStudentProfileByUser,
+   getStudentRoster,
    deleteStudent,
 } from '../services/student.service.js';
 
@@ -35,6 +36,20 @@ export const getStudentsController = async (req, res) => {
       success: true,
       message: 'Liste des élèves récupérée avec succès.',
       data: students,
+   });
+};
+
+export const getStudentRosterController = async (req, res) => {
+   const roster = await getStudentRoster({
+      class: req.query.class,
+      academicYear: req.query.academicYear,
+      program: req.query.program,
+   });
+
+   return res.status(200).json({
+      success: true,
+      message: 'Annuaire des élèves récupéré avec succès.',
+      data: roster,
    });
 };
 

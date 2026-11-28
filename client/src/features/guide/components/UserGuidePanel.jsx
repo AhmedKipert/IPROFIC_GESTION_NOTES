@@ -15,19 +15,19 @@ function UserGuidePanel({ role, dashboard, onNavigate }) {
 
    let currentContext = '';
    if (role === 'ADMIN') {
-      const pending = dashboard.enrollments?.pending || 0;
-      currentContext = pending
-         ? `${pending} inscription${pending === 1 ? '' : 's'} en attente de votre décision.`
-         : 'Aucune inscription n’attend actuellement votre décision.';
+      const students = dashboard.students || 0;
+      currentContext = students
+         ? `${students} élève${students === 1 ? '' : 's'} disponible${students === 1 ? '' : 's'} dans l’année sélectionnée.`
+         : 'Aucun élève n’est encore enregistré pour cette année.';
    } else if (role === 'DIRECTEUR_ETUDES') {
       const submitted = dashboard.gradeStatuses?.SUBMITTED || 0;
       currentContext = submitted
          ? `${submitted} note${submitted === 1 ? '' : 's'} soumise${submitted === 1 ? '' : 's'} à contrôler.`
          : 'Aucune note soumise n’attend actuellement votre contrôle.';
    } else if (role === 'DIRECTEUR_SCOLARITE') {
-      const pending = dashboard.enrollmentStatuses?.pending || 0;
-      const rejected = dashboard.enrollmentStatuses?.rejected || 0;
-      currentContext = `${pending} dossier${pending === 1 ? '' : 's'} en attente · ${rejected} correction${rejected === 1 ? '' : 's'} à reprendre.`;
+      const students = dashboard.students || 0;
+      const classes = dashboard.classes || 0;
+      currentContext = `${students} élève${students === 1 ? '' : 's'} réparti${students === 1 ? '' : 's'} dans ${classes} classe${classes === 1 ? '' : 's'}.`;
    } else if (role === 'ENSEIGNANT') {
       const evaluationCount = dashboard.evaluations?.length || 0;
       currentContext = evaluationCount

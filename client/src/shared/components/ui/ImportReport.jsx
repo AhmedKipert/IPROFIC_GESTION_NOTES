@@ -45,7 +45,7 @@ function ImportReport({ report, title }) {
             <span className="stat-bad">{stats.failed} en échec</span>
             {report.accountsCreated > 0 && <span>{report.accountsCreated} compte(s) créé(s)</span>}
             {report.enrollmentsCreated > 0 && (
-               <span>{report.enrollmentsCreated} inscription(s) créée(s)</span>
+               <span>{report.enrollmentsCreated} dossier(s) scolaire(s) créé(s)</span>
             )}
          </div>
          <div className="table-scroll">

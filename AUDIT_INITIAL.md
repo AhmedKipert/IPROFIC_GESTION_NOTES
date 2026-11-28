@@ -3,6 +3,15 @@
 > Document d'initialisation produit après lecture complète du code source.
 > Aucune correction n'a encore été appliquée : ce document sert de base de travail.
 > Date : 18 novembre 2026
+>
+> **Note historique (28 novembre 2026) :** le présent audit décrit l'état initial.
+> Depuis, les parcours « Inscriptions » et « Effectifs » ont été supprimés côté
+> front et backend. Les élèves arrivent uniquement par l'import Excel depuis
+> « Classes et élèves ». Le modèle `Enrollment` subsiste uniquement comme clé
+> technique interne des notes et résultats.
+> Les modèles reçus (classement de fin d'année et quatre attestations) ont ensuite
+> été intégrés : moyenne annuelle = moyenne des deux modules, rang avec ex æquo,
+> appréciation `Admis`/`Ajourné`, export `.xlsx` officiel et attestations A4.
 
 ---
 

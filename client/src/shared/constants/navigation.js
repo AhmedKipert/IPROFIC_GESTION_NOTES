@@ -1,7 +1,6 @@
 import {
    BarChart3,
    BookOpen,
-   ClipboardList,
    FileText,
    GraduationCap,
    LayoutDashboard,
@@ -10,12 +9,10 @@ import {
    Settings,
    SquarePen,
    UserCog,
-   UsersRound,
 } from 'lucide-react';
 import {
    ALL_ROLES,
    DOCUMENT_ROLES,
-   ENROLLMENT_ROLES,
    SCHOOLING_ROLES,
    SETUP_ROLES,
    TEACHING_ROLES,
@@ -28,8 +25,6 @@ export const PANEL_ROUTES = {
    guide: '/guide',
    documents: '/documents',
    classes: '/classes',
-   headcount: '/effectifs',
-   enrollments: '/inscriptions',
    pedagogy: '/pedagogie',
    setup: '/parametrage',
    exceptions: '/corrections',
@@ -65,13 +60,6 @@ export const NAVIGATION_GROUPS = [
             ? [{ panel: 'documents', label: 'Documents scolaires', icon: FileText, roles: DOCUMENT_ROLES }]
             : []),
          { panel: 'classes', label: 'Classes et élèves', icon: School, roles: SCHOOLING_ROLES },
-         { panel: 'headcount', label: 'Effectifs', icon: UsersRound, roles: SCHOOLING_ROLES },
-         {
-            panel: 'enrollments',
-            label: 'Inscriptions',
-            icon: ClipboardList,
-            roles: ENROLLMENT_ROLES,
-         },
       ],
    },
    {

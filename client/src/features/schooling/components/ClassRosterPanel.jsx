@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
    Alert,
-   Avatar,
    Box,
    Button,
    Chip,
@@ -13,10 +12,12 @@ import {
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
-import { ArrowLeft, ArrowRight, School, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, FileSpreadsheet, School, Search } from 'lucide-react';
 import { MatriculeFilter } from '../../../shared/components/ui/MatriculeFilter.jsx';
 import { SortableHeader } from '../../../shared/components/ui/SortableHeader.jsx';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
+import { ViewModeToggle } from '../../../shared/components/ui/ViewModeToggle.jsx';
+import { StudentImportDialog } from './StudentImportDialog.jsx';
 
 const eyebrowSx = {
    color: 'primary.main',
@@ -25,7 +26,7 @@ const eyebrowSx = {
    letterSpacing: '.12em',
 };
 
-function ClassRosterPanel({ token }) {
+function ClassRosterPanel({ token, role }) {
    const [classes, setClasses] = useState([]);
    const [selectedClassId, setSelectedClassId] = useState('');
    const [classSearch, setClassSearch] = useState('');
@@ -41,6 +42,11 @@ function ClassRosterPanel({ token }) {
    const [loadingClasses, setLoadingClasses] = useState(true);
    const [loadingStudents, setLoadingStudents] = useState(false);
    const [error, setError] = useState('');
+   const [notice, setNotice] = useState('');
+   const [importOpen, setImportOpen] = useState(false);
+   const [reloadKey, setReloadKey] = useState(0);
+   const [classViewMode, setClassViewMode] = useState('grid');
+   const [studentViewMode, setStudentViewMode] = useState('list');
 
    useEffect(() => {
       let active = true;
@@ -58,7 +64,7 @@ function ClassRosterPanel({ token }) {
       return () => {
          active = false;
       };
-   }, [token]);
+   }, [token, reloadKey]);
 
    useEffect(() => {
       if (!selectedClassId) {
@@ -70,9 +76,10 @@ function ClassRosterPanel({ token }) {
       setLoadingStudents(true);
       setEnrollments([]);
       setError('');
-      apiRequest(`/enrollments?class=${encodeURIComponent(selectedClassId)}`, {
-         token,
-      })
+      apiRequest(
+         `/students/roster?class=${encodeURIComponent(selectedClassId)}`,
+         { token }
+      )
          .then((data) => {
             if (active) setEnrollments(data);
          })
@@ -85,7 +92,7 @@ function ClassRosterPanel({ token }) {
       return () => {
          active = false;
       };
-   }, [selectedClassId, token]);
+   }, [selectedClassId, token, reloadKey]);
 
    const selectedClass = classes.find((item) => item._id === selectedClassId);
    const normalizedClassSearch = classSearch.trim().toLocaleLowerCase('fr');
@@ -145,12 +152,8 @@ function ClassRosterPanel({ token }) {
             { numeric: true, sensitivity: 'base' }
          );
       });
-   const approvedCount = enrollments.filter(
-      (item) => item.status === 'APPROVED'
-   ).length;
-   const pendingCount = enrollments.filter(
-      (item) => item.status === 'PENDING'
-   ).length;
+   const rosterCount = enrollments.length;
+   const canImport = role === 'ADMIN' || role === 'DIRECTEUR_SCOLARITE';
    const normalizedMatricule = matriculeFilter.trim().toLocaleUpperCase('fr');
    const visibleEnrollments = enrollments
       .filter(
@@ -167,12 +170,6 @@ function ClassRosterPanel({ token }) {
                student: `${item.student?.firstName || ''} ${item.student?.lastName || ''}`,
                contact: item.student?.email || item.student?.phone,
                year: item.academicYear?.label,
-               status:
-                  {
-                     APPROVED: 'Approuvée',
-                     PENDING: 'En attente',
-                     REJECTED: 'Rejetée',
-                  }[item.status] || item.status,
             })[studentSort.column] || '';
          const order = String(sortValue(first)).localeCompare(
             String(sortValue(second)),
@@ -195,6 +192,25 @@ function ClassRosterPanel({ token }) {
       resetKey: normalizedMatricule,
    });
 
+   const selectClass = (classId) => {
+      setSelectedClassId(classId);
+      setMatriculeFilter('');
+   };
+
+   const classEmptyState = (
+      <Box className="class-empty-state class-catalogue-empty">
+         <Box className="class-empty-icon">
+            <Search size={24} strokeWidth={1.5} />
+         </Box>
+         <Typography component="h3" sx={{ fontSize: 16, fontWeight: 800 }}>
+            Aucune classe trouvée
+         </Typography>
+         <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
+            Modifiez votre recherche ou choisissez un autre tri.
+         </Typography>
+      </Box>
+   );
+
    return (
       <>
          <Box
@@ -209,30 +225,44 @@ function ClassRosterPanel({ token }) {
                   Classes et élèves
                </Typography>
                <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
-                  Retrouvez les élèves et suivez leurs dossiers, classe par
+                  Retrouvez les élèves importés et consultez-les classe par
                   classe.
                </Typography>
             </Box>
-            <Box className="class-page-count" sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-               <Avatar
-                  variant="rounded"
-                  className="class-page-count-icon"
-                  sx={{ width: 50, height: 50, bgcolor: '#d6eee7', color: '#15574f' }}>
-                  <School size={24} strokeWidth={1.7} />
-               </Avatar>
-               <Box>
-                  <Typography component="strong" sx={{ display: 'block', fontSize: 22, fontWeight: 800 }}>
-                     {classes.length}
-                  </Typography>
-                  <Typography component="small" sx={{ color: 'text.secondary', fontSize: 12 }}>
-                     classe{classes.length === 1 ? '' : 's'} au total
-                  </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+               <Box className="class-page-count" sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Box className="class-page-count-icon">
+                     <School size={24} strokeWidth={1.7} />
+                  </Box>
+                  <Box>
+                     <Typography component="strong" sx={{ display: 'block', fontSize: 22, fontWeight: 800 }}>
+                        {classes.length}
+                     </Typography>
+                     <Typography component="small" sx={{ color: 'text.secondary', fontSize: 12 }}>
+                        classe{classes.length === 1 ? '' : 's'} au total
+                     </Typography>
+                  </Box>
                </Box>
+               {canImport && (
+                  <Button
+                     type="button"
+                     variant="contained"
+                     startIcon={<FileSpreadsheet size={17} />}
+                     onClick={() => setImportOpen(true)}
+                     sx={{ textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                     Importer des élèves
+                  </Button>
+               )}
             </Box>
          </Box>
          {error && (
             <Alert severity="error" className="mb-4">
                {error}
+            </Alert>
+         )}
+         {notice && (
+            <Alert severity="success" className="mb-4" role="status" onClose={() => setNotice('')}>
+               {notice}
             </Alert>
          )}
          <Box component="section" className="panel class-roster-panel">
@@ -267,6 +297,11 @@ function ClassRosterPanel({ token }) {
                         Effacer les filtres
                      </Button>
                   )}
+                  <ViewModeToggle
+                     value={classViewMode}
+                     onChange={setClassViewMode}
+                     label="Affichage des classes"
+                  />
                </Box>
                <Box
                   className="class-finder-controls"
@@ -335,65 +370,102 @@ function ClassRosterPanel({ token }) {
                </Box>
             </div>
             {!selectedClass && !loadingClasses && classes.length > 0 && (
-               <div className="class-catalogue-grid">
-                  {matchingClasses.map((item) => (
-                     <Button
-                        type="button"
-                        className="class-catalogue-card"
-                        key={item._id}
-                        onClick={() => {
-                           setSelectedClassId(item._id);
-                           setMatriculeFilter('');
-                        }}
-                        sx={{
-                           textTransform: 'none',
-                           textAlign: 'left',
-                           justifyContent: 'flex-start',
-                           flexDirection: 'column',
-                           alignItems: 'stretch',
-                           p: 2,
-                           borderRadius: 3,
-                        }}>
-                        <span className="class-catalogue-card-top">
-                           <span className="class-catalogue-level">
-                              {item.level || 'Niveau non défini'}
-                           </span>
-                           <Chip
-                              size="small"
-                              variant="outlined"
-                              label={item.isActive ? 'Active' : 'Inactive'}
-                              color={item.isActive ? 'success' : 'default'}
-                           />
-                        </span>
-                        <strong className="class-catalogue-name">
-                           {item.name}
-                        </strong>
-                        <span className="class-catalogue-program">
-                           {item.program?.name || 'Programme non renseigné'}
-                        </span>
-                        <span className="class-catalogue-year">
-                           {item.academicYear?.label || 'Année non renseignée'}
-                        </span>
-                        <span className="class-catalogue-open">
-                           Consulter les élèves{' '}
-                           <span aria-hidden="true"><ArrowRight size={14} strokeWidth={2} /></span>
-                        </span>
-                     </Button>
-                  ))}
-                  {!matchingClasses.length && (
-                     <Box className="class-empty-state class-catalogue-empty">
-                        <Avatar variant="rounded" sx={{ bgcolor: '#eef5f2', color: '#15574f', width: 48, height: 48 }}>
-                           <Search size={24} strokeWidth={1.5} />
-                        </Avatar>
-                        <Typography component="h3" sx={{ fontSize: 16, fontWeight: 800 }}>
-                           Aucune classe trouvée
-                        </Typography>
-                        <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
-                           Modifiez votre recherche ou choisissez un autre tri.
-                        </Typography>
-                     </Box>
+               <>
+                  {classViewMode === 'grid' ? (
+                     <div className="class-catalogue-grid">
+                        {matchingClasses.map((item) => (
+                           <Button
+                              type="button"
+                              className="class-catalogue-card"
+                              key={item._id}
+                              onClick={() => selectClass(item._id)}
+                              sx={{
+                                 textTransform: 'none',
+                                 textAlign: 'left',
+                                 justifyContent: 'flex-start',
+                                 flexDirection: 'column',
+                                 alignItems: 'stretch',
+                                 p: 2,
+                                 borderRadius: 3,
+                              }}>
+                              <span className="class-catalogue-card-top">
+                                 <span className="class-catalogue-heading">
+                                    <Box className="class-catalogue-icon">
+                                       <School size={18} />
+                                    </Box>
+                                    <span className="class-catalogue-level">
+                                       {item.level || 'Niveau non défini'}
+                                    </span>
+                                 </span>
+                                 <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    label={item.isActive ? 'Active' : 'Inactive'}
+                                    color={item.isActive ? 'success' : 'default'}
+                                 />
+                              </span>
+                              <strong className="class-catalogue-name">
+                                 {item.name}
+                              </strong>
+                              <span className="class-catalogue-program">
+                                 {item.program?.name || 'Programme non renseigné'}
+                              </span>
+                              <span className="class-catalogue-year">
+                                 {item.academicYear?.label || 'Année non renseignée'}
+                              </span>
+                              <span className="class-catalogue-open">
+                                 Consulter les élèves{' '}
+                                 <span aria-hidden="true"><ArrowRight size={14} strokeWidth={2} /></span>
+                              </span>
+                           </Button>
+                        ))}
+                        {!matchingClasses.length && classEmptyState}
+                     </div>
+                  ) : (
+                     <div className="class-catalogue-list">
+                        {matchingClasses.map((item) => (
+                           <Button
+                              type="button"
+                              className="class-catalogue-row"
+                              key={item._id}
+                              onClick={() => selectClass(item._id)}
+                              sx={{
+                                 textTransform: 'none',
+                                 textAlign: 'left',
+                                 justifyContent: 'flex-start',
+                                 p: 1.5,
+                                 borderRadius: 3,
+                              }}>
+                              <Box className="class-catalogue-icon">
+                                 <School size={18} />
+                              </Box>
+                              <Box className="class-catalogue-row-copy">
+                                 <strong className="class-catalogue-name">
+                                    {item.name}
+                                 </strong>
+                                 <span className="class-catalogue-program">
+                                    {item.program?.name || 'Programme non renseigné'}
+                                 </span>
+                              </Box>
+                              <span className="class-catalogue-level">
+                                 {item.level || 'Niveau non défini'}
+                              </span>
+                              <span className="class-catalogue-year">
+                                 {item.academicYear?.label || 'Année non renseignée'}
+                              </span>
+                              <Chip
+                                 size="small"
+                                 variant="outlined"
+                                 label={item.isActive ? 'Active' : 'Inactive'}
+                                 color={item.isActive ? 'success' : 'default'}
+                              />
+                              <ArrowRight size={16} className="class-catalogue-arrow" />
+                           </Button>
+                        ))}
+                        {!matchingClasses.length && classEmptyState}
+                     </div>
                   )}
-               </div>
+               </>
             )}
             {loadingClasses && (
                <LoadingState message="Chargement des classes…" variant="list" rows={4} />
@@ -412,12 +484,9 @@ function ClassRosterPanel({ token }) {
                   </Button>
                   <Box className="class-summary">
                       <Box className="class-summary-title">
-                         <Avatar
-                            variant="rounded"
-                            className="class-summary-mark"
-                            sx={{ width: 46, height: 46, bgcolor: '#d6eee7', color: '#15574f' }}>
+                         <Box className="class-summary-mark">
                             <School size={22} strokeWidth={1.7} />
-                         </Avatar>
+                         </Box>
                          <Box>
                             <Typography component="span" sx={eyebrowSx}>
                                CLASSE SÉLECTIONNÉE
@@ -440,18 +509,20 @@ function ClassRosterPanel({ token }) {
                       <Box className="class-summary-stats">
                          <Box className="class-stat-card">
                             <Typography component="strong" sx={{ fontSize: 20, fontWeight: 800 }}>
-                               {approvedCount}
+                               {rosterCount}
                             </Typography>
                             <Typography component="span" sx={{ color: 'text.secondary', fontSize: 12 }}>
-                               Élèves approuvés
+                               Élèves de la classe
                             </Typography>
                          </Box>
                          <Box className="class-stat-card">
                             <Typography component="strong" sx={{ fontSize: 20, fontWeight: 800 }}>
-                               {pendingCount}
+                               {selectedClass.capacity == null
+                                   ? '—'
+                                   : Math.max(selectedClass.capacity - rosterCount, 0)}
                             </Typography>
                             <Typography component="span" sx={{ color: 'text.secondary', fontSize: 12 }}>
-                               Dossiers en attente
+                               Places disponibles
                             </Typography>
                          </Box>
                          <Box className="class-stat-card">
@@ -471,7 +542,7 @@ function ClassRosterPanel({ token }) {
                             ANNUAIRE DE CLASSE
                          </Typography>
                          <Typography component="h3" sx={{ fontSize: 18, fontWeight: 800 }}>
-                            Élèves inscrits{' '}
+                            Élèves{' '}
                             <Chip
                                className="class-roster-count"
                                size="small"
@@ -483,9 +554,16 @@ function ClassRosterPanel({ token }) {
                             Recherchez par matricule ou triez avec les en-têtes.
                          </Typography>
                       </Box>
-                      {loadingStudents && (
-                         <LoadingState message="Chargement de la classe…" />
-                      )}
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                         <ViewModeToggle
+                            value={studentViewMode}
+                            onChange={setStudentViewMode}
+                            label="Affichage des élèves"
+                         />
+                         {loadingStudents && (
+                            <LoadingState message="Chargement de la classe…" />
+                         )}
+                      </Box>
                    </Box>
                   <MatriculeFilter
                      id="class-roster-matricule"
@@ -494,8 +572,51 @@ function ClassRosterPanel({ token }) {
                      count={visibleEnrollments.length}
                      total={enrollments.length}
                   />
-                  <div className="table-wrap">
-                     <table>
+                  {studentViewMode === 'grid' ? (
+                     <div className="student-grid">
+                        {classEnrollmentsPagination.pageItems.map((item) => (
+                           <Box className="student-card" key={item._id}>
+                              <Box className="student-card-head">
+                                 <Box className="student-card-avatar">
+                                    {item.student?.firstName?.[0]}
+                                    {item.student?.lastName?.[0]}
+                                 </Box>
+                                 <Box sx={{ minWidth: 0 }}>
+                                    <Typography noWrap sx={{ fontSize: 14, fontWeight: 800 }}>
+                                       {item.student
+                                          ? `${item.student.firstName} ${item.student.lastName}`
+                                          : 'Élève indisponible'}
+                                    </Typography>
+                                    <Typography noWrap sx={{ color: 'text.secondary', fontSize: 12 }}>
+                                       {item.student?.matricule || '—'}
+                                    </Typography>
+                                 </Box>
+                              </Box>
+                              <Box className="student-card-meta">
+                                 <span>{item.student?.email || item.student?.phone || '—'}</span>
+                                 <span>{item.academicYear?.label || '—'}</span>
+                              </Box>
+                           </Box>
+                        ))}
+                        {!loadingStudents && !visibleEnrollments.length && (
+                           <Box className="class-empty-state student-grid-empty">
+                              <Box className="class-empty-icon">
+                                 <Search size={24} strokeWidth={1.5} />
+                              </Box>
+                              <Typography component="h3" sx={{ fontSize: 16, fontWeight: 800 }}>
+                                 Aucun élève trouvé
+                              </Typography>
+                              <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
+                                 {enrollments.length
+                                    ? 'Aucun élève ne correspond à ce matricule.'
+                                    : 'Aucun élève n’est associé à cette classe.'}
+                              </Typography>
+                           </Box>
+                        )}
+                     </div>
+                  ) : (
+                     <div className="table-wrap">
+                        <table>
                         <thead>
                            <tr>
                               <SortableHeader
@@ -522,12 +643,6 @@ function ClassRosterPanel({ token }) {
                                  sort={studentSort}
                                  onSort={toggleStudentSort}
                               />
-                              <SortableHeader
-                                 label="Statut"
-                                 column="status"
-                                 sort={studentSort}
-                                 onSort={toggleStudentSort}
-                              />
                            </tr>
                         </thead>
                         <tbody>
@@ -545,48 +660,29 @@ function ClassRosterPanel({ token }) {
                                        '—'}
                                  </td>
                                  <td>{item.academicYear?.label || '—'}</td>
-                                 <td>
-                                    <Chip
-                                       size="small"
-                                       variant="outlined"
-                                       label={
-                                          item.status === 'APPROVED'
-                                             ? 'Approuvée'
-                                             : item.status === 'REJECTED'
-                                               ? 'Rejetée'
-                                               : 'En attente'
-                                       }
-                                       color={
-                                          item.status === 'APPROVED'
-                                             ? 'success'
-                                             : item.status === 'REJECTED'
-                                               ? 'default'
-                                               : 'warning'
-                                       }
-                                    />
-                                 </td>
                               </tr>
                            ))}
                            {!loadingStudents && !visibleEnrollments.length && (
                               <tr>
-                                 <td colSpan="5" className="empty-cell">
+                                 <td colSpan="4" className="empty-cell">
                                     {enrollments.length
                                        ? 'Aucun élève ne correspond à ce matricule.'
-                                       : 'Aucun dossier d’élève n’est associé à cette classe.'}
+                                       : 'Aucun élève n’est associé à cette classe.'}
                                  </td>
                               </tr>
                            )}
                         </tbody>
                      </table>
-                  </div>
-                  <Pagination pagination={classEnrollmentsPagination} label="inscriptions" />
+                     </div>
+                  )}
+                  <Pagination pagination={classEnrollmentsPagination} label="élèves" />
                </>
             )}
             {!classes.length && !loadingClasses && (
                <Box className="class-empty-state">
-                  <Avatar variant="rounded" sx={{ bgcolor: '#eef5f2', color: '#15574f', width: 48, height: 48 }}>
+                  <Box className="class-empty-icon">
                      <School size={24} strokeWidth={1.5} />
-                  </Avatar>
+                  </Box>
                   <Typography component="h3" sx={{ fontSize: 16, fontWeight: 800 }}>
                      Aucune classe à afficher
                   </Typography>
@@ -597,6 +693,20 @@ function ClassRosterPanel({ token }) {
                </Box>
             )}
          </Box>
+         <StudentImportDialog
+            open={importOpen}
+            onClose={() => setImportOpen(false)}
+            token={token}
+            years={academicYearOptions}
+            programs={programOptions}
+            classes={classes}
+            onImported={(result) => {
+               setNotice(
+                  `Import terminé : ${result.created} créé(s), ${result.updated} mis à jour, ${result.failed} échec(s).`
+               );
+               setReloadKey((current) => current + 1);
+            }}
+         />
       </>
    );
 }

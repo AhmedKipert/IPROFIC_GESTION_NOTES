@@ -1,4 +1,15 @@
-import { ArrowUp, Check, Clock, FileText, RotateCcw, School, Sigma, SquarePen, UserRound } from 'lucide-react';
+import {
+   ArrowUp,
+   BarChart3,
+   Check,
+   Clock,
+   FileText,
+   RotateCcw,
+   School,
+   Sigma,
+   SquarePen,
+   UserRound,
+} from 'lucide-react';
 import { MetricCard } from '../../../shared/components/ui/MetricCard.jsx';
 
 function DashboardMetrics({ dashboard, onNavigate }) {
@@ -7,22 +18,12 @@ function DashboardMetrics({ dashboard, onNavigate }) {
 
    if (role === 'ADMIN') {
       metrics = [
-         [
-            'Dossiers à traiter',
-            dashboard.enrollments?.pending,
-            'enrollments',
-            FileText,
-         ],
-         [
-            'Inscriptions approuvées',
-            dashboard.enrollments?.approved,
-            'enrollments',
-            Check,
-         ],
+         ['Élèves', dashboard.students, 'classes', UserRound],
+         ['Classes actives', dashboard.classes, 'classes', School],
          [
             'Notes à contrôler',
             dashboard.gradeStatuses?.SUBMITTED ?? 0,
-            null,
+            'results',
             SquarePen,
          ],
          ['Comptes utilisateurs', dashboard.users, 'users', UserRound],
@@ -30,19 +31,14 @@ function DashboardMetrics({ dashboard, onNavigate }) {
    } else if (role === 'DIRECTEUR_SCOLARITE') {
       metrics = [
          ['Élèves', dashboard.students, 'classes', UserRound],
+         ['Classes actives', dashboard.classes, 'classes', School],
          [
-            'À traiter',
-            dashboard.enrollmentStatuses?.pending,
-            'enrollments',
-            Clock,
+            'Résultats consultables',
+            dashboard.resultsCount,
+            'results',
+            BarChart3,
          ],
-         [
-            'Corrections demandées',
-            dashboard.enrollmentStatuses?.rejected,
-            'enrollments',
-            RotateCcw,
-         ],
-         ['Inscriptions', dashboard.enrollments, 'enrollments', FileText],
+         ['Bulletins', dashboard.resultsCount, 'documents', FileText],
       ];
    } else if (role === 'DIRECTEUR_ETUDES') {
       metrics = [

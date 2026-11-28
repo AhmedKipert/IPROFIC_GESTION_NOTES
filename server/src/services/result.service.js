@@ -274,11 +274,31 @@ const calculateEnrollmentResult = async (enrollment) => {
               globalSettings.calculationRules?.overallMethod
            )
          : null;
-   const average = calculateRetakeAdjustedAverage(overallAverage, retakeScores);
+
+   // Le modèle officiel de l'école calcule la moyenne annuelle comme la
+   // moyenne arithmétique des deux modules (AVERAGE(E;F) dans le classeur).
+   // La moyenne pondérée par matière reste exposée à titre de détail.
    const moduleSummary = calculateModuleAverages(
       subjects,
       globalSettings?.resultScale
    );
+   const moduleValues = Object.values(moduleSummary).filter(Number.isFinite);
+   const annualAverage = moduleValues.length
+      ? moduleValues.reduce((sum, value) => sum + value, 0) /
+        moduleValues.length
+      : null;
+   const retakeAdjustedAverage = calculateRetakeAdjustedAverage(
+      annualAverage,
+      retakeScores
+   );
+   const admissionThreshold = Number.isFinite(globalSettings?.admissionThreshold)
+      ? globalSettings.admissionThreshold
+      : 10;
+   // Le classeur retient "Admis" au-delà de 9,99 avec un seuil à 10.
+   const isPassing =
+      annualAverage !== null && annualAverage > admissionThreshold - 0.01;
+   const appreciation =
+      annualAverage === null ? null : isPassing ? 'Admis' : 'Ajourné';
    const status = reasons.length
       ? RESULT_STATUS.PROVISIONAL
       : RESULT_STATUS.FINAL;
@@ -290,11 +310,15 @@ const calculateEnrollmentResult = async (enrollment) => {
       program: enrollment.program,
       class: enrollment.class,
       scale: globalSettings?.resultScale ?? null,
-      average,
+      average: annualAverage,
+      annualAverage,
+      overallAverage,
+      retakeAdjustedAverage,
+      appreciation,
       modules: moduleSummary,
       decision:
-         status === RESULT_STATUS.FINAL && average !== null
-            ? average >= globalSettings.admissionThreshold
+         status === RESULT_STATUS.FINAL && annualAverage !== null
+            ? isPassing
                ? RESULT_DECISION.ADMIS
                : RESULT_DECISION.NON_ADMIS
             : null,
@@ -306,13 +330,13 @@ const calculateEnrollmentResult = async (enrollment) => {
 
 const getApprovedEnrollment = async (enrollmentId, requester) => {
    const enrollment = await Enrollment.findById(enrollmentId)
-      .populate('student', 'matricule firstName lastName user')
+      .populate('student', 'matricule ina firstName lastName dateOfBirth placeOfBirth gender user')
       .populate('academicYear', 'label status')
       .populate('program', 'name code')
       .populate('class', 'name level');
 
    if (!enrollment || enrollment.status !== 'APPROVED') {
-      throw new AppError('Inscription approuvée introuvable.', 404);
+      throw new AppError('Dossier scolaire actif introuvable.', 404);
    }
 
    if (
@@ -368,9 +392,9 @@ const getApprovedEnrollment = async (enrollmentId, requester) => {
    return enrollment;
 };
 
-export const getResultForEnrollment = async (enrollmentId, requester) => {
+export const getResultForStudentRecord = async (enrollmentId, requester) => {
    if (!mongoose.isValidObjectId(enrollmentId)) {
-      throw new AppError('L’identifiant de l’inscription est invalide.', 400);
+      throw new AppError('L’identifiant du dossier scolaire est invalide.', 400);
    }
    const enrollment = await getApprovedEnrollment(enrollmentId, requester);
    return calculateEnrollmentResult(enrollment);
@@ -387,7 +411,7 @@ export const getMyResults = async (requester, academicYearId) => {
       academicYear: { $in: allowedYearIds },
    };
    const enrollments = await Enrollment.find(query)
-      .populate('student', 'matricule firstName lastName')
+      .populate('student', 'matricule ina firstName lastName dateOfBirth placeOfBirth gender')
       .populate('academicYear', 'label status')
       .populate('program', 'name code')
       .populate('class', 'name level')
@@ -452,7 +476,7 @@ export const getTeacherClassResults = async (requester, academicYearId) => {
       status: 'APPROVED',
       $or: [...scopes.values()],
    })
-      .populate('student', 'matricule firstName lastName')
+      .populate('student', 'matricule ina firstName lastName dateOfBirth placeOfBirth gender')
       .populate('academicYear', 'label status')
       .populate('program', 'name code')
       .populate('class', 'name level');
@@ -494,14 +518,14 @@ export const finalizeResults = async (
    };
    if (classId) enrollmentQuery.class = classId;
    const enrollments = await Enrollment.find(enrollmentQuery)
-      .populate('student', 'matricule firstName lastName')
+      .populate('student', 'matricule ina firstName lastName dateOfBirth placeOfBirth gender')
       .populate('academicYear', 'label status')
       .populate('program', 'name code')
       .populate('class', 'name level');
 
    if (!enrollments.length) {
       throw new AppError(
-         'Aucune inscription approuvée dans cette sélection.',
+         'Aucun dossier scolaire actif dans cette sélection.',
          404
       );
    }
