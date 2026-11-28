@@ -11,7 +11,7 @@
 
 import mongoose from 'mongoose';
 
-import { env } from '../config/env.js';
+import { env, validateEnv } from '../config/env.js';
 import Enrollment from '../models/Enrollment.js';
 
 const dryRun = process.argv.includes('--dry-run');
@@ -31,6 +31,7 @@ const countByStatus = async () => {
 };
 
 const run = async () => {
+   validateEnv();
    await mongoose.connect(env.mongodbUri);
 
    try {

@@ -19,7 +19,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
-import { env } from '../config/env.js';
+import { env, validateEnv } from '../config/env.js';
 import { ROLES } from '../constants/roles.js';
 import {
    USER_STATUS,
@@ -382,6 +382,7 @@ const createEvaluationsAndGrades = async ({
 };
 
 const run = async () => {
+   validateEnv();
    await mongoose.connect(env.mongodbUri);
    console.log(`\nConnecté à MongoDB : ${env.mongodbUri}`);
    console.log('Réinitialisation des données de démonstration...\n');

@@ -1,31 +1,69 @@
 import dotenv from 'dotenv';
 
-dotenv.config();
-
-const requiredEnvVariables = ['MONGODB_URI', 'JWT_SECRET'];
-
-for (const variable of requiredEnvVariables) {
-   if (!process.env[variable]) {
-      throw new Error(
-         `La variable d'environnement ${variable} est obligatoire.`
-      );
-   }
+try {
+   dotenv.config();
+} catch {
+   // Dans Cloudflare Workers, les secrets arrivent via le binding "env".
 }
 
+let workerEnv = {};
+
+/**
+ * Injecte les bindings Cloudflare Workers.
+ * À appeler avant la première lecture de `env`.
+ */
+export const configureEnv = (binding = {}) => {
+   workerEnv = binding ?? {};
+};
+
+const fromProcess = (name) =>
+   typeof process !== 'undefined' ? process.env?.[name] : undefined;
+
+const read = (name, fallback = '') => {
+   const value = workerEnv[name] ?? fromProcess(name) ?? fallback;
+   return value === undefined || value === null ? fallback : value;
+};
+
+export const validateEnv = () => {
+   const missing = ['MONGODB_URI', 'JWT_SECRET'].filter((name) => !read(name));
+
+   if (missing.length) {
+      throw new Error(
+         `La (ou les) variable(s) d'environnement ${missing.join(', ')} est/sont obligatoire(s).`
+      );
+   }
+};
+
 export const env = {
-   port: Number(process.env.PORT) || 5000,
+   get port() {
+      return Number(read('PORT', '5000')) || 5000;
+   },
 
-   mongodbUri: process.env.MONGODB_URI,
+   get mongodbUri() {
+      return String(read('MONGODB_URI'));
+   },
 
-   jwtSecret: process.env.JWT_SECRET,
+   get jwtSecret() {
+      return String(read('JWT_SECRET'));
+   },
 
-   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+   get jwtExpiresIn() {
+      return String(read('JWT_EXPIRES_IN', '7d'));
+   },
 
-   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+   get clientUrl() {
+      return String(read('CLIENT_URL', 'http://localhost:5173'));
+   },
 
-   resendApiKey: process.env.RESEND_API_KEY || '',
+   get resendApiKey() {
+      return String(read('RESEND_API_KEY'));
+   },
 
-   mailFrom: process.env.MAIL_FROM || '',
+   get mailFrom() {
+      return String(read('MAIL_FROM'));
+   },
 
-   nodeEnv: process.env.NODE_ENV || 'development',
+   get nodeEnv() {
+      return String(read('NODE_ENV', 'development'));
+   },
 };

@@ -1,10 +1,12 @@
 import mongoose from 'mongoose';
-import { env } from '../config/env.js';
+import { env, validateEnv } from '../config/env.js';
 import { ROLES } from '../constants/roles.js';
 import { USER_STATUS } from '../constants/statuses.js';
 import User from '../models/User.js';
 
 const bootstrapAdmin = async () => {
+   validateEnv();
+
    const { ADMIN_FIRST_NAME, ADMIN_LAST_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } =
       process.env;
 

@@ -1,0 +1,13 @@
+{
+   "$schema": "./node_modules/wrangler/config-schema.json",
+   "name": "iprofic-gestion-notes-api",
+   "main": "src/worker.js",
+   "compatibility_date": "2026-11-28",
+   "compatibility_flags": ["nodejs_compat"],
+   "vars": {
+      "NODE_ENV": "production"
+   },
+   "observability": {
+      "enabled": true
+   }
+}
