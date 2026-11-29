@@ -37,6 +37,7 @@ import { compareResultsByClassAndMerit } from '../../../shared/utils/results.js'
 import { resultHasEnteredGrades } from '../../../shared/utils/results.js';
 import { formatScaledResult } from '../../../shared/utils/results.js';
 import {
+   dedupeResults,
    getAppreciation,
    getResultScore,
    rankResults,
@@ -50,10 +51,12 @@ function ResultsBoardPanel({
 }) {
    const [years, setYears] = useState(academicYears);
    const [classes, setClasses] = useState([]);
+   const [programs, setPrograms] = useState([]);
    const [studentRecords, setStudentRecords] = useState([]);
    const [results, setResults] = useState([]);
    const [selectedYearId, setSelectedYearId] = useState('');
    const [selectedClassId, setSelectedClassId] = useState('');
+   const [selectedProgramId, setSelectedProgramId] = useState('');
    const [moduleFilter, setModuleFilter] = useState('ALL');
    const [studentSearch, setStudentSearch] = useState('');
    const [selectedResult, setSelectedResult] = useState(null);
@@ -76,22 +79,33 @@ function ResultsBoardPanel({
             setSelectedYearId(activeYear._id);
          }
          setClasses([]);
+         setPrograms([]);
          setStudentRecords([]);
          setLoading(false);
          return () => {
             active = false;
          };
       }
+      const rosterParams = new URLSearchParams();
+      if (selectedYearId) rosterParams.set('academicYear', selectedYearId);
+      if (selectedProgramId) rosterParams.set('program', selectedProgramId);
+      if (selectedClassId) rosterParams.set('class', selectedClassId);
+      const rosterQuery = rosterParams.toString();
+
       Promise.all([
          apiRequest('/academic-years', { token }),
          apiRequest('/classes', { token }),
-         apiRequest('/students/roster', { token }),
+         apiRequest(`/students/roster${rosterQuery ? `?${rosterQuery}` : ''}`, {
+            token,
+         }),
+         apiRequest('/programs', { token }).catch(() => []),
       ])
-         .then(([yearData, classData, recordData]) => {
+         .then(([yearData, classData, recordData, programData]) => {
             if (!active) return;
             setYears(yearData);
             setClasses(classData);
             setStudentRecords(recordData);
+            setPrograms(programData);
             if (yearData.length && !selectedYearId) {
                const activeYear =
                   yearData.find((year) => year.status === 'ACTIVE') ||
@@ -108,7 +122,14 @@ function ResultsBoardPanel({
       return () => {
          active = false;
       };
-   }, [academicYears, role, selectedYearId, token]);
+   }, [
+      academicYears,
+      role,
+      selectedClassId,
+      selectedProgramId,
+      selectedYearId,
+      token,
+   ]);
 
    const allowedClassIds = useMemo(() => {
       if (role === 'ENSEIGNANT') {
@@ -127,12 +148,20 @@ function ResultsBoardPanel({
          if (record.status !== 'APPROVED') return false;
          if (selectedYearId && record.academicYear?._id !== selectedYearId)
             return false;
+         if (selectedProgramId && record.program?._id !== selectedProgramId)
+            return false;
          if (selectedClassId && classId !== selectedClassId) return false;
          if (allowedClassIds && (!classId || !allowedClassIds.has(classId)))
             return false;
          return true;
       });
-   }, [allowedClassIds, studentRecords, selectedClassId, selectedYearId]);
+   }, [
+      allowedClassIds,
+      studentRecords,
+      selectedClassId,
+      selectedProgramId,
+      selectedYearId,
+   ]);
 
    useEffect(() => {
       if (role === 'ENSEIGNANT') {
@@ -151,9 +180,9 @@ function ResultsBoardPanel({
             .then((items) => {
                if (active)
                   setResults(
-                     items
-                        .filter(resultHasEnteredGrades)
-                        .sort(compareResultsByClassAndMerit)
+                     dedupeResults(items.filter(resultHasEnteredGrades)).sort(
+                        compareResultsByClassAndMerit
+                     )
                   );
             })
             .catch((requestError) => {
@@ -183,9 +212,9 @@ function ResultsBoardPanel({
       )
          .then((items) => {
             if (!active) return;
-            const sorted = items
-               .filter(resultHasEnteredGrades)
-               .sort(compareResultsByClassAndMerit);
+            const sorted = dedupeResults(
+               items.filter(resultHasEnteredGrades)
+            ).sort(compareResultsByClassAndMerit);
             setResults(sorted);
          })
          .catch((requestError) => {
@@ -198,6 +227,25 @@ function ResultsBoardPanel({
          active = false;
       };
    }, [refreshKey, role, selectedYearId, token, visibleStudentRecords]);
+
+   const availablePrograms = useMemo(() => {
+      if (role === 'ENSEIGNANT') {
+         const programMap = new Map();
+         results.forEach((result) => {
+            if (result.program?._id) {
+               programMap.set(result.program._id, result.program);
+            }
+         });
+         return [...programMap.values()].sort((first, second) =>
+            first.name.localeCompare(second.name, 'fr', {
+               sensitivity: 'base',
+            })
+         );
+      }
+      return [...programs].sort((first, second) =>
+         first.name.localeCompare(second.name, 'fr', { sensitivity: 'base' })
+      );
+   }, [programs, results, role]);
 
    const availableClasses = useMemo(() => {
       if (role === 'ENSEIGNANT') {
@@ -217,6 +265,11 @@ function ResultsBoardPanel({
          const matchesYear =
             !selectedYearId || schoolClass.academicYear?._id === selectedYearId;
          if (!matchesYear) return false;
+         const matchesProgram =
+            !selectedProgramId ||
+            schoolClass.program?._id === selectedProgramId ||
+            schoolClass.program === selectedProgramId;
+         if (!matchesProgram) return false;
          if (
             allowedClassIds &&
             (!schoolClass._id || !allowedClassIds.has(schoolClass._id))
@@ -227,16 +280,28 @@ function ResultsBoardPanel({
       return filteredClasses.sort((first, second) =>
          first.name.localeCompare(second.name, 'fr', { sensitivity: 'base' })
       );
-   }, [allowedClassIds, classes, role, results, selectedYearId]);
+   }, [
+      allowedClassIds,
+      classes,
+      role,
+      results,
+      selectedProgramId,
+      selectedYearId,
+   ]);
 
-   const scopedResults = results.filter(
-      (result) => !selectedClassId || result.class?._id === selectedClassId
-   );
+   const scopedResults = results.filter((result) => {
+      if (selectedProgramId && result.program?._id !== selectedProgramId)
+         return false;
+      if (selectedClassId && result.class?._id !== selectedClassId) return false;
+      return true;
+   });
    const rankedResults = rankResults(
-      scopedResults.filter(
-         (result) =>
-            moduleFilter === 'ALL' ||
-            Number.isFinite(result.modules?.[moduleFilter])
+      dedupeResults(
+         scopedResults.filter(
+            (result) =>
+               moduleFilter === 'ALL' ||
+               Number.isFinite(result.modules?.[moduleFilter])
+         )
       )
    );
    const normalizedStudentSearch = studentSearch.trim().toLocaleLowerCase('fr');
@@ -248,7 +313,20 @@ function ResultsBoardPanel({
    const ranksByRecord = new Map(
       rankedResults.map((result) => [String(result.enrollment), result.rank])
    );
-   const primaryResult = displayedResults[0] || null;
+   const printedPrograms = [
+      ...new Set(
+         displayedResults
+            .map((result) => result.program?.name)
+            .filter(Boolean)
+      ),
+   ];
+   const printedLevels = [
+      ...new Set(
+         displayedResults
+            .map((result) => result.class?.level)
+            .filter(Boolean)
+      ),
+   ];
    const modulePrintRows =
       moduleFilter === 'ALL'
          ? []
@@ -278,6 +356,7 @@ function ResultsBoardPanel({
             method: 'POST',
             body: {
                academicYearId: selectedYearId,
+               ...(selectedProgramId ? { programId: selectedProgramId } : {}),
                ...(selectedClassId ? { classId: selectedClassId } : {}),
             },
          });
@@ -361,12 +440,29 @@ function ResultsBoardPanel({
                   value={selectedYearId}
                   onChange={(event) => {
                      setSelectedYearId(event.target.value);
+                     setSelectedProgramId('');
                      setSelectedClassId('');
                   }}>
-                  <MenuItem value="">Toutes les années</MenuItem>
                   {years.map((year) => (
                      <MenuItem key={year._id} value={year._id}>
                         {year.label}
+                     </MenuItem>
+                  ))}
+               </TextField>
+               <TextField
+                  select
+                  size="small"
+                  fullWidth
+                  label="Filière"
+                  value={selectedProgramId}
+                  onChange={(event) => {
+                     setSelectedProgramId(event.target.value);
+                     setSelectedClassId('');
+                  }}>
+                  <MenuItem value="">Toutes les filières</MenuItem>
+                  {availablePrograms.map((program) => (
+                     <MenuItem key={program._id} value={program._id}>
+                        {program.name} · {program.code}
                      </MenuItem>
                   ))}
                </TextField>
@@ -418,8 +514,8 @@ function ResultsBoardPanel({
                   </Typography>
                   <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
                      {role === 'ENSEIGNANT'
-                        ? 'Ordre de mérite calculé par filière et niveau.'
-                        : 'Ordre de mérite établi sur la moyenne annuelle, par filière et niveau.'}
+                        ? 'Ordre de mérite calculé par année, filière et niveau.'
+                        : 'Ordre de mérite établi sur la moyenne annuelle, par année, filière et niveau.'}
                   </Typography>
                </Box>
                <Box className="table-actions">
@@ -858,8 +954,17 @@ function ResultsBoardPanel({
             </h2>
             <p className="official-line">
                FILIERE :{' '}
-               {(primaryResult?.program?.name || 'FILIERE').toUpperCase()} —
-               NIVEAU : {primaryResult?.class?.level || 'NIVEAU'}
+               {printedPrograms.length === 1
+                  ? printedPrograms[0].toUpperCase()
+                  : printedPrograms.length > 1
+                    ? 'MULTI-FILIERES'
+                    : 'FILIERE'}{' '}
+               — NIVEAU :{' '}
+               {printedLevels.length === 1
+                  ? printedLevels[0]
+                  : printedLevels.length > 1
+                    ? 'MULTI-NIVEAUX'
+                    : 'NIVEAU'}
             </p>
             {moduleFilter === 'ALL' ? (
                <div className="table-wrap official-results-table">

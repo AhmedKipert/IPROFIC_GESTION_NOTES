@@ -34,6 +34,33 @@ const buildBulletinFileName = (result, index) => {
    return `${String(index + 1).padStart(2, '0')}-bulletin-${matricule}-${student}-${schoolClass}-${year}.pdf`;
 };
 
+/** Évite de livrer un ZIP de PDF blancs si le rendu DOM n'a rien produit. */
+const canvasHasVisibleContent = (canvas) => {
+   const probe = document.createElement('canvas');
+   probe.width = 160;
+   probe.height = 100;
+   const context = probe.getContext('2d', { willReadFrequently: true });
+   if (!context) return true;
+
+   try {
+      context.drawImage(canvas, 0, 0, probe.width, probe.height);
+      const { data } = context.getImageData(0, 0, probe.width, probe.height);
+      for (let index = 0; index < data.length; index += 4) {
+         if (data[index + 3] === 0) continue;
+         if (
+            data[index] < 245 ||
+            data[index + 1] < 245 ||
+            data[index + 2] < 245
+         ) {
+            return true;
+         }
+      }
+      return false;
+   } catch {
+      return true;
+   }
+};
+
 const renderBulletinCanvas = async (result) => {
    const host = document.createElement('div');
    host.style.position = 'fixed';
@@ -54,13 +81,26 @@ const renderBulletinCanvas = async (result) => {
       if (document.fonts?.ready) await document.fonts.ready;
 
       const height = Math.max(host.scrollHeight, 900);
-      return await toCanvas(host, {
+      const canvas = await toCanvas(host, {
          width: CAPTURE_WIDTH,
          height,
          pixelRatio: 1.5,
          backgroundColor: '#ffffff',
          skipFonts: true,
+         // Le clone doit être ramené dans le cadre de capture : sinon le
+         // positionnement hors écran du host produit une image entièrement blanche.
+         style: {
+            position: 'static',
+            left: '0px',
+            top: '0px',
+            transform: 'none',
+         },
       });
+
+      if (!canvasHasVisibleContent(canvas)) {
+         throw new Error('Le rendu du bulletin est vide.');
+      }
+      return canvas;
    } finally {
       root?.unmount();
       host.remove();

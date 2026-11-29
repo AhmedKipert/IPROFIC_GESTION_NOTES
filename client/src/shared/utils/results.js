@@ -48,6 +48,28 @@ const getAppreciation = (result) => {
    return score > 9.99 ? 'Admis' : 'Ajourné';
 };
 
+const resultIdentity = (result) =>
+   [
+      result.student?._id || result.student || '',
+      result.academicYear?._id || result.academicYear?.label || '',
+      result.program?._id || result.program?.code || result.program?.name || '',
+   ].join('|');
+
+/** Un seul résultat par étudiant, année scolaire et filière. */
+const dedupeResults = (results) => {
+   const bestByKey = new Map();
+   results.forEach((result) => {
+      const key = resultIdentity(result);
+      const current = bestByKey.get(key);
+      const score = getResultScore(result) ?? -Infinity;
+      const currentScore = getResultScore(current) ?? -Infinity;
+      if (!current || score > currentScore) {
+         bestByKey.set(key, result);
+      }
+   });
+   return [...bestByKey.values()];
+};
+
 const byName = (first, second) =>
    `${first.student?.lastName || ''} ${first.student?.firstName || ''}`.localeCompare(
       `${second.student?.lastName || ''} ${second.student?.firstName || ''}`,
@@ -82,16 +104,16 @@ const rankGroup = (items) => {
 };
 
 /**
- * Classement par filière et niveau, avec ex æquo : les élèves à égalité
+ * Classement par année, filière et niveau, avec ex æquo : les élèves à égalité
  * partagent le même rang et le rang suivant saute du nombre d'égalités
  * (comme RANK() dans Excel).
  */
 const rankResults = (results) => {
    const groups = new Map();
    results.forEach((result) => {
-      const key = `${result.program?.code || result.program?.name || ''}|${
-         result.class?.level || ''
-      }`;
+      const key = `${result.academicYear?._id || result.academicYear?.label || ''}|${
+         result.program?.code || result.program?.name || ''
+      }|${result.class?.level || ''}`;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(result);
    });
@@ -100,8 +122,8 @@ const rankResults = (results) => {
       .flatMap(rankGroup)
       .sort((first, second) => {
          const scopeDelta =
-            `${first.program?.name || ''} ${first.class?.level || ''}`.localeCompare(
-               `${second.program?.name || ''} ${second.class?.level || ''}`,
+            `${first.academicYear?.label || ''} ${first.program?.name || ''} ${first.class?.level || ''}`.localeCompare(
+               `${second.academicYear?.label || ''} ${second.program?.name || ''} ${second.class?.level || ''}`,
                'fr',
                { sensitivity: 'base' }
             );
@@ -125,6 +147,7 @@ export {
    formatScaledResult,
    getResultScore,
    getAppreciation,
+   dedupeResults,
    rankResults,
    formatRank,
 };

@@ -23,4 +23,8 @@ export const finalizeResultsValidator = [
       .optional()
       .isMongoId()
       .withMessage("L'identifiant de la classe est invalide."),
+   body('programId')
+      .optional()
+      .isMongoId()
+      .withMessage("L'identifiant de la filière est invalide."),
 ];

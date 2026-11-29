@@ -8,6 +8,7 @@ import { ROLES } from '../constants/roles.js';
 import { USER_STATUS } from '../constants/statuses.js';
 import AuditLog from '../models/AuditLog.js';
 import AppError from '../utils/AppError.js';
+import { dedupeEnrollments } from '../utils/enrollmentDedupe.js';
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -192,10 +193,12 @@ export const getStudentRoster = async (filters = {}) => {
       }
    }
 
-   return Enrollment.find(query)
+   const enrollments = await Enrollment.find(query)
       .populate('student')
       .populate('academicYear')
       .populate('program')
       .populate('class')
       .sort({ createdAt: -1 });
+
+   return dedupeEnrollments(enrollments);
 };

@@ -24,6 +24,7 @@ import {
    calculateRetakeAdjustedAverage,
 } from '../utils/resultCalculations.js';
 import { lockGrade, reviewGrade } from './grade.service.js';
+import { dedupeEnrollments } from '../utils/enrollmentDedupe.js';
 
 const FINAL_GRADE_STATUSES = [GRADE_STATUS.VALIDATED, GRADE_STATUS.LOCKED];
 
@@ -418,8 +419,11 @@ export const getMyResults = async (requester, academicYearId) => {
       .populate('class', 'name level')
       .sort({ createdAt: -1 });
 
+   const canonicalEnrollments = await dedupeEnrollments(enrollments);
    const results = await Promise.all(
-      enrollments.map((enrollment) => calculateEnrollmentResult(enrollment))
+      canonicalEnrollments.map((enrollment) =>
+         calculateEnrollmentResult(enrollment)
+      )
    );
    return results.sort((first, second) =>
       (second.academicYear?.label || '').localeCompare(
@@ -482,14 +486,17 @@ export const getTeacherClassResults = async (requester, academicYearId) => {
       .populate('program', 'name code')
       .populate('class', 'name level');
 
+   const canonicalEnrollments = await dedupeEnrollments(enrollments);
    return Promise.all(
-      enrollments.map((enrollment) => calculateEnrollmentResult(enrollment))
+      canonicalEnrollments.map((enrollment) =>
+         calculateEnrollmentResult(enrollment)
+      )
    );
 };
 
 export const finalizeResults = async (
    requester,
-   { academicYearId, classId }
+   { academicYearId, classId, programId }
 ) => {
    if (requester.role !== ROLES.DIRECTEUR_ETUDES) {
       throw new AppError(
@@ -506,6 +513,9 @@ export const finalizeResults = async (
    if (classId && !mongoose.isValidObjectId(classId)) {
       throw new AppError("L'identifiant de la classe est invalide.", 400);
    }
+   if (programId && !mongoose.isValidObjectId(programId)) {
+      throw new AppError("L'identifiant de la filière est invalide.", 400);
+   }
 
    const academicYear = await AcademicYear.findById(academicYearId);
    if (!academicYear) throw new AppError('Année académique introuvable.', 404);
@@ -518,11 +528,13 @@ export const finalizeResults = async (
       status: 'APPROVED',
    };
    if (classId) enrollmentQuery.class = classId;
-   const enrollments = await Enrollment.find(enrollmentQuery)
+   if (programId) enrollmentQuery.program = programId;
+   const foundEnrollments = await Enrollment.find(enrollmentQuery)
       .populate('student', 'matricule ina firstName lastName dateOfBirth placeOfBirth gender')
       .populate('academicYear', 'label status')
       .populate('program', 'name code')
       .populate('class', 'name level');
+   const enrollments = await dedupeEnrollments(foundEnrollments);
 
    if (!enrollments.length) {
       throw new AppError(
@@ -603,6 +615,7 @@ export const finalizeResults = async (
       entityId: academicYear._id,
       newValue: {
          classId: classId || null,
+         programId: programId || null,
          updatedGrades,
          finalResults: currentResults.length,
       },
