@@ -1399,8 +1399,29 @@ tr:last-child td {
    margin: 10mm;
 }
 
+@page results-portrait {
+   size: A4 portrait;
+   margin: 14mm;
+}
+
 .results-print-document {
    display: none;
+}
+
+.results-header-banner {
+   display: none;
+}
+
+.results-motto .motto-travail {
+   color: #c62828 !important;
+}
+
+.results-motto .motto-justice {
+   color: #ef8c00 !important;
+}
+
+.results-motto .motto-solidarite {
+   color: #16803c !important;
 }
 
 @media print {
@@ -1458,6 +1479,20 @@ tr:last-child td {
       height: 64px;
    }
 
+   body.print-bulletin .results-print-document .print-brand .print-logo {
+      width: 72px;
+      height: 72px;
+   }
+
+   body.print-bulletin .results-header-banner {
+      display: block;
+      width: 100%;
+      max-width: 240mm;
+      height: 16mm;
+      margin: 6px auto 10px;
+      object-fit: contain;
+   }
+
    .print-brand .print-institution {
       margin: 0;
       padding: 0;
@@ -1511,6 +1546,14 @@ tr:last-child td {
 
    body.print-bulletin .results-print-document {
       display: block !important;
+      page: results-landscape;
+   }
+
+   body.print-portrait .results-print-document {
+      page: results-portrait;
+   }
+
+   body.print-landscape .results-print-document {
       page: results-landscape;
    }
 
@@ -7944,9 +7987,27 @@ body {
    }
 
    .official-signatures {
+      position: relative;
       display: flex;
       justify-content: space-between;
+      min-height: 30mm;
       margin-top: 24px;
+   }
+
+   .official-signatures .official-asset {
+      position: absolute;
+      bottom: 0;
+      width: 32mm;
+      height: 24mm;
+      object-fit: contain;
+   }
+
+   .official-signatures .stamp-asset {
+      left: 8mm;
+   }
+
+   .official-signatures .signature-asset {
+      right: 8mm;
    }
 }
 

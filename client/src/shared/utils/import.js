@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { IMPORT_FIELDS } from '../constants/import.js';
 import { IMPORT_ALIASES } from '../constants/import.js';
+import { repairMojibake } from './text.js';
 
 const stripBom = (value) => String(value ?? '').replace(/^\uFEFF/, '');
 
@@ -77,7 +78,10 @@ const parseImportText = (source) => {
 
 const normalizeImportRecord = (record) =>
    Object.fromEntries(
-      Object.entries(record).map(([key, value]) => [stripBom(key), value])
+      Object.entries(record).map(([key, value]) => [
+         stripBom(key),
+         repairMojibake(value),
+      ])
    );
 
 const escapeCsvCell = (cell) => {

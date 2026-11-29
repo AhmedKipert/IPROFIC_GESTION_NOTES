@@ -8,7 +8,7 @@ import {
    TextField,
    Typography,
 } from '@mui/material';
-import { CalendarDays, GraduationCap, Layers3, Plus } from 'lucide-react';
+import { CalendarDays, GraduationCap, ImagePlus, Layers3, Plus } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
 import { ManagementTabs } from '../../../shared/components/ui/ManagementTabs.jsx';
@@ -23,6 +23,7 @@ import {
 } from '../../../shared/components/ui/ResponsiveTableView.jsx';
 import { useResponsiveTableViewMode } from '../../../shared/utils/viewMode.js';
 import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
+import { DocumentAssetsPanel } from './DocumentAssetsPanel.jsx';
 
 function AdminSetupPanel({ token, role }) {
    const [years, setYears] = useState([]);
@@ -155,6 +156,15 @@ function AdminSetupPanel({ token, role }) {
                      setActiveForm('class');
                   }}>
                   Nouvelle classe
+               </Button>
+               <Button
+                  variant="outlined"
+                  startIcon={<ImagePlus size={17} />}
+                  onClick={() => {
+                     setActiveForm('');
+                     setActiveCatalog('assets');
+                  }}>
+                  Cachet et signature
                </Button>
             </Box>
          </Box>
@@ -459,6 +469,7 @@ function AdminSetupPanel({ token, role }) {
                   : []),
                { id: 'programs', label: 'Programmes', count: programs.length },
                { id: 'classes', label: 'Classes', count: classes.length },
+               { id: 'assets', label: 'Cachet & signature' },
             ]}
          />
          {role === 'ADMIN' && activeCatalog === 'years' && (
@@ -951,6 +962,7 @@ function AdminSetupPanel({ token, role }) {
                </ResponsiveTableView>
             </div>
          )}
+         {activeCatalog === 'assets' && <DocumentAssetsPanel token={token} />}
          <ConfirmDialog
             open={Boolean(pendingRun)}
             title="Confirmer ce changement de statut ?"

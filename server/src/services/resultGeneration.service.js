@@ -22,6 +22,7 @@ import {
 import AppError from '../utils/AppError.js';
 import { dedupeEnrollments } from '../utils/enrollmentDedupe.js';
 import { buildResultScopeKey } from '../utils/resultScope.js';
+import { repairMojibake } from '../utils/text.js';
 import {
    calculateModuleAverages,
    calculateOverallAverage,
@@ -613,14 +614,14 @@ export const generateScopedResults = async (
          enrollment: enrollment._id,
          student: objectId(enrollment.student),
          studentInfo: {
-            matricule: enrollment.student?.matricule || '',
-            ina: enrollment.student?.ina || '',
-            firstName: enrollment.student?.firstName || '',
-            lastName: enrollment.student?.lastName || '',
+            matricule: repairMojibake(enrollment.student?.matricule || ''),
+            ina: repairMojibake(enrollment.student?.ina || ''),
+            firstName: repairMojibake(enrollment.student?.firstName || ''),
+            lastName: repairMojibake(enrollment.student?.lastName || ''),
          },
          classInfo: {
-            name: schoolClass.name,
-            level: schoolClass.level,
+            name: repairMojibake(schoolClass.name),
+            level: repairMojibake(schoolClass.level),
          },
          scale,
          average,

@@ -18,8 +18,9 @@ import AuditLog from '../models/AuditLog.js';
 
 import { ROLES } from '../constants/roles.js';
 import { USER_STATUS } from '../constants/statuses.js';
+import { repairMojibake } from '../utils/text.js';
 
-const clean = (value) => String(value ?? '').trim();
+const clean = (value) => repairMojibake(String(value ?? '')).trim();
 const upper = (value) => clean(value).toUpperCase();
 
 const normalizeGender = (value) => {

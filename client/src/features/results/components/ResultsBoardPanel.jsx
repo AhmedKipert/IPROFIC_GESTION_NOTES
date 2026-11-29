@@ -10,7 +10,7 @@ import {
    TextField,
    Typography,
 } from '@mui/material';
-import { FileText, LockKeyhole, Printer, Search } from 'lucide-react';
+import { Download, FileText, LockKeyhole, Printer, Search } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
@@ -33,6 +33,13 @@ import {
    formatGradeStatus,
 } from '../../../shared/utils/format.js';
 import { formatScaledResult, getAppreciation } from '../../../shared/utils/results.js';
+import { repairMojibake } from '../../../shared/utils/text.js';
+import { SETUP_ROLES } from '../../../shared/constants/roles.js';
+import {
+   activeAssetDataUrls,
+   normalizeDocumentAssets,
+} from '../../../shared/utils/documentAssets.js';
+import { downloadResultsWorkbook } from '../../../shared/utils/resultsExport.js';
 
 const SCOPE_OPTIONS = [
    { value: 'CLASS', label: 'Résultats complets de la classe' },
@@ -48,15 +55,23 @@ const scopeLabel = (scopeType, module, subjectName) => {
    return 'Résultats complets de la classe';
 };
 
+const repairRecord = (record) =>
+   Object.fromEntries(
+      Object.entries(record || {}).map(([key, value]) => [
+         key,
+         repairMojibake(value),
+      ])
+   );
+
 const averageLabel = (scopeType) => {
-   if (scopeType === 'MODULE') return 'M. du module';
+   if (scopeType === 'MODULE') return 'Moyenne';
    if (scopeType === 'SUBJECT') return 'M. de la matière';
    return 'M. annuelle';
 };
 
 function ResultsBoardPanel({ token, role, academicYears = [] }) {
    const [scopes, setScopes] = useState({
-      academicYears,
+      academicYears: academicYears.map(repairRecord),
       programs: [],
       levels: [],
    });
@@ -80,6 +95,25 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
    const [notice, setNotice] = useState('');
    const [error, setError] = useState('');
    const [viewMode, setViewMode] = useResponsiveTableViewMode();
+   const [printOrientation, setPrintOrientation] = useState('landscape');
+   const [documentAssets, setDocumentAssets] = useState(() =>
+      normalizeDocumentAssets(null)
+   );
+   const [exporting, setExporting] = useState(false);
+
+   useEffect(() => {
+      let active = true;
+      apiRequest('/document-assets', { token })
+         .then((data) => {
+            if (active) setDocumentAssets(normalizeDocumentAssets(data));
+         })
+         .catch(() => {
+            if (active) setDocumentAssets(normalizeDocumentAssets(null));
+         });
+      return () => {
+         active = false;
+      };
+   }, [token]);
 
    useEffect(() => {
       let active = true;
@@ -93,7 +127,15 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
       apiRequest(`/results/scopes${query ? `?${query}` : ''}`, { token })
          .then((data) => {
             if (!active) return;
-            setScopes(data);
+            setScopes({
+               academicYears: (data.academicYears || []).map(repairRecord),
+               programs: (data.programs || []).map(repairRecord),
+               levels: (data.levels || []).map((item) => ({
+                  ...item,
+                  level: repairMojibake(item.level),
+                  classes: (item.classes || []).map(repairRecord),
+               })),
+            });
             if (!selectedYearId && data.academicYears?.length) {
                const activeYear =
                   data.academicYears.find((year) => year.status === 'ACTIVE') ||
@@ -124,7 +166,7 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
             setSubjectOptions(
                (data.modules || []).flatMap((module) =>
                   module.subjects.map((subject) => ({
-                     ...subject,
+                     ...repairRecord(subject),
                      module: module.period,
                   }))
                )
@@ -206,8 +248,21 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
    const normalizeResults = (items) =>
       items.map((item) => ({
          ...item,
-         student: item.studentInfo,
-         class: { _id: item.class, ...item.classInfo },
+         student: Object.fromEntries(
+            Object.entries(item.studentInfo || {}).map(([key, value]) => [
+               key,
+               repairMojibake(value),
+            ])
+         ),
+         class: {
+            _id: item.class,
+            ...Object.fromEntries(
+               Object.entries(item.classInfo || {}).map(([key, value]) => [
+                  key,
+                  repairMojibake(value),
+               ])
+            ),
+         },
          program: {
             _id: item.program,
             name: selectedProgram?.name || '',
@@ -302,11 +357,40 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
       resetKey: `${selectedClassId}|${scopeType}|${selectedModule}|${selectedSubjectId}|${studentSearch}|${results.length}`,
    });
 
+   const activeAssets = useMemo(
+      () => activeAssetDataUrls(documentAssets),
+      [documentAssets]
+   );
+
    const printResults = () => {
-      const cleanup = () => document.body.classList.remove('print-bulletin');
+      const cleanup = () => {
+         document.body.classList.remove('print-bulletin', 'print-portrait', 'print-landscape');
+      };
       document.body.classList.add('print-bulletin');
+      document.body.classList.add(
+         printOrientation === 'portrait' ? 'print-portrait' : 'print-landscape'
+      );
       window.addEventListener('afterprint', cleanup, { once: true });
       window.print();
+   };
+
+   const exportResults = async () => {
+      setExporting(true);
+      setError('');
+      try {
+         await downloadResultsWorkbook(results, {
+            academicYearLabel: selectedYear?.label || '',
+            scopeType,
+            module: selectedModule,
+            orientation: printOrientation,
+            assets: activeAssets,
+         });
+         setNotice('Classeur XLSX généré avec la structure officielle.');
+      } catch (exportError) {
+         setError(exportError.message || 'Export XLSX impossible.');
+      } finally {
+         setExporting(false);
+      }
    };
 
    const renderAverage = (result) =>
@@ -489,6 +573,16 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
                      <MenuItem value="true">Avec classement</MenuItem>
                      <MenuItem value="false">Sans classement</MenuItem>
                   </TextField>
+                  <TextField
+                     select
+                     size="small"
+                     fullWidth
+                     label="Impression"
+                     value={printOrientation}
+                     onChange={(event) => setPrintOrientation(event.target.value)}>
+                     <MenuItem value="portrait">Portrait</MenuItem>
+                     <MenuItem value="landscape">Paysage</MenuItem>
+                  </TextField>
                   {scopeType === 'MODULE' && (
                      <TextField
                         select
@@ -527,6 +621,22 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
                         ))}
                      </TextField>
                   )}
+               </Box>
+            )}
+            {(activeAssets.cachet || activeAssets.signature) && (
+               <Box className="result-assets" sx={{ mt: 2 }}>
+                  <Typography component="p" className="muted" sx={{ fontSize: 12 }}>
+                     Assets officiels actifs :{' '}
+                     {[
+                        activeAssets.cachet && 'cachet',
+                        activeAssets.signature && 'signature',
+                     ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                     .
+                     {SETUP_ROLES.includes(role) &&
+                        ' Modification possible dans Paramétrage.'}
+                  </Typography>
                </Box>
             )}
             <Box className="table-actions" sx={{ mt: 2 }}>
@@ -591,6 +701,13 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
                         {isFinalizing ? 'Finalisation…' : 'Rendre définitifs'}
                      </Button>
                   )}
+                  <Button
+                     variant="outlined"
+                     startIcon={<Download size={17} />}
+                     onClick={exportResults}
+                     disabled={!results.length || exporting}>
+                     {exporting ? 'Export…' : 'Exporter XLSX'}
+                  </Button>
                   <Button
                      variant="contained"
                      startIcon={<Printer size={17} />}
@@ -941,11 +1058,20 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
                <p className="print-institution">IPROFIC Nelson Mandela</p>
             </div>
             <p className="official-line">REPUBLIQUE DE GUINEE</p>
-            <p className="official-line">TRAVAIL-JUSTICE-SOLIDARITE</p>
+            <p className="official-line results-motto">
+               <span className="motto-travail">TRAVAIL</span>
+               <span className="motto-justice">-JUSTICE</span>
+               <span className="motto-solidarite">-SOLIDARITE</span>
+            </p>
             <p className="official-line official-ministry">
                MINISTERE DE L'ENSEIGNEMENT TECHNIQUE DE LA FORMATION
                PROFESSIONELLE ET DE L'EMPLOI
             </p>
+            <img
+               className="results-header-banner"
+               src="/attestation-header.png"
+               alt="En-tête officiel IPROFIC"
+            />
             <p className="eyebrow">
                SERVICE EXAMEN CONCOURS ET EVALUATIONS DU COMPLEXE
             </p>
@@ -1024,6 +1150,20 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
             <div className="official-signatures">
                <span>Le Directeur des Etudes</span>
                <span>Le Directeur du SEC</span>
+               {activeAssets.cachet && (
+                  <img
+                     className="official-asset stamp-asset"
+                     src={activeAssets.cachet}
+                     alt="Cachet officiel"
+                  />
+               )}
+               {activeAssets.signature && (
+                  <img
+                     className="official-asset signature-asset"
+                     src={activeAssets.signature}
+                     alt="Signature autorisée"
+                  />
+               )}
             </div>
          </section>
 

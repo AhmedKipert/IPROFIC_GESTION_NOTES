@@ -27,19 +27,21 @@ function ManagementTabs({ label, tabs, active, onChange }) {
                   label={
                      <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         {tab.label}
-                        <Box
-                           component="span"
-                           sx={{
-                              px: 0.9,
-                              py: 0.1,
-                              borderRadius: 999,
-                              bgcolor: active === tab.id ? '#d6eee7' : '#e8efec',
-                              color: active === tab.id ? '#15574f' : '#5f736c',
-                              fontSize: 12,
-                              fontWeight: 700,
-                           }}>
-                           {tab.count}
-                        </Box>
+                        {tab.count !== undefined && (
+                           <Box
+                              component="span"
+                              sx={{
+                                 px: 0.9,
+                                 py: 0.1,
+                                 borderRadius: 999,
+                                 bgcolor: active === tab.id ? '#d6eee7' : '#e8efec',
+                                 color: active === tab.id ? '#15574f' : '#5f736c',
+                                 fontSize: 12,
+                                 fontWeight: 700,
+                              }}>
+                              {tab.count}
+                           </Box>
+                        )}
                      </Box>
                   }
                />
