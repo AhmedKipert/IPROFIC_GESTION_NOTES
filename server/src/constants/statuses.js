@@ -34,6 +34,12 @@ export const RESULT_DECISION = Object.freeze({
    NON_ADMIS: 'NON_ADMIS',
 });
 
+export const RESULT_SCOPE_TYPE = Object.freeze({
+   SUBJECT: 'SUBJECT',
+   MODULE: 'MODULE',
+   CLASS: 'CLASS',
+});
+
 export const EVALUATION_TYPE = Object.freeze({
    NORMAL: 'NORMAL',
    RETAKE: 'RETAKE',

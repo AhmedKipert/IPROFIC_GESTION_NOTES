@@ -90,7 +90,7 @@ const buildSheet = (group, options) => {
    return sheet;
 };
 
-/** Construit un classeur conforme au modèle reçu, un onglet par filière/niveau. */
+/** Construit un classeur conforme au modèle reçu, un onglet par classe. */
 const buildResultsWorkbook = (results, options = {}) => {
    const workbook = XLSX.utils.book_new();
    const groups = new Map();
@@ -100,12 +100,15 @@ const buildResultsWorkbook = (results, options = {}) => {
          result.program?.name || result.program?.code || 'FILIERE';
       const programCode = result.program?.code || programLabel;
       const level = result.class?.level || '';
-      const key = `${programCode}|${level}`;
+      const className = result.class?.name || '';
+      const classId =
+         result.class?._id || result.class?.id || className || 'CLASSE';
+      const key = `${programCode}|${level}|${classId}`;
       if (!groups.has(key)) {
          groups.set(key, {
             level,
             programLabel,
-            sheetName: `${normalizeLevel(level).split(' ')[0]} ${programCode}`,
+            sheetName: `${normalizeLevel(level).split(' ')[0]} ${programCode} ${className}`.trim(),
             results: [],
          });
       }

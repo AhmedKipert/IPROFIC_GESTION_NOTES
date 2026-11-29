@@ -76,7 +76,7 @@ export const updateSubject = async (subjectId, data, actorId) => {
 
 export const getSubjectConfigurations = async (filters = {}) => {
    const query = {};
-   for (const field of ['academicYear', 'program', 'level', 'subject']) {
+   for (const field of ['academicYear', 'program', 'level', 'module', 'subject']) {
       if (filters[field]) query[field] = filters[field];
    }
 

@@ -1,5 +1,8 @@
 import { Router } from 'express';
 import {
+   getClassSubjectsController,
+   generateResultsController,
+   getResultScopesController,
    getStudentRecordResultController,
    finalizeResultsController,
    getMyResultsController,
@@ -10,9 +13,12 @@ import authorize from '../middleware/authorize.js';
 import validate from '../middleware/validate.js';
 import { ROLES } from '../constants/roles.js';
 import {
-   studentRecordResultIdValidator,
+   classSubjectsValidator,
    finalizeResultsValidator,
+   generateResultsValidator,
    myResultsValidator,
+   resultScopesValidator,
+   studentRecordResultIdValidator,
    teacherResultsValidator,
 } from '../validators/result.validator.js';
 
@@ -25,6 +31,48 @@ router.post(
    finalizeResultsValidator,
    validate,
    finalizeResultsController
+);
+
+router.get(
+   '/scopes',
+   authenticate,
+   authorize(
+      ROLES.ADMIN,
+      ROLES.DIRECTEUR_ETUDES,
+      ROLES.DIRECTEUR_SCOLARITE,
+      ROLES.ENSEIGNANT
+   ),
+   resultScopesValidator,
+   validate,
+   getResultScopesController
+);
+
+router.get(
+   '/classes/:classId/subjects',
+   authenticate,
+   authorize(
+      ROLES.ADMIN,
+      ROLES.DIRECTEUR_ETUDES,
+      ROLES.DIRECTEUR_SCOLARITE,
+      ROLES.ENSEIGNANT
+   ),
+   classSubjectsValidator,
+   validate,
+   getClassSubjectsController
+);
+
+router.post(
+   '/generate',
+   authenticate,
+   authorize(
+      ROLES.ADMIN,
+      ROLES.DIRECTEUR_ETUDES,
+      ROLES.DIRECTEUR_SCOLARITE,
+      ROLES.ENSEIGNANT
+   ),
+   generateResultsValidator,
+   validate,
+   generateResultsController
 );
 
 router.get(
