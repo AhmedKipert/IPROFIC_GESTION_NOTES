@@ -1,5 +1,4 @@
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
-import bannerImage from '../../../../banner.jpg';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 import { TeacherWorkspace } from '../../studies/components/TeacherWorkspace.jsx';
 
@@ -40,10 +39,7 @@ function TeacherOverview({
                display: 'flex',
                alignItems: 'center',
                justifyContent: 'space-between',
-               gap: 3,
-               backgroundImage: `linear-gradient(115deg, rgba(16,58,67,.95) 0%, rgba(21,87,79,.86) 52%, rgba(23,98,79,.72) 100%), url(${bannerImage})`,
-               backgroundSize: 'cover',
-               backgroundPosition: 'center',
+               gap: 3
             }}>
             <Box className="teacher-overview-copy">
                <Typography component="p" sx={{ ...eyebrowSx, color: '#9fe3cd' }}>
