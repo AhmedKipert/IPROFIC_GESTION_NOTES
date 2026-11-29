@@ -49,7 +49,16 @@ export function AuthProvider({ children }) {
       return data;
    }, []);
 
-   const logout = useCallback(() => {
+   const logout = useCallback(async () => {
+      const token =
+         localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+      if (token) {
+         try {
+            await apiRequest('/auth/logout', { token, method: 'POST' });
+         } catch {
+            // La déconnexion locale reste prioritaire même si l'audit échoue.
+         }
+      }
       clearPersistedSession();
       setSession(null);
       setDashboard(null);

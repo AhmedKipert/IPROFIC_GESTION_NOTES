@@ -299,6 +299,14 @@ export const submitEvaluationGrades = async (evaluationId, teacher) => {
       );
    }
 
+   await AuditLog.create({
+      actor: teacher._id,
+      action: 'GRADES_SUBMITTED_BATCH',
+      entityType: 'Evaluation',
+      entityId: evaluationId,
+      newValue: { count: drafts.length },
+   });
+
    return Grade.find({ evaluation: evaluationId }).populate('enrollment');
 };
 
@@ -425,6 +433,16 @@ export const reviewSubmittedGrades = async (filters = {}, reviewerId) => {
       } catch {
          skipped += 1;
       }
+   }
+
+   if (updated || skipped) {
+      await AuditLog.create({
+         actor: reviewerId,
+         action: 'GRADES_REVIEWED_BATCH',
+         entityType: 'Grade',
+         entityId: grades[0]._id,
+         newValue: { updated, skipped },
+      });
    }
    return { updated, skipped };
 };

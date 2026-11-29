@@ -1,6 +1,7 @@
 import { Box, Button } from '@mui/material';
 import {
    BarChart3,
+   ChartNoAxesCombined,
    CircleHelp,
    FileSpreadsheet,
    FileText,
@@ -15,18 +16,21 @@ function OverviewShortcuts({ role, onNavigate }) {
    const shortcuts =
       {
          ADMIN: [
+            { label: 'Statistiques', panel: 'stats', icon: ChartNoAxesCombined },
             { label: 'Résultats', panel: 'results', icon: BarChart3 },
             { label: 'Classes et élèves', panel: 'classes', icon: School },
             { label: 'Utilisateurs', panel: 'users', icon: UserRound },
             { label: 'Journal d’audit', panel: 'audit', icon: ScrollText },
          ],
          DIRECTEUR_ETUDES: [
+            { label: 'Statistiques', panel: 'stats', icon: ChartNoAxesCombined },
             { label: 'Pédagogie', panel: 'pedagogy', icon: GraduationCap },
             { label: 'Classes et élèves', panel: 'classes', icon: School },
             { label: 'Documents', panel: 'documents', icon: FileText },
             { label: 'Résultats', panel: 'results', icon: BarChart3 },
          ],
          DIRECTEUR_SCOLARITE: [
+            { label: 'Statistiques', panel: 'stats', icon: ChartNoAxesCombined },
             { label: 'Classes et élèves', panel: 'classes', icon: School },
             { label: 'Importer des élèves', panel: 'classes', icon: FileSpreadsheet },
             { label: 'Résultats', panel: 'results', icon: BarChart3 },
@@ -38,6 +42,7 @@ function OverviewShortcuts({ role, onNavigate }) {
                target: 'teacher-workspace',
                icon: SquarePen,
             },
+            { label: 'Statistiques', panel: 'stats', icon: ChartNoAxesCombined },
             { label: 'Guide', panel: 'guide', icon: CircleHelp },
          ],
          ELEVE: [

@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { Types } from 'mongoose';
 import User from '../models/User.js';
+import AuditLog from '../models/AuditLog.js';
 import { ROLES } from '../constants/roles.js';
 import AppError from '../utils/AppError.js';
 import { generateToken } from '../utils/jwt.js';
@@ -19,12 +21,35 @@ export const login = async ({ email, password }) => {
    );
 
    if (!user || !(await user.comparePassword(password))) {
+      const unknownActor = new Types.ObjectId();
+      await AuditLog.create({
+         actor: unknownActor,
+         action: 'LOGIN_FAILED',
+         entityType: 'Auth',
+         entityId: unknownActor,
+         newValue: { email: email.toLowerCase() },
+         reason: 'Identifiants incorrects',
+      });
       throw new AppError('Email ou mot de passe incorrect.', 401);
    }
 
    if (user.status !== USER_STATUS.ACTIVE) {
+      await AuditLog.create({
+         actor: user._id,
+         action: 'LOGIN_FAILED',
+         entityType: 'Auth',
+         entityId: user._id,
+         reason: 'Compte inactif',
+      });
       throw new AppError('Ce compte utilisateur est désactivé.', 403);
    }
+
+   await AuditLog.create({
+      actor: user._id,
+      action: 'USER_LOGGED_IN',
+      entityType: 'Auth',
+      entityId: user._id,
+   });
 
    return {
       token: generateToken(user),
@@ -54,6 +79,13 @@ export const changePassword = async (
    user.passwordResetRequestedAt = undefined;
    await user.save();
 
+   await AuditLog.create({
+      actor: user._id,
+      action: 'USER_PASSWORD_CHANGED',
+      entityType: 'Auth',
+      entityId: user._id,
+   });
+
    return {
       token: generateToken(user),
       user,
@@ -63,10 +95,30 @@ export const changePassword = async (
 export const requestPasswordReset = async (email) => {
    const user = await User.findOne({ email: email.toLowerCase(), status: USER_STATUS.ACTIVE, deletedAt: null })
       .select('+passwordResetRequestedAt');
-   if (!user) return;
+   if (!user) {
+      const unknownActor = new Types.ObjectId();
+      await AuditLog.create({
+         actor: unknownActor,
+         action: 'PASSWORD_RESET_REQUESTED',
+         entityType: 'Auth',
+         entityId: unknownActor,
+         newValue: { email: email.toLowerCase() },
+         reason: 'Compte introuvable ou inactif',
+      });
+      return;
+   }
 
    const now = new Date();
-   if (user.passwordResetRequestedAt && now - user.passwordResetRequestedAt < RESET_REQUEST_COOLDOWN_MS) return;
+   if (user.passwordResetRequestedAt && now - user.passwordResetRequestedAt < RESET_REQUEST_COOLDOWN_MS) {
+      await AuditLog.create({
+         actor: user._id,
+         action: 'PASSWORD_RESET_REQUESTED',
+         entityType: 'Auth',
+         entityId: user._id,
+         reason: 'Demande refusée : délai de sécurité',
+      });
+      return;
+   }
 
    if (!env.resendApiKey || !env.mailFrom) {
       console.error('[password-reset] Configurez RESEND_API_KEY et MAIL_FROM pour envoyer les liens.');
@@ -78,6 +130,14 @@ export const requestPasswordReset = async (email) => {
    user.passwordResetExpiresAt = new Date(now.getTime() + RESET_LINK_TTL_MS);
    user.passwordResetRequestedAt = now;
    await user.save();
+
+   await AuditLog.create({
+      actor: user._id,
+      action: 'PASSWORD_RESET_REQUESTED',
+      entityType: 'Auth',
+      entityId: user._id,
+      newValue: { email: user.email },
+   });
 
    const resetUrl = `${env.clientUrl.replace(/\/$/, '')}/?resetToken=${token}`;
    const firstName = escapeHtml(user.firstName);
@@ -126,4 +186,11 @@ export const resetPassword = async ({ token, newPassword }) => {
    user.passwordResetExpiresAt = undefined;
    user.passwordResetRequestedAt = undefined;
    await user.save();
+
+   await AuditLog.create({
+      actor: user._id,
+      action: 'PASSWORD_RESET_COMPLETED',
+      entityType: 'Auth',
+      entityId: user._id,
+   });
 };

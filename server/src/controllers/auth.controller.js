@@ -4,6 +4,22 @@ import {
    login,
    resetPassword,
 } from '../services/auth.service.js';
+import AuditLog from '../models/AuditLog.js';
+
+export const logoutController = async (req, res) => {
+   await AuditLog.create({
+      actor: req.user._id,
+      action: 'USER_LOGGED_OUT',
+      entityType: 'Auth',
+      entityId: req.user._id,
+   });
+
+   return res.status(200).json({
+      success: true,
+      message: 'Déconnexion enregistrée.',
+      data: null,
+   });
+};
 
 export const loginController = async (req, res) => {
    const result = await login(req.body);

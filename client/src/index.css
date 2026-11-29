@@ -8166,3 +8166,65 @@ body {
       overflow: visible;
    }
 }
+
+.stats-panel {
+   display: grid;
+   gap: 18px;
+}
+
+.stats-toolbar {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 14px;
+}
+
+.stats-chart-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+   gap: 16px;
+}
+
+.stats-chart-card {
+   min-width: 0;
+   padding: 16px;
+   border: 1px solid #dce8e2;
+   border-radius: 14px;
+   background: #fff;
+   box-shadow: 0 12px 32px -26px rgba(21, 87, 79, 0.5);
+}
+
+.stats-chart-card h4 {
+   margin: 0 0 12px;
+   font-size: 15px;
+   font-weight: 800;
+   color: #24564d;
+}
+
+.stats-chart-body {
+   width: 100%;
+   min-height: 260px;
+}
+
+.stats-chart-body .muted {
+   display: grid;
+   place-items: center;
+   height: 100%;
+   margin: 0;
+}
+
+@media screen and (max-width: 720px) {
+   .stats-toolbar {
+      align-items: stretch;
+      flex-direction: column;
+   }
+
+   .stats-toolbar .MuiTextField-root {
+      width: 100%;
+   }
+
+   .stats-chart-grid {
+      grid-template-columns: minmax(0, 1fr);
+   }
+}

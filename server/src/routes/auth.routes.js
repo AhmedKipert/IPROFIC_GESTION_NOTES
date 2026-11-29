@@ -3,6 +3,7 @@ import {
    changePasswordController,
    forgotPasswordController,
    loginController,
+   logoutController,
    resetPasswordController,
 } from '../controllers/auth.controller.js';
 import authenticate from '../middleware/authenticate.js';
@@ -20,6 +21,7 @@ const router = Router();
 router.post('/login', rateLimit({ limit: 10, windowMs: 15 * 60 * 1000, keyPrefix: 'login' }), loginValidator, validate, loginController);
 router.post('/forgot-password', rateLimit({ limit: 3, windowMs: 15 * 60 * 1000, keyPrefix: 'forgot-password' }), forgotPasswordValidator, validate, forgotPasswordController);
 router.post('/reset-password', rateLimit({ limit: 10, windowMs: 15 * 60 * 1000, keyPrefix: 'reset-password' }), resetPasswordValidator, validate, resetPasswordController);
+router.post('/logout', authenticate, logoutController);
 router.post(
    '/change-password',
    authenticate,

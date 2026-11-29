@@ -1,6 +1,7 @@
 import {
    BarChart3,
    BookOpen,
+   ChartNoAxesCombined,
    FileText,
    GraduationCap,
    LayoutDashboard,
@@ -21,6 +22,7 @@ import {
 /** Identifiant de panneau => chemin URL (source unique de vérité). */
 export const PANEL_ROUTES = {
    overview: '/',
+   stats: '/statistiques',
    results: '/resultats',
    guide: '/guide',
    documents: '/documents',
@@ -41,6 +43,13 @@ export const NAVIGATION_GROUPS = [
             label: 'Vue d’ensemble',
             icon: LayoutDashboard,
             roles: ALL_ROLES,
+            primary: true,
+         },
+         {
+            panel: 'stats',
+            label: 'Statistiques',
+            icon: ChartNoAxesCombined,
+            roles: TEACHING_ROLES,
             primary: true,
          },
          {

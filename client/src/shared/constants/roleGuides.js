@@ -34,6 +34,12 @@ const ROLE_GUIDES = {
             action: 'Consulter les résultats',
          },
          {
+            title: 'Suivre les statistiques',
+            text: 'Ouvrez Statistiques pour suivre les comptes, les classes, les notes et l’activité récente de l’application.',
+            panel: 'stats',
+            action: 'Ouvrir les statistiques',
+         },
+         {
             title: 'Vérifier les opérations sensibles',
             text: 'Utilisez le journal d’audit pour retrouver les changements importants et les décisions prises dans l’application.',
             panel: 'audit',
@@ -111,6 +117,12 @@ const ROLE_GUIDES = {
             action: 'Ouvrir les bulletins',
          },
          {
+            title: 'Suivre les statistiques pédagogiques',
+            text: 'Consultez la répartition des notes, les évaluations par module et l’activité de validation dans Statistiques.',
+            panel: 'stats',
+            action: 'Ouvrir les statistiques',
+         },
+         {
             title: 'Vérifier les classes',
             text: 'Consultez les élèves d’une classe lorsque vous contrôlez une affectation ou une évaluation.',
             panel: 'classes',
@@ -150,6 +162,12 @@ const ROLE_GUIDES = {
             text: 'Suivez les moyennes et décisions par classe, puis ouvrez les bulletins individuels lorsque les résultats sont disponibles.',
             panel: 'results',
             action: 'Consulter les résultats',
+         },
+         {
+            title: 'Suivre les effectifs',
+            text: 'La page Statistiques présente les élèves par filière, la répartition par genre et l’occupation des classes.',
+            panel: 'stats',
+            action: 'Ouvrir les statistiques',
          },
          {
             title: 'Retrouver un bulletin',
@@ -197,6 +215,12 @@ const ROLE_GUIDES = {
             text: 'Si une note vous est retournée, lisez le motif, corrigez-la et soumettez-la de nouveau. Pour une note verrouillée, contactez la Direction des études.',
             panel: 'overview',
             action: 'Consulter mon espace de travail',
+         },
+         {
+            title: 'Suivre votre progression',
+            text: 'Ouvrez Statistiques pour voir la répartition de vos notes, la saisie par évaluation et votre activité récente.',
+            panel: 'stats',
+            action: 'Ouvrir mes statistiques',
          },
       ],
       tips: [

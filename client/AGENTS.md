@@ -13,6 +13,7 @@
   Thème aligné sur les couleurs IPROFIC dans `app/providers/ThemeProvider.jsx`,
   monté avec `StyledEngineProvider injectFirst` (le CSS maison garde la priorité).
 - Icônes SVG : `lucide-react` uniquement (pas de `@mui/icons-material`).
+- **Recharts** pour les graphiques de la page Statistiques (camemberts, barres, courbes).
 - **SheetJS (`xlsx`)** pour l'import et l'export des classeurs côté navigateur.
 
 ## Commandes
@@ -46,6 +47,7 @@ src/
 ├─ features/
 │  ├─ auth/         components/  LoginForm, ResetPasswordForm, ChangePasswordForm
 │  ├─ dashboard/    components/ + pages/OverviewPage
+│  ├─ stats/        components/StatsPanel + pages/StatsPage (Recharts)
 │  ├─ users/        components/ + pages/UsersPage
 │  ├─ audit/        components/ + pages/AuditPage
 │  ├─ corrections/  components/ + pages/ExceptionsPage
@@ -82,6 +84,7 @@ ses appels API/hooks. Une page lit le contexte du layout via
 | `/reinitialiser-mot-de-passe?resetToken=…` | Lien de réinitialisation |
 | `/changer-mot-de-passe` | Mot de passe temporaire (obligatoire) |
 | `/` | Vue d'ensemble |
+| `/statistiques` | Statistiques (administration, directions, enseignants) |
 | `/resultats`, `/guide` | Résultats, guide |
 | `/documents`, `/classes` | Scolarité (import des élèves) |
 | `/pedagogie?vue=…`, `/parametrage`, `/corrections` | Pédagogie et notes |
@@ -92,7 +95,8 @@ ses appels API/hooks. Une page lit le contexte du layout via
 Sont modernisés : le thème, le shell responsive (`DashboardLayout` : Drawer +
 AppBar), les écrans d'authentification (`LoginForm`, `ResetPasswordForm`,
 `ChangePasswordForm`, `AuthLayout`), l'`OverviewPage` et ses composants, la
-`ResultsPage` (classement et export officiel), les bulletins et attestations,
+page `StatsPage` (Recharts), la `ResultsPage` (classement et export officiel),
+les bulletins et attestations,
 la scolarité (classes, import Excel),
 la pédagogie (`StudiesPanel`, `TeacherWorkspace`), le paramétrage, les
 utilisateurs, l'audit, les corrections et le guide, ainsi que les primitives

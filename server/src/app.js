@@ -23,6 +23,7 @@ import auditRoutes from './routes/audit.routes.js';
 import academicSettingsRoutes from './routes/academic-settings.routes.js';
 import resultRoutes from './routes/result.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
+import statsRoutes from './routes/stats.routes.js';
 import { isAllowedClientOrigin } from './utils/clientOrigin.js';
 const app = express();
 
@@ -95,6 +96,7 @@ app.use('/api/audit-logs', auditRoutes);
 app.use('/api/academic-settings', academicSettingsRoutes);
 app.use('/api/results', resultRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/stats', statsRoutes);
 
 app.use('/api/academic-years', academicYearRoutes);
 app.use('/api/programs', programRoutes);

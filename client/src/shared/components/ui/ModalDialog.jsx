@@ -8,11 +8,12 @@ import {
    IconButton,
    Typography,
 } from '@mui/material';
-import { X } from 'lucide-react';
+import { Maximize2, Minimize2, X } from 'lucide-react';
 
-function ModalDialog({ eyebrow, title, onClose, children }) {
+function ModalDialog({ eyebrow, title, onClose, children, expandable = false }) {
    const contentRef = useRef(null);
    const [validationError, setValidationError] = useState('');
+   const [fullScreen, setFullScreen] = useState(false);
 
    const handleInvalid = (event) => {
       event.preventDefault();
@@ -50,12 +51,13 @@ function ModalDialog({ eyebrow, title, onClose, children }) {
       <Dialog
          open
          onClose={onClose}
-         maxWidth="md"
-         fullWidth
+         fullScreen={fullScreen}
+         maxWidth={fullScreen ? undefined : 'md'}
+         fullWidth={!fullScreen}
          aria-labelledby="modal-title"
          PaperProps={{
             sx: {
-               borderRadius: 3,
+               borderRadius: fullScreen ? 0 : 3,
                background: 'linear-gradient(180deg, #fff, #f7fbf9)',
                boxShadow: '0 32px 80px -30px rgba(16,58,67,.6)',
             },
@@ -90,9 +92,24 @@ function ModalDialog({ eyebrow, title, onClose, children }) {
                      {title}
                   </Typography>
                </Box>
-               <IconButton aria-label="Fermer" onClick={onClose} size="small">
-                  <X size={19} strokeWidth={2} />
-               </IconButton>
+               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  {expandable && (
+                     <IconButton
+                        aria-label={fullScreen ? 'Réduire' : 'Plein écran'}
+                        title={fullScreen ? 'Réduire' : 'Plein écran'}
+                        onClick={() => setFullScreen((current) => !current)}
+                        size="small">
+                        {fullScreen ? (
+                           <Minimize2 size={19} strokeWidth={2} />
+                        ) : (
+                           <Maximize2 size={19} strokeWidth={2} />
+                        )}
+                     </IconButton>
+                  )}
+                  <IconButton aria-label="Fermer" onClick={onClose} size="small">
+                     <X size={19} strokeWidth={2} />
+                  </IconButton>
+               </Box>
             </Box>
          </DialogTitle>
          <DialogContent
@@ -101,7 +118,7 @@ function ModalDialog({ eyebrow, title, onClose, children }) {
             onInvalidCapture={handleInvalid}
             onInputCapture={clearValidationError}
             onChangeCapture={clearValidationError}
-            sx={{ px: 3, py: 2.5 }}>
+            sx={{ px: 3, py: 2.5, ...(fullScreen ? { flex: 1, overflowY: 'auto' } : {}) }}>
             {validationError && (
                <Alert severity="error" role="alert" aria-live="assertive" sx={{ mb: 2 }}>
                   {validationError}

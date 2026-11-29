@@ -8,6 +8,7 @@ import SubjectConfiguration from '../models/SubjectConfiguration.js';
 import TeachingAssignment from '../models/TeachingAssignment.js';
 import Evaluation from '../models/Evaluation.js';
 import Student from '../models/Student.js';
+import AuditLog from '../models/AuditLog.js';
 import {
    EVALUATION_PERIOD,
    EVALUATION_TYPE,
@@ -594,6 +595,18 @@ export const finalizeResults = async (
          updatedGrades += 1;
       }
    }
+
+   await AuditLog.create({
+      actor: requester._id,
+      action: 'RESULTS_FINALIZED',
+      entityType: 'AcademicYear',
+      entityId: academicYear._id,
+      newValue: {
+         classId: classId || null,
+         updatedGrades,
+         finalResults: currentResults.length,
+      },
+   });
 
    return {
       updatedGrades,

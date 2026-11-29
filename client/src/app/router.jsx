@@ -23,6 +23,9 @@ const named = (loader, name) => loader.then((module) => ({ default: module[name]
 const OverviewPage = lazy(() =>
    named(import('../features/dashboard/pages/OverviewPage.jsx'), 'OverviewPage')
 );
+const StatsPage = lazy(() =>
+   named(import('../features/stats/pages/StatsPage.jsx'), 'StatsPage')
+);
 const ResultsPage = lazy(() =>
    named(import('../features/results/pages/ResultsPage.jsx'), 'ResultsPage')
 );
@@ -52,6 +55,7 @@ const AuditPage = lazy(() =>
 );
 
 const ROUTE_PAGES = {
+   '/statistiques': StatsPage,
    '/resultats': ResultsPage,
    '/guide': GuidePage,
    '/documents': DocumentsPage,

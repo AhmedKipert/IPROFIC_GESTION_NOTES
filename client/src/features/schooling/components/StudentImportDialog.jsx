@@ -185,7 +185,8 @@ function StudentImportDialog({
       <ModalDialog
          eyebrow="IMPORT EN LOT"
          title="Importer des élèves"
-         onClose={reset}>
+         onClose={reset}
+         expandable>
          <div className="import-wizard">
             <Box className="import-step">
                <Typography component="h4" sx={{ fontSize: 15, fontWeight: 800 }}>

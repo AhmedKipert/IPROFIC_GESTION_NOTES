@@ -344,6 +344,26 @@ export const importStudents = async (payload, actorId) => {
             failed,
             accountsCreated,
             enrollmentsCreated,
+            warnings: results.reduce(
+               (total, item) => total + (item.warnings?.length || 0),
+               0
+            ),
+         },
+      });
+   } else if (!dryRun && rows.length && !created && !updated) {
+      await AuditLog.create({
+         actor: actorId,
+         action: 'STUDENTS_IMPORT_REJECTED',
+         entityType: 'Import',
+         entityId: new mongoose.Types.ObjectId(),
+         reason: 'Aucune écriture effectuée',
+         newValue: {
+            total: rows.length,
+            failed,
+            warnings: results.reduce(
+               (total, item) => total + (item.warnings?.length || 0),
+               0
+            ),
          },
       });
    }

@@ -22,6 +22,12 @@ const GRADE_STATUS_LABELS = {
 };
 
 const AUDIT_ACTION_LABELS = {
+   USER_LOGGED_IN: 'Connexion',
+   USER_LOGGED_OUT: 'Déconnexion',
+   LOGIN_FAILED: 'Échec de connexion',
+   USER_PASSWORD_CHANGED: 'Mot de passe modifié',
+   PASSWORD_RESET_REQUESTED: 'Réinitialisation demandée',
+   PASSWORD_RESET_COMPLETED: 'Mot de passe réinitialisé',
    USER_CREATED: 'Compte créé',
    USER_DELETED: 'Compte supprimé',
    USER_STATUS_CHANGED: 'Statut du compte modifié',
@@ -54,9 +60,18 @@ const AUDIT_ACTION_LABELS = {
    GRADE_CORRECTION_REQUESTED: 'Correction demandée',
    GRADE_CORRECTION_APPROVED: 'Correction autorisée',
    GRADE_CORRECTION_REJECTED: 'Correction refusée',
+   GRADE_SUBMITTED_BATCH: 'Notes soumises en lot',
+   GRADE_REVIEWED_BATCH: 'Notes validées en lot',
+   RESULTS_FINALIZED: 'Résultats finalisés',
+   STUDENTS_IMPORTED: 'Élèves importés',
+   STUDENTS_IMPORT_REJECTED: 'Import sans écriture',
+   PROGRAM_STATUS_CHANGED: 'Statut du programme modifié',
+   CLASS_STATUS_CHANGED: 'Statut de la classe modifié',
 };
 
 const AUDIT_ENTITY_LABELS = {
+   Auth: 'Connexion',
+   Import: 'Import',
    User: 'Compte utilisateur',
    Student: 'Élève',
    Enrollment: 'Dossier scolaire',
