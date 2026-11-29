@@ -1,4 +1,4 @@
-
+import { formatDecimal } from './format.js';
 
 const compareResultsByClassAndMerit = (first, second, module = 'ALL') => {
    const classNameDelta =
@@ -33,7 +33,7 @@ const resultHasEnteredGrades = (result) =>
    ) ?? false;
 
 const formatScaledResult = (score, scale) =>
-   Number.isFinite(score) ? `${score.toFixed(2)} / ${scale || '—'}` : '—';
+   Number.isFinite(score) ? `${formatDecimal(score)} / ${scale || '—'}` : '—';
 
 /** Moyenne annuelle du modèle officiel (moyenne des deux modules). */
 const getResultScore = (result) =>

@@ -6,6 +6,15 @@ import { AUDIT_ENTITY_LABELS } from '../constants/labels.js';
 import { EVALUATION_PERIOD_LABELS } from '../constants/domain.js';
 import { EVALUATION_TYPE_LABELS } from '../constants/domain.js';
 
+const formatDecimal = (value, digits = 2) => {
+   const numeric = Number(value);
+   if (!Number.isFinite(numeric)) return '—';
+   return new Intl.NumberFormat('fr-FR', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+   }).format(numeric);
+};
+
 const formatUserStatus = (status) => USER_STATUS_LABELS[status] || status;
 
 const formatAcademicYearStatus = (status) =>
@@ -41,4 +50,4 @@ const auditActionLabel = (action) =>
 const auditEntityLabel = (entityType) =>
    AUDIT_ENTITY_LABELS[entityType] || entityType;
 
-export { formatUserStatus, formatAcademicYearStatus, formatGradeStatus, gradeStatusClass, formatEvaluationStatus, formatEvaluationPeriod, formatEvaluationType, auditActionLabel, auditEntityLabel };
+export { formatDecimal, formatUserStatus, formatAcademicYearStatus, formatGradeStatus, gradeStatusClass, formatEvaluationStatus, formatEvaluationPeriod, formatEvaluationType, auditActionLabel, auditEntityLabel };

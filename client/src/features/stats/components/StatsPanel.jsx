@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Box, LinearProgress, MenuItem, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, LinearProgress, MenuItem, TextField, Typography } from '@mui/material';
 import {
    Bar,
    BarChart,
@@ -15,23 +15,16 @@ import {
    XAxis,
    YAxis,
 } from 'recharts';
-import { ChartNoAxesCombined } from 'lucide-react';
+import { ChartNoAxesCombined, FileDown } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
+import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
 import { MetricCard } from '../../../shared/components/ui/MetricCard.jsx';
-
-const CHART_COLORS = [
-   '#2f7d6b',
-   '#4aa88c',
-   '#78c4a8',
-   '#a9ddc7',
-   '#d3ece1',
-   '#d99a3a',
-   '#8b6bb1',
-];
+import { STATS_CHART_COLORS, STATS_THEME } from '../constants/statsTheme.js';
+import { exportStatsReport } from '../utils/statsReport.js';
 
 const tooltipStyle = {
    borderRadius: 10,
-   border: '1px solid #d8e6e0',
+   border: `1px solid ${STATS_THEME.border}`,
    fontSize: 12,
 };
 
@@ -57,7 +50,7 @@ function ChartContent({ chart }) {
                   {chart.data.map((entry, index) => (
                      <Cell
                         key={entry.label}
-                        fill={CHART_COLORS[index % CHART_COLORS.length]}
+                        fill={STATS_CHART_COLORS[index % STATS_CHART_COLORS.length]}
                      />
                   ))}
                </Pie>
@@ -104,9 +97,21 @@ function ChartContent({ chart }) {
                   key={key.key}
                   dataKey={key.key}
                   name={key.label}
-                  fill={CHART_COLORS[index % CHART_COLORS.length]}
-                  radius={[5, 5, 0, 0]}
-               />
+                  fill={STATS_CHART_COLORS[index % STATS_CHART_COLORS.length]}
+                  radius={[5, 5, 0, 0]}>
+                  {keys.length === 1
+                     ? chart.data.map((entry, rowIndex) => (
+                          <Cell
+                             key={`${entry.label}-${rowIndex}`}
+                             fill={
+                                STATS_CHART_COLORS[
+                                   rowIndex % STATS_CHART_COLORS.length
+                                ]
+                             }
+                          />
+                       ))
+                     : null}
+               </Bar>
             ))}
          </BarChart>
       </ResponsiveContainer>
@@ -117,6 +122,8 @@ function StatsPanel({ token, initialYearId = '' }) {
    const [academicYear, setAcademicYear] = useState(initialYearId);
    const [stats, setStats] = useState(null);
    const [loading, setLoading] = useState(false);
+   const [confirmOpen, setConfirmOpen] = useState(false);
+   const [exporting, setExporting] = useState(false);
    const [error, setError] = useState('');
 
    useEffect(() => {
@@ -143,6 +150,27 @@ function StatsPanel({ token, initialYearId = '' }) {
       };
    }, [token, academicYear]);
 
+   const handleConfirmExport = async () => {
+      setExporting(true);
+      setError('');
+      try {
+         const cards = Array.from(document.querySelectorAll('.stats-chart-card'));
+         const chartBodies = (stats?.charts || []).map((chart) => {
+            const card = cards.find(
+               (element) => element.dataset.chartKey === chart.key
+            );
+            return card?.querySelector('.stats-chart-body') || null;
+         });
+         await exportStatsReport({ stats, chartBodies });
+         setConfirmOpen(false);
+      } catch (exportError) {
+         setError(exportError.message);
+         setConfirmOpen(false);
+      } finally {
+         setExporting(false);
+      }
+   };
+
    return (
       <div className="stats-panel">
          <Box className="stats-toolbar">
@@ -154,21 +182,31 @@ function StatsPanel({ token, initialYearId = '' }) {
                   Indicateurs et répartitions calculés sur l’année sélectionnée.
                </Typography>
             </Box>
-            <TextField
-               select
-               size="small"
-               label="Année scolaire"
-               value={academicYear}
-               onChange={(event) => setAcademicYear(event.target.value)}
-               disabled={loading}
-               sx={{ minWidth: 210 }}>
-               {(stats?.academicYears || []).map((year) => (
-                  <MenuItem key={year._id} value={year._id}>
-                     {year.label}
-                     {year.status === 'ACTIVE' ? ' · En cours' : ''}
-                  </MenuItem>
-               ))}
-            </TextField>
+            <Box className="stats-toolbar-actions">
+               <TextField
+                  select
+                  size="small"
+                  label="Année scolaire"
+                  value={academicYear}
+                  onChange={(event) => setAcademicYear(event.target.value)}
+                  disabled={loading}
+                  sx={{ minWidth: 210 }}>
+                  {(stats?.academicYears || []).map((year) => (
+                     <MenuItem key={year._id} value={year._id}>
+                        {year.label}
+                        {year.status === 'ACTIVE' ? ' · En cours' : ''}
+                     </MenuItem>
+                  ))}
+               </TextField>
+               <Button
+                  variant="contained"
+                  size="small"
+                  startIcon={<FileDown size={16} />}
+                  disabled={!stats || exporting}
+                  onClick={() => setConfirmOpen(true)}>
+                  {exporting ? 'Génération…' : 'Exporter en PDF'}
+               </Button>
+            </Box>
          </Box>
 
          {loading && <LinearProgress className="mb-4" />}
@@ -189,7 +227,7 @@ function StatsPanel({ token, initialYearId = '' }) {
 
                <div className="stats-chart-grid">
                   {stats.charts.map((chart) => (
-                     <section key={chart.key} className="stats-chart-card">
+                     <section key={chart.key} className="stats-chart-card" data-chart-key={chart.key}>
                         <h4>{chart.title}</h4>
                         <div className="stats-chart-body">
                            <ChartContent chart={chart} />
@@ -199,6 +237,17 @@ function StatsPanel({ token, initialYearId = '' }) {
                </div>
             </>
          )}
+
+         <ConfirmDialog
+            open={confirmOpen}
+            title="Exporter le rapport PDF ?"
+            description="Le rapport statistique sera généré puis téléchargé immédiatement sur votre appareil."
+            confirmLabel={exporting ? 'Génération…' : 'Générer le PDF'}
+            severity="info"
+            busy={exporting}
+            onConfirm={handleConfirmExport}
+            onClose={() => setConfirmOpen(false)}
+         />
       </div>
    );
 }

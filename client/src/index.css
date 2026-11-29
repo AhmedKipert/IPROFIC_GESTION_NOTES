@@ -8180,6 +8180,13 @@ body {
    gap: 14px;
 }
 
+.stats-toolbar-actions {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 10px;
+}
+
 .stats-chart-grid {
    display: grid;
    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -8221,6 +8228,10 @@ body {
    }
 
    .stats-toolbar .MuiTextField-root {
+      width: 100%;
+   }
+
+   .stats-toolbar-actions {
       width: 100%;
    }
 

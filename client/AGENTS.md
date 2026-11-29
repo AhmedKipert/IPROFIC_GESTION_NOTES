@@ -47,7 +47,7 @@ src/
 ├─ features/
 │  ├─ auth/         components/  LoginForm, ResetPasswordForm, ChangePasswordForm
 │  ├─ dashboard/    components/ + pages/OverviewPage
-│  ├─ stats/        components/StatsPanel + pages/StatsPage (Recharts)
+│  ├─ stats/        StatsPanel, StatsPage, rapport PDF direct (jsPDF + Recharts)
 │  ├─ users/        components/ + pages/UsersPage
 │  ├─ audit/        components/ + pages/AuditPage
 │  ├─ corrections/  components/ + pages/ExceptionsPage

@@ -11,6 +11,7 @@ import {
    UserRound,
 } from 'lucide-react';
 import { MetricCard } from '../../../shared/components/ui/MetricCard.jsx';
+import { formatDecimal } from '../../../shared/utils/format.js';
 
 function DashboardMetrics({ dashboard, onNavigate }) {
    const role = dashboard.role;
@@ -67,7 +68,7 @@ function DashboardMetrics({ dashboard, onNavigate }) {
          ['Années consultables', results.length, null, FileText],
          [
             'Moyenne récente',
-            latest?.average == null ? '—' : latest.average.toFixed(2),
+            latest?.average == null ? '—' : formatDecimal(latest.average),
             null,
             Sigma,
          ],

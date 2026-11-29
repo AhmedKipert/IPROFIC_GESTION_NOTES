@@ -29,11 +29,14 @@ import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
 import { ManagementTabs } from '../../../shared/components/ui/ManagementTabs.jsx';
 import { MatriculeFilter } from '../../../shared/components/ui/MatriculeFilter.jsx';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
-import { formatGradeStatus } from '../../../shared/utils/format.js';
-import { gradeStatusClass } from '../../../shared/utils/format.js';
-import { formatEvaluationStatus } from '../../../shared/utils/format.js';
-import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
-import { formatEvaluationType } from '../../../shared/utils/format.js';
+import {
+   formatDecimal,
+   formatEvaluationPeriod,
+   formatEvaluationStatus,
+   formatEvaluationType,
+   formatGradeStatus,
+   gradeStatusClass,
+} from '../../../shared/utils/format.js';
 
 const eyebrowSx = {
    color: 'primary.main',
@@ -2065,7 +2068,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                               <td>{grade.components?.oral ?? '—'}</td>
                               <td>{grade.components?.written ?? '—'}</td>
                               <td>{grade.components?.composition ?? '—'}</td>
-                              <td>{grade.score ?? '—'}</td>
+                              <td>{grade.score == null ? '—' : formatDecimal(grade.score)}</td>
                               <td>
                                  <Chip
                                     size="small"

@@ -14,8 +14,11 @@ import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
 import { MatriculeFilter } from '../../../shared/components/ui/MatriculeFilter.jsx';
-import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
-import { formatEvaluationType } from '../../../shared/utils/format.js';
+import {
+   formatDecimal,
+   formatEvaluationPeriod,
+   formatEvaluationType,
+} from '../../../shared/utils/format.js';
 
 function ExceptionalGradesPanel({ token }) {
    const [evaluations, setEvaluations] = useState([]);
@@ -391,7 +394,7 @@ function ExceptionalGradesPanel({ token }) {
                                        Note verrouillée
                                     </Typography>
                                     <Typography component="strong" sx={{ fontSize: 22, fontWeight: 800 }}>
-                                       {grade.score == null ? '—' : grade.score.toFixed(2)}
+                                       {grade.score == null ? '—' : formatDecimal(grade.score)}
                                     </Typography>
                                  </Box>
                               </Box>

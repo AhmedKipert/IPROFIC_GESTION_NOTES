@@ -28,8 +28,11 @@ import {
 import { useResponsiveTableViewMode } from '../../../shared/utils/viewMode.js';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
 import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
-import { formatGradeStatus } from '../../../shared/utils/format.js';
-import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
+import {
+   formatDecimal,
+   formatEvaluationPeriod,
+   formatGradeStatus,
+} from '../../../shared/utils/format.js';
 import { compareResultsByClassAndMerit } from '../../../shared/utils/results.js';
 import { resultHasEnteredGrades } from '../../../shared/utils/results.js';
 import { formatScaledResult } from '../../../shared/utils/results.js';
@@ -570,7 +573,7 @@ function ResultsBoardPanel({
                                           <dd>
                                              {result.modules?.MODULE_1 == null
                                                 ? '—'
-                                                : result.modules.MODULE_1.toFixed(2)}
+                                                : formatDecimal(result.modules.MODULE_1)}
                                           </dd>
                                        </div>
                                        <div className="record-card-row">
@@ -578,7 +581,7 @@ function ResultsBoardPanel({
                                           <dd>
                                              {result.modules?.MODULE_2 == null
                                                 ? '—'
-                                                : result.modules.MODULE_2.toFixed(2)}
+                                                : formatDecimal(result.modules.MODULE_2)}
                                           </dd>
                                        </div>
                                     </>
@@ -660,12 +663,12 @@ function ResultsBoardPanel({
                                     <td>
                                        {result.modules?.MODULE_1 == null
                                           ? '—'
-                                          : result.modules.MODULE_1.toFixed(2)}
+                                          : formatDecimal(result.modules.MODULE_1)}
                                     </td>
                                     <td>
                                        {result.modules?.MODULE_2 == null
                                           ? '—'
-                                          : result.modules.MODULE_2.toFixed(2)}
+                                          : formatDecimal(result.modules.MODULE_2)}
                                     </td>
                                  </>
                               ) : (
@@ -883,17 +886,17 @@ function ResultsBoardPanel({
                               <td>{result.student?.lastName || '—'}</td>
                               <td>
                                  {Number.isFinite(result.modules?.MODULE_1)
-                                    ? result.modules.MODULE_1.toFixed(2)
+                                    ? formatDecimal(result.modules.MODULE_1)
                                     : '—'}
                               </td>
                               <td>
                                  {Number.isFinite(result.modules?.MODULE_2)
-                                    ? result.modules.MODULE_2.toFixed(2)
+                                    ? formatDecimal(result.modules.MODULE_2)
                                     : '—'}
                               </td>
                               <td>
                                  {Number.isFinite(getResultScore(result))
-                                    ? getResultScore(result).toFixed(2)
+                                    ? formatDecimal(getResultScore(result))
                                     : '—'}
                               </td>
                               <td>
@@ -967,7 +970,7 @@ function ResultsBoardPanel({
                                     <td>
                                        {evaluation?.score == null
                                           ? '—'
-                                          : `${evaluation.score.toFixed(2)} / ${subject.scale}`}
+                                          : `${formatDecimal(evaluation.score)} / ${subject.scale}`}
                                     </td>
                                     <td>
                                        {formatScaledResult(

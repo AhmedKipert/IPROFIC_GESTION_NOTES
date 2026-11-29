@@ -27,6 +27,18 @@ import {
    parseImportText,
 } from '../../../shared/utils/import.js';
 
+const compactImportButtonSx = {
+   textTransform: 'none',
+   minWidth: 0,
+   minHeight: 30,
+   height: 30,
+   lineHeight: 1,
+   px: 1.25,
+   py: 0,
+   fontSize: 13,
+   whiteSpace: 'nowrap',
+};
+
 const initialOptions = {
    academicYear: '',
    program: '',
@@ -197,13 +209,12 @@ function StudentImportDialog({
                </Typography>
                <Box
                   className="import-file-row"
-                  sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: 1.5 }}>
+                  sx={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 1.5, mt: 1.5 }}>
                   <Button
                      component="label"
                      size="small"
                      variant="outlined"
-                     startIcon={<FileSpreadsheet size={15} />}
-                     sx={{ textTransform: 'none', minHeight: 30, px: 1.25, fontSize: 13 }}>
+                     sx={compactImportButtonSx}>
                      Parcourir…
                      <input
                         hidden
@@ -218,7 +229,7 @@ function StudentImportDialog({
                       onClick={() =>
                          downloadCsv('modele-import-eleves.csv', IMPORT_TEMPLATE)
                       }
-                      sx={{ textTransform: 'none', minHeight: 30, px: 1.25, fontSize: 13 }}>
+                      sx={compactImportButtonSx}>
                       Télécharger le modèle
                   </Button>
                </Box>

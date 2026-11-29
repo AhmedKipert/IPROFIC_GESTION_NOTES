@@ -2,7 +2,10 @@ import { Button } from '@mui/material';
 import { Printer } from 'lucide-react';
 import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
 import { gradeStatusLabels } from '../../../shared/constants/labels.js';
-import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
+import {
+   formatDecimal,
+   formatEvaluationPeriod,
+} from '../../../shared/utils/format.js';
 import { formatScaledResult } from '../../../shared/utils/results.js';
 import {
    getAppreciation,
@@ -119,7 +122,7 @@ function BulletinDocument({ result, showActions = false, onPrint }) {
          </div>
          <p className="result-average">
             {Number.isFinite(getResultScore(result))
-               ? getResultScore(result).toFixed(2)
+               ? formatDecimal(getResultScore(result))
                : '—'}{' '}
             <span>/ {result.scale || '—'}</span>
          </p>

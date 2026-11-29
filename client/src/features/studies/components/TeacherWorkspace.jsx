@@ -28,10 +28,13 @@ import {
    ResponsiveTableView,
 } from '../../../shared/components/ui/ResponsiveTableView.jsx';
 import { useResponsiveTableViewMode } from '../../../shared/utils/viewMode.js';
-import { formatGradeStatus } from '../../../shared/utils/format.js';
-import { formatEvaluationStatus } from '../../../shared/utils/format.js';
-import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
-import { formatEvaluationType } from '../../../shared/utils/format.js';
+import {
+   formatDecimal,
+   formatEvaluationPeriod,
+   formatEvaluationStatus,
+   formatEvaluationType,
+   formatGradeStatus,
+} from '../../../shared/utils/format.js';
 
 const eyebrowSx = {
    color: 'primary.main',
@@ -575,7 +578,7 @@ function TeacherWorkspace({
       <strong className="grade-average-preview">
       {average === null
       ? '—'
-      : average.toFixed(2)}
+      : formatDecimal(average)}
       </strong>
       </dd>
       </div>
@@ -697,7 +700,7 @@ function TeacherWorkspace({
       <strong className="grade-average-preview">
       {average === null
       ? '—'
-      : average.toFixed(2)}
+      : formatDecimal(average)}
       </strong>
       </td>
       <td>
