@@ -58,7 +58,7 @@ function LoginForm({ onLogin }) {
    return (
       <Box component="main" className="auth-layout">
          <Box component="section" className="auth-aside">
-            <UniversityLogo />
+            <UniversityLogo className="login-logo" />
             <Typography className="eyebrow" sx={{ ...eyebrowSx, color: '#7ad3bd' }}>
                ESPACE ACADÉMIQUE
             </Typography>
@@ -91,6 +91,7 @@ function LoginForm({ onLogin }) {
                   id="email"
                   fullWidth
                   required
+                  size='small'
                   type="email"
                   label="Adresse email"
                   autoComplete="username"
@@ -102,6 +103,7 @@ function LoginForm({ onLogin }) {
                   <TextField
                      id="password"
                      fullWidth
+                     size='small'
                      required
                      label="Mot de passe"
                      type={showPassword ? 'text' : 'password'}

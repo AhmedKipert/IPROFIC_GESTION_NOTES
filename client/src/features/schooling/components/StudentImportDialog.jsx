@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
    Alert,
    Box,
@@ -14,6 +14,7 @@ import { FileSpreadsheet } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { apiRequest } from '../../../api.js';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
+import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
 import { ImportReport } from '../../../shared/components/ui/ImportReport.jsx';
 import {
    IMPORT_FIELDS,
@@ -22,6 +23,8 @@ import {
 import {
    detectImportMapping,
    downloadCsv,
+   normalizeImportRecord,
+   parseImportText,
 } from '../../../shared/utils/import.js';
 
 const initialOptions = {
@@ -51,16 +54,24 @@ function StudentImportDialog({
    const [report, setReport] = useState(null);
    const [error, setError] = useState('');
    const [busy, setBusy] = useState(false);
+   const [previewing, setPreviewing] = useState(false);
+   const [confirmOpen, setConfirmOpen] = useState(false);
+   const previewRequestRef = useRef(0);
 
-   const mappedRows = rows.map((row) => {
-      const mapped = {};
-      for (const [field, header] of Object.entries(mapping)) {
-         if (header) mapped[field] = row[header];
-      }
-      return mapped;
-   });
+   const mappedRows = useMemo(
+      () =>
+         rows.map((row) => {
+            const mapped = {};
+            for (const [field, header] of Object.entries(mapping)) {
+               if (header) mapped[field] = row[header];
+            }
+            return mapped;
+         }),
+      [rows, mapping]
+   );
 
    const reset = () => {
+      previewRequestRef.current += 1;
       setFileName('');
       setHeaders([]);
       setRows([]);
@@ -69,25 +80,33 @@ function StudentImportDialog({
       setPreview(null);
       setReport(null);
       setError('');
+      setPreviewing(false);
+      setConfirmOpen(false);
       onClose();
    };
 
    const handleFile = async (event) => {
       const file = event.target.files?.[0];
       if (!file) return;
+      previewRequestRef.current += 1;
       setError('');
       setPreview(null);
       setReport(null);
       try {
-         const workbook = XLSX.read(await file.arrayBuffer(), {
-            type: 'array',
-            cellDates: true,
-         });
+         const extension = file.name.split('.').pop()?.toLowerCase();
+         const isExcel = ['xlsx', 'xls'].includes(extension);
+         const workbook = isExcel
+            ? XLSX.read(await file.arrayBuffer(), {
+                 type: 'array',
+                 cellDates: true,
+              })
+            : parseImportText(await file.arrayBuffer());
          const sheet = workbook.Sheets[workbook.SheetNames[0]];
-         const records = XLSX.utils.sheet_to_json(sheet, {
+         const rawRecords = XLSX.utils.sheet_to_json(sheet, {
             defval: '',
             raw: false,
          });
+         const records = rawRecords.map(normalizeImportRecord);
          if (!records.length) throw new Error('La feuille est vide.');
          setHeaders(Object.keys(records[0]));
          setRows(records);
@@ -99,41 +118,51 @@ function StudentImportDialog({
       event.target.value = '';
    };
 
-   const payload = (dryRun) => ({
-      rows: mappedRows,
-      options: { ...options, dryRun },
-   });
-
-   const previewImport = async () => {
-      setBusy(true);
+   const previewImport = useCallback(async () => {
+      if (!rows.length) return;
+      const requestId = previewRequestRef.current + 1;
+      previewRequestRef.current = requestId;
+      setPreviewing(true);
       setError('');
       setReport(null);
       try {
-         setPreview(
-            await apiRequest('/import/students', {
-               token,
-               method: 'POST',
-               body: payload(true),
-            })
-         );
+         const result = await apiRequest('/import/students', {
+            token,
+            method: 'POST',
+            body: {
+               rows: mappedRows,
+               options: { ...options, dryRun: true },
+            },
+         });
+         if (requestId === previewRequestRef.current) setPreview(result);
       } catch (requestError) {
-         setError(requestError.message);
+         if (requestId === previewRequestRef.current) setError(requestError.message);
       } finally {
-         setBusy(false);
+         if (requestId === previewRequestRef.current) setPreviewing(false);
       }
-   };
+   }, [mappedRows, options, rows.length, token]);
 
-   const runImport = async () => {
+   useEffect(() => {
+      if (!rows.length) return undefined;
+      const timer = setTimeout(previewImport, 350);
+      return () => clearTimeout(timer);
+   }, [previewImport, rows.length]);
+
+   const executeImport = async () => {
       setBusy(true);
       setError('');
       try {
          const result = await apiRequest('/import/students', {
             token,
             method: 'POST',
-            body: payload(false),
+            body: {
+               rows: mappedRows,
+               options: { ...options, dryRun: false },
+            },
          });
          setReport(result);
          setPreview(null);
+         setConfirmOpen(false);
          onImported?.(result);
       } catch (requestError) {
          setError(requestError.message);
@@ -141,6 +170,14 @@ function StudentImportDialog({
          setBusy(false);
       }
    };
+
+   const previewCounts = preview
+      ? {
+           create: preview.results.filter((item) => item.status === 'WOULD_CREATE').length,
+           update: preview.results.filter((item) => item.status === 'WOULD_UPDATE').length,
+           failed: preview.results.filter((item) => item.status === 'FAILED').length,
+        }
+      : null;
 
    if (!open) return null;
 
@@ -155,7 +192,7 @@ function StudentImportDialog({
                   1. Fichier source
                </Typography>
                <Typography sx={{ color: 'text.secondary', fontSize: 13 }}>
-                  Excel (.xlsx, .xls) ou CSV — la première feuille est utilisée.
+                  Excel (.xlsx, .xls), CSV ou TXT — la première feuille est utilisée.
                </Typography>
                <Box
                   className="import-file-row"
@@ -170,7 +207,7 @@ function StudentImportDialog({
                      <input
                         hidden
                         type="file"
-                        accept=".xlsx,.xls,.csv"
+                        accept=".xlsx,.xls,.csv,.txt"
                         onChange={handleFile}
                      />
                   </Button>
@@ -353,18 +390,22 @@ function StudentImportDialog({
                      sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: 1 }}>
                      <Button
                         variant="outlined"
-                        disabled={busy || !mappedRows.length}
+                        disabled={busy || previewing || !mappedRows.length}
                         onClick={previewImport}>
-                        Vérifier le fichier
+                        Actualiser la prévision
                      </Button>
                      <Button
                         variant="contained"
                         startIcon={<FileSpreadsheet size={17} />}
-                        disabled={busy || !mappedRows.length}
-                        onClick={runImport}>
-                        Importer {mappedRows.length} élève(s)
+                        disabled={busy || previewing || !mappedRows.length}
+                        onClick={() => setConfirmOpen(true)}>
+                        Valider l’import de {mappedRows.length} élève(s)
                      </Button>
                   </Box>
+                  <Typography sx={{ color: 'text.secondary', fontSize: 12, mt: 1 }}>
+                     Aucune écriture en base tant que vous n’avez pas validé. La prévision
+                     se met à jour automatiquement{previewing ? ' (calcul en cours…)' : ''}.
+                  </Typography>
                </>
             )}
 
@@ -377,6 +418,20 @@ function StudentImportDialog({
             {report && (
                <ImportReport report={report} title="Résultat de l’import" />
             )}
+            <ConfirmDialog
+               open={confirmOpen}
+               title="Valider l’import des élèves ?"
+               description={
+                  previewCounts
+                     ? `${previewCounts.create} élève(s) à créer, ${previewCounts.update} à mettre à jour, ${previewCounts.failed} à rejeter. Les écritures en base seront appliquées immédiatement après validation.`
+                     : 'Les écritures en base seront appliquées immédiatement après validation.'
+               }
+               severity="warning"
+               confirmLabel="Valider et importer"
+               busy={busy}
+               onConfirm={executeImport}
+               onClose={() => setConfirmOpen(false)}
+            />
          </div>
       </ModalDialog>
    );

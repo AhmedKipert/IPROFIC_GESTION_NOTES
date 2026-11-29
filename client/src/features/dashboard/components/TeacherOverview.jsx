@@ -62,7 +62,10 @@ function TeacherOverview({
                value={selectedYearId}
                disabled={loadingYear}
                onChange={(event) => onYearChange(event.target.value)}
-               sx={{ minWidth: 220, flexShrink: 0 }}>
+               sx={{ minWidth: 220, flexShrink: 0 }}
+               MenuProps={{
+                  PaperProps: { className: 'teacher-year-menu' },
+               }}>
                {dashboard.academicYears?.map((year) => (
                   <MenuItem key={year._id} value={year._id}>
                      {year.label}

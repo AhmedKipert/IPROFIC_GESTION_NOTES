@@ -1,4 +1,4 @@
-# Import des élèves (Excel / CSV)
+# Import des élèves (Excel / CSV / TXT)
 
 ## Accès
 
@@ -12,16 +12,26 @@ de dossier ont été retirées de l'interface et de l'API.
 
 L'import se fait en 4 étapes dans une seule fenêtre :
 
-1. **Fichier source** — `.xlsx`, `.xls` ou `.csv` (première feuille du classeur).
-   Un modèle CSV est téléchargeable depuis la fenêtre.
+1. **Fichier source** — `.xlsx`, `.xls`, `.csv` ou `.txt` (première feuille du classeur).
+   Un modèle CSV est téléchargeable depuis la fenêtre : séparateur `;`, BOM UTF-8,
+   accents préservés pour Excel. Les fichiers texte sont lus en UTF-8 ou UTF-16
+   (format « Texte délimité par des tabulations » d'Excel), avec détection
+   automatique du séparateur `;`, `,` ou tabulation.
 2. **Correspondance des colonnes** — détection automatique des en-têtes français/anglais,
    corrigeable manuellement via une liste déroulante pour chaque champ.
 3. **Options** — valeurs par défaut (année, filière, classe), mot de passe initial,
    création des comptes et mise à jour des élèves existants.
-4. **Vérification puis import** — bouton « Vérifier le fichier » (simulation sans écriture),
-   puis « Importer N élève(s) ».
+4. **Prévision automatique** — dès que le fichier est chargé (et à chaque changement
+   de correspondance ou d'options), une simulation s'affiche : lignes à créer, à
+   mettre à jour, à rejeter et avertissements. **Aucune écriture en base à cette étape.**
+5. **Validation** — le bouton « Valider l’import de N élève(s) » ouvre une confirmation.
+   Les écritures ne commencent qu'après cette validation explicite.
 
-Chaque ligne importée crée directement un **dossier scolaire actif** dans la classe
+Les statuts sont affichés en français : `Sera créé`, `Sera mis à jour`, `Sera rejeté`
+en prévision ; `Créé`, `Mis à jour`, `En échec` après validation. Un résumé chiffré
+par catégorie est affiché en haut du rapport.
+
+Chaque ligne validée crée directement un **dossier scolaire actif** dans la classe
 cible. L'élève est immédiatement disponible pour les notes, les résultats et les
 bulletins.
 

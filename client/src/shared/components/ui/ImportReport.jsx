@@ -3,20 +3,80 @@ import { usePagination } from '../../../utils/usePagination.js';
 import { downloadCsv } from '../../utils/import.js';
 import { TriangleAlert } from 'lucide-react';
 
+const STATUS_LABELS = {
+   WOULD_CREATE: 'Sera créé',
+   WOULD_UPDATE: 'Sera mis à jour',
+   CREATED: 'Créé',
+   UPDATED: 'Mis à jour',
+};
+
+const statusLabel = (status, dryRun) => {
+   if (status === 'FAILED') return dryRun ? 'Sera rejeté' : 'En échec';
+   return STATUS_LABELS[status] || status;
+};
+
 function ImportReport({ report, title }) {
-   const importPagination = usePagination(report.results, { pageSize: 20, resetKey: report.title });
+   const results = report.results || [];
+   const importPagination = usePagination(results, {
+      pageSize: 20,
+      resetKey: report.title || title,
+   });
+
    const stats = report.dryRun
       ? {
-           created: report.results.filter((item) => item.status === 'WOULD_CREATE').length,
-           updated: report.results.filter((item) => item.status === 'WOULD_UPDATE').length,
-           failed: report.results.filter((item) => item.status === 'FAILED').length,
+           created: results.filter((item) => item.status === 'WOULD_CREATE').length,
+           updated: results.filter((item) => item.status === 'WOULD_UPDATE').length,
+           failed: results.filter((item) => item.status === 'FAILED').length,
         }
-      : report;
+      : {
+           created: report.created || 0,
+           updated: report.updated || 0,
+           failed: report.failed || 0,
+        };
+   const warningCount = results.filter((item) => item.warnings?.length).length;
+
+   const summaryItems = [
+      {
+         value: report.total,
+         label: 'lignes analysées',
+         className: '',
+      },
+      {
+         value: stats.created,
+         label: report.dryRun ? 'à créer' : 'créés',
+         className: 'stat-ok',
+      },
+      {
+         value: stats.updated,
+         label: report.dryRun ? 'à mettre à jour' : 'mis à jour',
+         className: 'stat-ok',
+      },
+      {
+         value: stats.failed,
+         label: report.dryRun ? 'à rejeter' : 'en échec',
+         className: 'stat-bad',
+      },
+   ];
+
+   if (warningCount) {
+      summaryItems.push({
+         value: warningCount,
+         label: 'avec avertissement',
+         className: '',
+      });
+   }
 
    return (
       <div className="import-report">
          <div className="import-report-heading">
-            <h4>{title}</h4>
+            <div>
+               <h4>{title}</h4>
+               <p className="import-report-subtitle">
+                  {report.dryRun
+                     ? 'Prévision avant validation — aucune écriture en base.'
+                     : 'Import terminé — les écritures ont été appliquées en base.'}
+               </p>
+            </div>
             <button
                type="button"
                className="button-link"
@@ -25,10 +85,10 @@ function ImportReport({ report, title }) {
                      `rapport-import-${report.dryRun ? 'simulation' : 'resultat'}.csv`,
                      [
                         ['Ligne', 'Matricule', 'Statut', 'Message', 'Avertissements'],
-                        ...report.results.map((item) => [
+                        ...results.map((item) => [
                            item.row,
                            item.matricule || '',
-                           item.status,
+                           statusLabel(item.status, report.dryRun),
                            item.message || '',
                            (item.warnings || []).join(' ; '),
                         ]),
@@ -38,16 +98,28 @@ function ImportReport({ report, title }) {
                Télécharger le rapport
             </button>
          </div>
-         <div className="import-stats">
-            <span>{report.total} ligne(s)</span>
-            <span className="stat-ok">{stats.created} à créer / créé(s)</span>
-            <span>{stats.updated} à mettre à jour / mis à jour</span>
-            <span className="stat-bad">{stats.failed} en échec</span>
-            {report.accountsCreated > 0 && <span>{report.accountsCreated} compte(s) créé(s)</span>}
-            {report.enrollmentsCreated > 0 && (
-               <span>{report.enrollmentsCreated} dossier(s) scolaire(s) créé(s)</span>
-            )}
+
+         <div className="import-summary" role="group" aria-label="Résumé des opérations">
+            {summaryItems.map((item) => (
+               <div key={item.label} className={`import-summary-item ${item.className}`}>
+                  <strong>{item.value}</strong>
+                  <span>{item.label}</span>
+               </div>
+            ))}
          </div>
+
+         {!report.dryRun &&
+            (report.accountsCreated > 0 || report.enrollmentsCreated > 0) && (
+               <div className="import-report-extras">
+                  {report.accountsCreated > 0 && (
+                     <span>{report.accountsCreated} compte(s) créé(s)</span>
+                  )}
+                  {report.enrollmentsCreated > 0 && (
+                     <span>{report.enrollmentsCreated} dossier(s) scolaire(s) créé(s)</span>
+                  )}
+               </div>
+            )}
+
          <div className="table-scroll">
             <table className="data-table import-table">
                <thead>
@@ -68,9 +140,11 @@ function ImportReport({ report, title }) {
                               className={`status-pill ${
                                  item.status === 'FAILED'
                                     ? 'status-rejected'
-                                    : 'status-active'
+                                    : report.dryRun
+                                      ? 'status-pending'
+                                      : 'status-active'
                               }`}>
-                              {item.status}
+                              {statusLabel(item.status, report.dryRun)}
                            </span>
                         </td>
                         <td>

@@ -4946,6 +4946,29 @@ details[open]>summary .disclosure-minus {
    background: #ffffff20;
 }
 
+.teacher-overview-hero .teacher-year-picker,
+.teacher-overview-hero .teacher-year-picker .MuiInputBase-root,
+.teacher-overview-hero .teacher-year-picker .MuiInputLabel-root,
+.teacher-overview-hero .teacher-year-picker .MuiInputLabel-root.Mui-focused,
+.teacher-overview-hero .teacher-year-picker .MuiSelect-select,
+.teacher-overview-hero .teacher-year-picker .MuiInputBase-input,
+.teacher-overview-hero .teacher-year-picker .MuiSvgIcon-root,
+.teacher-overview-hero .teacher-year-picker .MuiSelect-icon,
+.teacher-overview-hero .teacher-year-picker .MuiOutlinedInput-notchedOutline,
+.teacher-overview-hero .teacher-year-picker .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline,
+.teacher-overview-hero .teacher-year-picker .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+   color: #fff !important;
+   border-color: #fff !important;
+   transition: none !important;
+}
+
+.teacher-year-menu .MuiMenuItem-root,
+.teacher-year-menu .MuiMenuItem-root.Mui-selected {
+   color: #fff !important;
+   background: #124d43 !important;
+   transition: none !important;
+}
+
 .teacher-overview-copy {
    position: relative;
    z-index: 1;
@@ -4976,7 +4999,7 @@ details[open]>summary .disclosure-minus {
    z-index: 1;
    display: grid;
    gap: 8px;
-   color: #dbefe5;
+   color: #fff;
    font-size: var(--text-sm);
    font-weight: 800;
 }
@@ -4991,7 +5014,8 @@ details[open]>summary .disclosure-minus {
 }
 
 .teacher-year-picker option {
-   color: #1c4d45;
+   color: #fff;
+   background: #124d43;
 }
 
 .teacher-overview-stats {
@@ -5076,13 +5100,14 @@ details[open]>summary .disclosure-minus {
 
 .teacher-workspace-layout {
    display: grid;
-   grid-template-columns: minmax(232px, 268px) minmax(0, 1fr);
+   grid-template-columns: minmax(0, 1fr);
    align-items: start;
    gap: 22px;
 }
 
 .teacher-class-list {
    display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
    gap: 12px;
    align-content: start;
    padding: 14px;
@@ -5244,6 +5269,68 @@ details[open]>summary .disclosure-minus {
    box-shadow: 0 12px 26px rgba(28, 59, 50, 0.04);
 }
 
+.teacher-grade-entry {
+   width: 100%;
+   min-width: 0;
+}
+
+.roster-header-actions {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: flex-end;
+   gap: 8px;
+}
+
+.grade-expanded-controls {
+   display: flex;
+   justify-content: flex-start;
+   margin-bottom: 2px;
+}
+
+.roster-save-inline {
+   display: flex;
+   min-width: 0;
+   align-items: center;
+   gap: 12px;
+}
+
+.teacher-grade-dialog-title {
+   gap: 16px;
+   border-bottom: 1px solid #e3ece7;
+   background: linear-gradient(180deg, #f7fbf8 0%, #eef7f2 100%);
+}
+
+.teacher-grade-dialog-content {
+   padding: 20px 24px 28px !important;
+   background: #f7faf8;
+}
+
+.teacher-grade-dialog-content .teacher-grade-entry {
+   width: 100%;
+   max-width: none;
+}
+
+.teacher-grade-dialog-content .table-wrap {
+   max-width: 100%;
+   overflow-x: auto;
+}
+
+.teacher-grade-dialog-content table {
+   min-width: 0;
+   table-layout: fixed;
+}
+
+.teacher-grade-dialog-content th:nth-child(2),
+.teacher-grade-dialog-content td:nth-child(2) {
+   min-width: 150px;
+}
+
+.teacher-grade-dialog-content .grade-component-input {
+   min-width: 56px;
+   padding-inline: 6px;
+}
+
 .teacher-workspace table {
    width: 100%;
    min-width: 760px;
@@ -5281,6 +5368,94 @@ details[open]>summary .disclosure-minus {
    border-bottom: 0;
 }
 
+.teacher-grade-entry .grade-entry-note {
+   margin: 0 0 6px;
+   padding: 6px 10px;
+   border-radius: 1px;
+   font-size: 12px;
+   line-height: 1.4;
+}
+
+.teacher-grade-entry .teacher-roster-progress {
+   margin-top: 8px;
+   padding: 6px 10px;
+   border-radius: 1px;
+}
+
+.teacher-grade-entry .table-wrap {
+   margin-top: 8px;
+   border-radius: 1px;
+}
+
+.teacher-grade-entry .grade-component-input {
+   min-width: 52px;
+   min-height: 26px;
+   padding: 2px 5px;
+   border-radius: 1px;
+   font-size: 12px;
+   line-height: 1.2;
+}
+
+.teacher-grade-entry table thead th {
+   padding: 5px 8px;
+   font-size: 10px;
+}
+
+.teacher-grade-entry table tbody td {
+   padding: 4px 8px;
+   font-size: 12px;
+   line-height: 1.2;
+}
+
+.teacher-grade-entry table tbody tr {
+   height: 30px;
+}
+
+.teacher-grade-entry table .MuiButton-root {
+   min-width: 0;
+   padding: 2px 6px;
+   font-size: 11px;
+}
+
+.teacher-grade-entry table .MuiChip-root {
+   height: 18px;
+   font-size: 10px;
+}
+
+.teacher-grade-entry table .MuiChip-label {
+   padding-inline: 6px;
+}
+
+.teacher-grade-entry .roster-save-inline .MuiButton-root {
+   min-height: 28px;
+   padding: 3px 8px;
+   font-size: 11px;
+}
+
+.teacher-grade-entry .grade-entry-note,
+.teacher-grade-entry .teacher-roster-progress,
+.teacher-grade-entry .table-wrap {
+   border-radius: 5px;
+}
+
+.teacher-grade-entry .grade-component-field .MuiOutlinedInput-root {
+   border-radius: 5px;
+   background: #fff;
+}
+
+.teacher-grade-entry .grade-component-field .MuiOutlinedInput-notchedOutline {
+   border-radius: 5px;
+   border-color: #dfeae5;
+}
+
+.teacher-grade-entry .grade-component-field .grade-component-input {
+   border: 0;
+   border-radius: 2px;
+   background: transparent;
+   box-shadow: none;
+   padding: 2px 4px;
+}
+
 .teacher-workspace .roster-heading {
    align-items: end;
    margin-bottom: 10px;
@@ -5299,7 +5474,7 @@ details[open]>summary .disclosure-minus {
    }
 
    .teacher-workspace-layout {
-      grid-template-columns: minmax(175px, 215px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
    }
 }
@@ -6610,34 +6785,82 @@ body {
    margin: 0;
 }
 
-.import-stats {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 8px;
+.import-report-subtitle {
+   margin: 4px 0 0;
+   color: var(--muted-ink);
+   font-size: var(--text-sm);
+}
+
+.import-summary {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+   gap: 10px;
    margin: 12px 0;
 }
 
-.import-stats span {
-   padding: 5px 10px;
-   border-radius: 999px;
-   background: #e8f0ed;
-   font-size: var(--text-md);
+.import-summary-item {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+   padding: 10px 12px;
+   border: 1px solid #dcece4;
+   border-radius: 8px;
+   background: #eef5f2;
+}
+
+.import-summary-item strong {
+   font-size: 20px;
+   line-height: 1.1;
+   font-variant-numeric: tabular-nums;
+}
+
+.import-summary-item span {
+   color: var(--muted-ink);
+   font-size: var(--text-xs);
    font-weight: 700;
 }
 
-.import-stats .stat-ok {
-   background: #d8f0e2;
+.import-summary-item.stat-ok {
+   border-color: #bfe4ce;
+   background: #e7f7ed;
+}
+
+.import-summary-item.stat-ok strong {
    color: #1c6b45;
 }
 
-.import-stats .stat-bad {
-   background: #fbe0e0;
+.import-summary-item.stat-bad {
+   border-color: #f2caca;
+   background: #fdecec;
+}
+
+.import-summary-item.stat-bad strong {
    color: #a02b2b;
+}
+
+.import-report-extras {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
+   margin: 0 0 12px;
+}
+
+.import-report-extras span {
+   padding: 5px 10px;
+   border-radius: 999px;
+   background: #e8f0ed;
+   font-size: var(--text-sm);
+   font-weight: 700;
 }
 
 .status-rejected {
    background: #fbe0e0;
    color: #a02b2b;
+}
+
+.status-pending {
+   background: #fff3d6;
+   color: #8a5a00;
 }
 
 .table-scroll {
@@ -7832,8 +8055,26 @@ body {
       padding: clamp(24px, 4vw, 64px);
    }
 
+   .auth-aside .login-logo {
+      width: 240px;
+      height: 112px;
+      box-sizing: border-box;
+      padding: 0;
+      object-fit: cover;
+      object-position: center 30%;
+      align-self: flex-start;
+      border-color: #ffffff70;
+      border-radius: 18px;
+      background: #ffffff24;
+      box-shadow: 0 14px 34px #001b1640;
+   }
+
+   .auth-aside .brand-mark.login-logo {
+      font-size: 28px;
+   }
+
    .auth-aside .eyebrow {
-      margin-top: 28px;
+      margin-top: 18px;
    }
 
    .auth-aside h1 {
@@ -7885,6 +8126,12 @@ body {
    .auth-aside {
       min-height: auto;
       padding: 28px 24px;
+   }
+
+   .auth-aside .login-logo {
+      width: 180px;
+      height: 84px;
+      border-radius: 14px;
    }
 
    .auth-aside .eyebrow {
