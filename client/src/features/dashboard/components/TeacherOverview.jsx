@@ -1,4 +1,5 @@
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
+import bannerImage from '../../../../banner.jpg';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
 import { TeacherWorkspace } from '../../studies/components/TeacherWorkspace.jsx';
 
