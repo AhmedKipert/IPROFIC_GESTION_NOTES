@@ -1,4 +1,4 @@
-const MOJIBAKE_HINT = /[ÃÂ]|â€[™šœ]|\xC2\xA0/;
+const MOJIBAKE_HINT = /[ÃÂ]|â€|\xC2\xA0/;
 
 const CP1252_EXTRA = new Map([
    ['€', 0x80],
@@ -36,9 +36,7 @@ const toByte = (character) => {
    return CP1252_EXTRA.get(character) ?? null;
 };
 
-/** Répare les textes UTF‑8 précédemment lus comme du Windows‑1252/Latin‑1. */
-const repairMojibake = (value) => {
-   if (typeof value !== 'string' || !MOJIBAKE_HINT.test(value)) return value;
+const decodeOnce = (value) => {
    const bytes = [];
    for (const character of value) {
       const byte = toByte(character);
@@ -46,12 +44,37 @@ const repairMojibake = (value) => {
       bytes.push(byte);
    }
    try {
-      return new TextDecoder('utf-8', { fatal: true })
-         .decode(Uint8Array.from(bytes))
-         .replace(/\u00a0/g, ' ');
+      return new TextDecoder('utf-8', { fatal: true }).decode(
+         Uint8Array.from(bytes)
+      );
    } catch {
       return value;
    }
 };
 
-export { repairMojibake };
+/** Répare les textes UTF‑8 précédemment lus comme du Windows‑1252/Latin‑1. */
+const repairMojibake = (value) => {
+   if (typeof value !== 'string' || !MOJIBAKE_HINT.test(value)) return value;
+   let current = value;
+   for (let pass = 0; pass < 3; pass += 1) {
+      if (!MOJIBAKE_HINT.test(current)) break;
+      const decoded = decodeOnce(current);
+      if (decoded === current) break;
+      current = decoded;
+   }
+   return current.replace(/\u00a0/g, ' ');
+};
+
+/** Applique la réparation à toutes les chaînes d’une réponse imbriquée. */
+const repairTextDeep = (value) => {
+   if (typeof value === 'string') return repairMojibake(value);
+   if (Array.isArray(value)) return value.map(repairTextDeep);
+   if (value && typeof value === 'object' && !(value instanceof Date)) {
+      return Object.fromEntries(
+         Object.entries(value).map(([key, item]) => [key, repairTextDeep(item)])
+      );
+   }
+   return value;
+};
+
+export { repairMojibake, repairTextDeep };

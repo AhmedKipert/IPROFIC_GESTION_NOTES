@@ -1978,8 +1978,8 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                            loadGrades('');
                         }}>
                         <MenuItem value="">Tous les modules</MenuItem>
-                        <MenuItem value="MODULE_1">Module 1</MenuItem>
-                        <MenuItem value="MODULE_2">Module 2</MenuItem>
+                        <MenuItem value="MODULE_1">1er module</MenuItem>
+                        <MenuItem value="MODULE_2">2ème module</MenuItem>
                      </TextField>
                      <TextField
                         select

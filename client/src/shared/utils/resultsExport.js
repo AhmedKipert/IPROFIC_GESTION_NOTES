@@ -244,9 +244,14 @@ const buildSheetXml = (group, options) => {
       8,
       rowCells(columnCount, (index) =>
          index === 0
-            ? inlineCell(
+            ? richInlineCell(
                  cellRef(index, 8),
-                 'SERVICE EXAMEN CONCOURS ET EVALUATIONS DU COMPLEXE',
+                 [
+                    {
+                       text: 'SERVICE EXAMEN CONCOURS ET EVALUATIONS DU COMPLEXE',
+                       color: 'FF16803C',
+                    },
+                 ],
                  184
               )
             : blankCell(cellRef(index, 8), 184)
@@ -312,9 +317,9 @@ const buildSheetXml = (group, options) => {
          if (index < 4) return blankCell(cellRef(index, 12), headerStyles[index]);
          if (isClassScope) {
             const labels = [
-               'MOY. 1ER MOD',
-               'MOY. 2 E MOD',
-               'M. ANNUELLE',
+               '1er module',
+               '2ème module',
+               'M. annuelle',
                'RANG',
                'APPRECIATION',
             ];
@@ -644,7 +649,7 @@ const buildResultsWorkbookBlob = async (results, options = {}) => {
    const zip = await JSZip.loadAsync(templateBytes);
 
    // Le dessin d’origine est conservé tel quel : c’est lui qui rend l’en-tête
-   // visible dans Excel. Les assets ajoutés sont greffés dessus.
+   // visible dans Excel. Les images ajoutées sont greffées dessus.
    const templateDrawing = await zip
       .file('xl/drawings/drawing1.xml')
       .async('string');

@@ -7,7 +7,7 @@ import {
    FormControlLabel,
    Typography,
 } from '@mui/material';
-import { ImagePlus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import {
    normalizeDocumentAssets,
@@ -15,24 +15,17 @@ import {
 } from '../../../shared/utils/documentAssets.js';
 
 const ASSET_FIELDS = [
-   {
-      key: 'cachet',
-      label: 'Cachet officiel',
-      description: 'Apposé sur les résultats générés, en impression et en XLSX.',
-   },
-   {
-      key: 'signature',
-      label: 'Signature autorisée',
-      description: 'Ajoutée à côté du cachet sur les documents de résultats.',
-   },
+   { key: 'cachet', label: 'Cachet officiel' },
+   { key: 'signature', label: 'Signature autorisée' },
 ];
 
 const previewStyle = {
-   width: 72,
-   height: 72,
+   width: 44,
+   height: 44,
+   flexShrink: 0,
    objectFit: 'contain',
    border: '1px solid #d6e3de',
-   borderRadius: 8,
+   borderRadius: '3px',
    background: '#fff',
 };
 
@@ -78,8 +71,8 @@ function DocumentAssetsPanel({ token }) {
       try {
          const dataUrl = await readDocumentImage(file);
          updateEntry(key, { dataUrl, isActive: true });
-      } catch (assetError) {
-         setError(assetError.message);
+      } catch (fileError) {
+         setError(fileError.message);
       }
    };
 
@@ -99,7 +92,9 @@ function DocumentAssetsPanel({ token }) {
          ({ key }) => draft[key].isActive && !draft[key].dataUrl
       );
       if (missingImage) {
-         setError(`Chargez une image pour ${missingImage.label.toLowerCase()} avant de l’activer.`);
+         setError(
+            `Chargez une image pour ${missingImage.label.toLowerCase()} avant de l’activer.`
+         );
          return;
       }
 
@@ -124,7 +119,9 @@ function DocumentAssetsPanel({ token }) {
          const normalized = normalizeDocumentAssets(data);
          setSaved(normalized);
          setDraft(normalized);
-         setNotice('Assets enregistrés. Les cases cochées s’appliquent désormais aux résultats.');
+         setNotice(
+            'Cachet et signature enregistrés. Les cases cochées s’appliquent désormais aux résultats.'
+         );
       } catch (requestError) {
          setError(requestError.message);
       } finally {
@@ -138,7 +135,12 @@ function DocumentAssetsPanel({ token }) {
             <Box>
                <Typography
                   component="p"
-                  sx={{ color: 'primary.main', fontSize: 11, fontWeight: 800, letterSpacing: '.12em' }}>
+                  sx={{
+                     color: 'primary.main',
+                     fontSize: 11,
+                     fontWeight: 800,
+                     letterSpacing: '.12em',
+                  }}>
                   DOCUMENTS
                </Typography>
                <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800 }}>
@@ -158,101 +160,130 @@ function DocumentAssetsPanel({ token }) {
             </Alert>
          )}
 
-         <Typography component="p" className="muted" sx={{ mb: 2 }}>
-            Les images sont enregistrées sur le serveur. Une case cochée rend l’asset
-            permanent sur les résultats (impression et export XLSX) ; une case décochée
-            le retire, sans supprimer l’image enregistrée.
+         <Typography component="p" className="muted" sx={{ mb: 1.5, fontSize: 13 }}>
+            Les images sont enregistrées sur le serveur. Cochez le cachet et/ou la
+            signature pour les afficher sur les résultats (impression et XLSX) ;
+            décochez pour les masquer sans supprimer l’image.
          </Typography>
 
          {!draft ? (
             <Typography component="p" className="muted">
-               Chargement des assets…
+               Chargement du cachet et de la signature…
             </Typography>
          ) : (
             <>
                <Box
                   sx={{
-                     display: 'grid',
-                     gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-                     gap: 2,
+                     border: '1px solid #d6e3de',
+                     borderRadius: '3px',
+                     px: 1.25,
+                     py: 0.5,
                   }}>
-                  {ASSET_FIELDS.map(({ key, label, description }) => (
+                  {ASSET_FIELDS.map(({ key, label }, index) => (
                      <Box
                         key={key}
                         sx={{
-                           border: '1px solid #d6e3de',
-                           borderRadius: 2,
-                           p: 2,
-                           minWidth: 0,
-                        }}>
-                        <Typography component="h4" sx={{ fontSize: 15, fontWeight: 800 }}>
-                           {label}
-                        </Typography>
-                        <Typography component="p" className="muted" sx={{ fontSize: 12, mt: 0.5 }}>
-                           {description}
-                        </Typography>
-
+                           display: 'flex',
+                           alignItems: 'center',
+                           flexWrap: 'wrap',
+                           gap: 0.5,
+                           py: 0.5,
+                           borderTop: index ? '1px solid #edf2f0' : 0,
+                           }}>
                         <FormControlLabel
-                           sx={{ mt: 1.5 }}
+                           sx={{ ml: 0, mr: 0, gap: 0.25, minWidth: 0 }}
                            control={
                               <Checkbox
                                  size="small"
+                                 disabled={busy}
                                  checked={draft[key].isActive}
+                                 inputProps={{
+                                    'aria-label': `Afficher ${label.toLowerCase()} sur les résultats`,
+                                 }}
                                  onChange={(event) =>
-                                    updateEntry(key, { isActive: event.target.checked })
+                                    updateEntry(key, {
+                                       isActive: event.target.checked,
+                                    })
                                  }
                               />
                            }
-                           label="Toujours afficher sur les résultats"
+                           label={
+                              <Typography
+                                 component="span"
+                                 sx={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>
+                                 {label}
+                              </Typography>
+                           }
                         />
 
-                        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
-                           <Button
-                              component="label"
-                              variant="outlined"
-                              size="small"
-                              startIcon={<ImagePlus size={16} />}>
-                              Choisir l’image
-                              <input
-                                 hidden
-                                 type="file"
-                                 accept="image/png,image/jpeg"
-                                 onChange={(event) => handleFile(key, event)}
-                              />
-                           </Button>
-                           <Button
-                              size="small"
-                              color="inherit"
-                              startIcon={<Trash2 size={16} />}
-                              disabled={!draft[key].dataUrl}
-                              onClick={() => updateEntry(key, { dataUrl: '', isActive: false })}>
-                              Retirer
-                           </Button>
-                        </Box>
-
-                        {draft[key].dataUrl && (
-                           <Box sx={{ mt: 1.5 }}>
-                              <Box
-                                 component="img"
-                                 src={draft[key].dataUrl}
-                                 alt={`Aperçu ${label.toLowerCase()}`}
-                                 sx={previewStyle}
-                              />
+                        {draft[key].dataUrl ? (
+                           <Box
+                              component="img"
+                              src={draft[key].dataUrl}
+                              alt={`Aperçu ${label.toLowerCase()}`}
+                              sx={previewStyle}
+                           />
+                        ) : (
+                           <Box
+                              sx={{
+                                 ...previewStyle,
+                                 display: 'grid',
+                                 placeItems: 'center',
+                                 color: '#9bb0a9',
+                                 fontSize: 11,
+                              }}>
+                              —
                            </Box>
                         )}
+
+                        <Button
+                           component="label"
+                           size="small"
+                           variant="outlined"
+                           disabled={busy}
+                           sx={{
+                              ml: 'auto',
+                              minWidth: 0,
+                              px: 1,
+                              py: 0.25,
+                              borderRadius: '3px',
+                              fontSize: 12,
+                           }}>
+                           Choisir
+                           <input
+                              hidden
+                              type="file"
+                              accept="image/png,image/jpeg"
+                              onChange={(event) => handleFile(key, event)}
+                           />
+                        </Button>
+                        <Button
+                           size="small"
+                           variant="text"
+                           color="inherit"
+                           disabled={busy || !draft[key].dataUrl}
+                           aria-label={`Retirer ${label.toLowerCase()}`}
+                           onClick={() =>
+                              updateEntry(key, { dataUrl: '', isActive: false })
+                           }
+                           sx={{ minWidth: 0, px: 0.75, py: 0.25 }}>
+                           <Trash2 size={15} />
+                        </Button>
                      </Box>
                   ))}
                </Box>
 
-               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2 }}>
+               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1.5 }}>
                   <Button
                      variant="contained"
+                     size="small"
                      disabled={busy || !dirty}
                      onClick={save}>
-                     Enregistrer les assets
+                     Enregistrer le cachet et la signature
                   </Button>
                   <Button
                      variant="outlined"
+                     size="small"
                      color="inherit"
                      disabled={busy || !dirty}
                      onClick={() => {

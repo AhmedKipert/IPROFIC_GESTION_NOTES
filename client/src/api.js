@@ -1,3 +1,5 @@
+import { repairMojibake, repairTextDeep } from './shared/utils/text.js';
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export const apiRequest = async (
@@ -23,10 +25,10 @@ export const apiRequest = async (
          .filter((part) => typeof part === 'string' && part.trim())
          .filter((part, index, messages) => messages.indexOf(part) === index)
          .join(' ');
-      throw new Error(message || 'La requête a échoué.');
+      throw new Error(repairMojibake(message) || 'La requête a échoué.');
    }
 
-   return payload.data;
+   return repairTextDeep(payload.data);
 };
 
 export const login = (credentials) =>

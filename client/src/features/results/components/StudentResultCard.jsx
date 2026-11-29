@@ -97,13 +97,13 @@ function StudentResultCard({ result, index }) {
                </strong>
             </div>
             <div>
-               <span>Module 1</span>
+               <span>1er module</span>
                <strong>
                   {formatScaledResult(result.modules?.MODULE_1, result.scale)}
                </strong>
             </div>
             <div>
-               <span>Module 2</span>
+               <span>2ème module</span>
                <strong>
                   {formatScaledResult(result.modules?.MODULE_2, result.scale)}
                </strong>
@@ -124,8 +124,8 @@ function StudentResultCard({ result, index }) {
             role="group"
             aria-label="Module à consulter">
             {[
-               ['MODULE_1', 'Module 1'],
-               ['MODULE_2', 'Module 2'],
+               ['MODULE_1', '1er module'],
+               ['MODULE_2', '2ème module'],
             ].map(([module, label]) => (
                <Button
                   type="button"
@@ -158,8 +158,8 @@ function StudentResultCard({ result, index }) {
                                  </span>
                                  <span className="record-card-subtitle">
                                     {activeModule === 'MODULE_1'
-                                       ? 'Module 1'
-                                       : 'Module 2'}
+                                       ? '1er module'
+                                       : '2ème module'}
                                  </span>
                               </div>
                            </div>

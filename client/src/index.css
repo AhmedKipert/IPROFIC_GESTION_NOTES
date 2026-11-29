@@ -1120,6 +1120,10 @@ th {
    text-transform: uppercase;
 }
 
+th.module-header {
+   text-transform: none;
+}
+
 td {
    padding: 12px 9px;
    border-bottom: 1px solid #eef2f0;
@@ -1475,13 +1479,24 @@ tr:last-child td {
    }
 
    body.print-bulletin .bulletin-result .print-brand .print-logo {
-      width: 64px;
-      height: 64px;
+      width: 88px;
+      height: 88px;
+      object-fit: contain;
    }
 
    body.print-bulletin .results-print-document .print-brand .print-logo {
-      width: 72px;
-      height: 72px;
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+   }
+
+   body.print-bulletin .results-print-document > .eyebrow {
+      margin: 6px 0 2px;
+      color: #16803c !important;
+      font-size: 9pt;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-align: center !important;
    }
 
    body.print-bulletin .results-header-banner {

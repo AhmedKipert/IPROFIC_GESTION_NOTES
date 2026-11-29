@@ -41,6 +41,21 @@ import {
 } from '../../../shared/utils/documentAssets.js';
 import { downloadResultsWorkbook } from '../../../shared/utils/resultsExport.js';
 
+const PRINT_ORIENTATION_STYLE_ID = 'results-print-orientation';
+
+const applyPrintOrientation = (orientation) => {
+   document.getElementById(PRINT_ORIENTATION_STYLE_ID)?.remove();
+   const style = document.createElement('style');
+   style.id = PRINT_ORIENTATION_STYLE_ID;
+   style.textContent =
+      orientation === 'portrait'
+         ? '@page { size: A4 portrait; margin: 14mm; }'
+         : '@page { size: A4 landscape; margin: 10mm; }';
+   document.head.appendChild(style);
+   // Force le recalcul du style avant l’ouverture de la boîte d’impression.
+   void document.body.offsetHeight;
+};
+
 const SCOPE_OPTIONS = [
    { value: 'CLASS', label: 'Résultats complets de la classe' },
    { value: 'MODULE', label: 'Résultats d’un module' },
@@ -96,7 +111,7 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
    const [error, setError] = useState('');
    const [viewMode, setViewMode] = useResponsiveTableViewMode();
    const [printOrientation, setPrintOrientation] = useState('landscape');
-   const [documentAssets, setDocumentAssets] = useState(() =>
+   const [documentImages, setDocumentImages] = useState(() =>
       normalizeDocumentAssets(null)
    );
    const [exporting, setExporting] = useState(false);
@@ -105,10 +120,10 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
       let active = true;
       apiRequest('/document-assets', { token })
          .then((data) => {
-            if (active) setDocumentAssets(normalizeDocumentAssets(data));
+            if (active) setDocumentImages(normalizeDocumentAssets(data));
          })
          .catch(() => {
-            if (active) setDocumentAssets(normalizeDocumentAssets(null));
+            if (active) setDocumentImages(normalizeDocumentAssets(null));
          });
       return () => {
          active = false;
@@ -357,19 +372,25 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
       resetKey: `${selectedClassId}|${scopeType}|${selectedModule}|${selectedSubjectId}|${studentSearch}|${results.length}`,
    });
 
-   const activeAssets = useMemo(
-      () => activeAssetDataUrls(documentAssets),
-      [documentAssets]
+   const activeDocuments = useMemo(
+      () => activeAssetDataUrls(documentImages),
+      [documentImages]
    );
 
    const printResults = () => {
       const cleanup = () => {
-         document.body.classList.remove('print-bulletin', 'print-portrait', 'print-landscape');
+         document.body.classList.remove(
+            'print-bulletin',
+            'print-portrait',
+            'print-landscape'
+         );
+         document.getElementById(PRINT_ORIENTATION_STYLE_ID)?.remove();
       };
       document.body.classList.add('print-bulletin');
       document.body.classList.add(
          printOrientation === 'portrait' ? 'print-portrait' : 'print-landscape'
       );
+      applyPrintOrientation(printOrientation);
       window.addEventListener('afterprint', cleanup, { once: true });
       window.print();
    };
@@ -383,7 +404,7 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
             scopeType,
             module: selectedModule,
             orientation: printOrientation,
-            assets: activeAssets,
+            assets: activeDocuments,
          });
          setNotice('Classeur XLSX généré avec la structure officielle.');
       } catch (exportError) {
@@ -623,13 +644,13 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
                   )}
                </Box>
             )}
-            {(activeAssets.cachet || activeAssets.signature) && (
-               <Box className="result-assets" sx={{ mt: 2 }}>
+            {(activeDocuments.cachet || activeDocuments.signature) && (
+               <Box className="result-documents" sx={{ mt: 2 }}>
                   <Typography component="p" className="muted" sx={{ fontSize: 12 }}>
-                     Assets officiels actifs :{' '}
+                     Cachet et signature actifs :{' '}
                      {[
-                        activeAssets.cachet && 'cachet',
-                        activeAssets.signature && 'signature',
+                        activeDocuments.cachet && 'cachet',
+                        activeDocuments.signature && 'signature',
                      ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -815,7 +836,7 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
                                     {isClassScope && (
                                        <>
                                           <div className="record-card-row">
-                                             <dt>Module 1</dt>
+                                             <dt>1er module</dt>
                                              <dd>
                                                 {result.modules?.MODULE_1 == null
                                                    ? '—'
@@ -825,7 +846,7 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
                                              </dd>
                                           </div>
                                           <div className="record-card-row">
-                                             <dt>Module 2</dt>
+                                             <dt>2ème module</dt>
                                              <dd>
                                                 {result.modules?.MODULE_2 == null
                                                    ? '—'
@@ -860,8 +881,8 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
                                  <th>{averageLabel(scopeType)}</th>
                                  {isClassScope && (
                                     <>
-                                       <th>Module 1</th>
-                                       <th>Module 2</th>
+                                       <th className="module-header">1er module</th>
+                                       <th className="module-header">2ème module</th>
                                        <th>Appréciation</th>
                                     </>
                                  )}
@@ -1099,8 +1120,8 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
                         <th>NOMS</th>
                         {isClassScope && (
                            <>
-                              <th>MOY. 1ER MOD</th>
-                              <th>MOY. 2E MOD</th>
+                              <th className="module-header">1er module</th>
+                              <th className="module-header">2ème module</th>
                            </>
                         )}
                         <th>{averageLabel(scopeType).toUpperCase()}</th>
@@ -1150,17 +1171,17 @@ function ResultsBoardPanel({ token, role, academicYears = [] }) {
             <div className="official-signatures">
                <span>Le Directeur des Etudes</span>
                <span>Le Directeur du SEC</span>
-               {activeAssets.cachet && (
+               {activeDocuments.cachet && (
                   <img
                      className="official-asset stamp-asset"
-                     src={activeAssets.cachet}
+                     src={activeDocuments.cachet}
                      alt="Cachet officiel"
                   />
                )}
-               {activeAssets.signature && (
+               {activeDocuments.signature && (
                   <img
                      className="official-asset signature-asset"
-                     src={activeAssets.signature}
+                     src={activeDocuments.signature}
                      alt="Signature autorisée"
                   />
                )}

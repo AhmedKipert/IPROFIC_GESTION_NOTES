@@ -247,7 +247,7 @@ const ROLE_GUIDES = {
          },
          {
             title: 'Choisir le module et lire les notes',
-            text: 'Consultez d’abord la moyenne générale et les moyennes par module, puis sélectionnez Module 1 ou Module 2 pour lire les résultats matière par matière.',
+            text: 'Consultez d’abord la moyenne générale et les moyennes par module, puis sélectionnez 1er module ou 2ème module pour lire les résultats matière par matière.',
             panel: 'overview',
             action: 'Consulter mon relevé',
          },
