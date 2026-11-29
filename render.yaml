@@ -1,0 +1,18 @@
+﻿services:
+  - type: web
+    name: iprofic-gestion-notes-api
+    env: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_URL
+        value: https://iprofic-gestion-notes.pages.dev

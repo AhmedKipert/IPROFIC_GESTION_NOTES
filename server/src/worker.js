@@ -1,34 +1,29 @@
 /**
  * Point d'entrée Cloudflare Workers.
  *
- * L'API Express existante est conservée telle quelle ; elle est simplement
- * exposée via httpServerHandler. Les secrets sont lus depuis le binding `env`
- * de Workers puis injectés dans la configuration du serveur.
+ * L'API Express est exposée via handleAsNodeRequest. Les secrets sont lus
+ * depuis le binding `env` de Workers et la connexion MongoDB est vérifiée
+ * avant chaque requête par un middleware dans app.js.
  */
 
-import { httpServerHandler } from 'cloudflare:node';
+import http from 'node:http';
+
+import { env as cfEnv } from 'cloudflare:workers';
+import { handleAsNodeRequest } from 'cloudflare:node';
 
 import app from './app.js';
-import { connectDB } from './config/db.js';
 import { configureEnv, validateEnv } from './config/env.js';
 
+configureEnv(cfEnv);
+validateEnv();
+
 const PORT = 3000;
-let connected = false;
 
-app.listen(PORT);
-
-const expressHandler = httpServerHandler({ port: PORT });
+const server = http.createServer(app);
+server.listen(PORT);
 
 export default {
-   async fetch(request, workerEnv, ctx) {
-      configureEnv(workerEnv);
-      validateEnv();
-
-      if (!connected) {
-         await connectDB();
-         connected = true;
-      }
-
-      return expressHandler.fetch(request, workerEnv, ctx);
+   async fetch(request) {
+      return handleAsNodeRequest(PORT, request);
    },
 };

@@ -43,10 +43,33 @@ const ensureStudentIndexes = async () => {
    }
 };
 
+let pendingConnection = null;
+
+/**
+ * Garantit une connexion MongoDB active.
+ * Dans Cloudflare Workers, la socket ne persiste pas entre les requêtes :
+ * il faut donc pouvoir se reconnecter à la demande.
+ */
+export const ensureConnected = async () => {
+   if (mongoose.connection.readyState === 1) return;
+
+   if (!pendingConnection) {
+      pendingConnection = (async () => {
+         await mongoose.connect(env.mongodbUri, {
+            serverSelectionTimeoutMS: 10000,
+         });
+         await ensureStudentIndexes();
+      })().finally(() => {
+         pendingConnection = null;
+      });
+   }
+
+   await pendingConnection;
+};
+
 export const connectDB = async () => {
    try {
-      await mongoose.connect(env.mongodbUri);
-      await ensureStudentIndexes();
+      await ensureConnected();
 
       console.log('MongoDB connecté');
       console.log(`Base de données : ${mongoose.connection.name}`);

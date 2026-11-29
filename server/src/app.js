@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 
 import { env } from './config/env.js';
+import { ensureConnected } from './config/db.js';
 import healthRoutes from './routes/health.routes.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -57,9 +58,18 @@ app.use(
    })
 );
 
-if (env.nodeEnv !== 'test') {
+if (env.nodeEnv !== 'test' && env.nodeEnv !== 'production') {
    app.use(morgan('dev'));
 }
+
+app.use(async (req, res, next) => {
+   try {
+      await ensureConnected();
+      return next();
+   } catch (error) {
+      return next(error);
+   }
+});
 
 /**
  * ==============================
