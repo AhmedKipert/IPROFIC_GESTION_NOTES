@@ -1,18 +1,27 @@
 import { Button } from '@mui/material';
 import { Printer } from 'lucide-react';
 import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
-import { gradeStatusLabels } from '../../../shared/constants/labels.js';
 import {
    formatDecimal,
    formatEvaluationPeriod,
 } from '../../../shared/utils/format.js';
-import { formatScaledResult } from '../../../shared/utils/results.js';
 import {
    getAppreciation,
    getResultScore,
 } from '../../../shared/utils/results.js';
 
-/** Modèle A4 d’un bulletin individuel, réutilisé en aperçu et en impression groupée. */
+const BULLETIN_PERIOD_LABELS = {
+   MODULE_1: '1er module',
+   MODULE_2: '2ème module',
+};
+
+const formatBulletinPeriod = (period) =>
+   BULLETIN_PERIOD_LABELS[period] || formatEvaluationPeriod(period);
+
+const formatScore = (value) =>
+   Number.isFinite(value) ? formatDecimal(value) : '—';
+
+/** Modèle A4 d’un bulletin individuel, réutilisé en aperçu et en export groupé. */
 function BulletinDocument({ result, showActions = false, onPrint }) {
    return (
       <div className="panel result-panel print-document bulletin-result">
@@ -37,10 +46,6 @@ function BulletinDocument({ result, showActions = false, onPrint }) {
             </div>
             {showActions && (
                <div className="result-actions">
-                  <span
-                     className={`status-pill ${result.status === 'FINAL' ? 'status-active' : 'status-pending'}`}>
-                     {result.status === 'FINAL' ? 'Définitif' : 'Provisoire'}
-                  </span>
                   <Button
                      className="print-button"
                      variant="contained"
@@ -51,26 +56,19 @@ function BulletinDocument({ result, showActions = false, onPrint }) {
                </div>
             )}
          </div>
-         {result.status === 'PROVISIONAL' && (
-            <p className="form-note">
-               Document provisoire : des notes sont manquantes ou en attente de
-               validation.
-            </p>
-         )}
          <div className="table-wrap">
             <table>
                <thead>
                   <tr>
                      <th>Matière</th>
                      <th>Coef. matière</th>
-                     <th>Moyenne matière / barème global</th>
+                     <th>Moy. matière</th>
                      <th>Module</th>
-                     <th>Coef. évaluation</th>
-                     <th>Oral / barème général</th>
-                     <th>Écrit / barème général</th>
-                     <th>Composition / barème général</th>
-                     <th>Moyenne évaluation</th>
-                     <th>Statut de la note</th>
+                     <th>Coef. éval.</th>
+                     <th>Oral</th>
+                     <th>Écrit</th>
+                     <th>Composition</th>
+                     <th>Moy. éval.</th>
                   </tr>
                </thead>
                <tbody>
@@ -83,56 +81,27 @@ function BulletinDocument({ result, showActions = false, onPrint }) {
                            key={`${subject.subject?._id || subject.subject}-${item?.evaluation || index}`}>
                            <td>{subject.subject?.name || '—'}</td>
                            <td>{subject.coefficient}</td>
-                           <td>
-                              {formatScaledResult(
-                                 subject.normalizedAverage,
-                                 result.scale
-                              )}
-                           </td>
+                           <td>{formatScore(subject.normalizedAverage)}</td>
                            <td>
                               {item
-                                 ? formatEvaluationPeriod(item.period)
+                                 ? formatBulletinPeriod(item.period)
                                  : 'Aucune évaluation'}
                            </td>
                            <td>{item?.weight ?? '—'}</td>
-                           <td>
-                              {item?.components?.oral ?? '—'} / {subject.scale}
-                           </td>
-                           <td>
-                              {item?.components?.written ?? '—'} /{' '}
-                              {subject.scale}
-                           </td>
-                           <td>
-                              {item?.components?.composition ?? '—'} /{' '}
-                              {subject.scale}
-                           </td>
-                           <td>
-                              {formatScaledResult(item?.score, subject.scale)}
-                           </td>
-                           <td>
-                              {item
-                                 ? gradeStatusLabels[item.status] || item.status
-                                 : 'Évaluation absente'}
-                           </td>
+                           <td>{formatScore(item?.components?.oral)}</td>
+                           <td>{formatScore(item?.components?.written)}</td>
+                           <td>{formatScore(item?.components?.composition)}</td>
+                           <td>{formatScore(item?.score)}</td>
                         </tr>
                      ));
                   })}
                </tbody>
             </table>
          </div>
-         <p className="result-average">
-            {Number.isFinite(getResultScore(result))
-               ? formatDecimal(getResultScore(result))
-               : '—'}{' '}
-            <span>/ {result.scale || '—'}</span>
-         </p>
+         <p className="result-average">{formatScore(getResultScore(result))}</p>
          <p className="form-note result-summary-line">
-            Moyenne annuelle (moyenne des deux modules) · Appréciation :{' '}
+            Moy. annuelle (moy. des deux modules) · Appréciation :{' '}
             <strong>{getAppreciation(result)}</strong>
-         </p>
-         <p className="form-note">
-            Décision :{' '}
-            {result.decision || 'En attente de validation complète'}
          </p>
       </div>
    );

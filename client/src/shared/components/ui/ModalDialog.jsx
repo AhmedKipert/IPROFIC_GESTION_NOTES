@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { Maximize2, Minimize2, X } from 'lucide-react';
 
-function ModalDialog({ eyebrow, title, onClose, children, expandable = false }) {
+function ModalDialog({ eyebrow, title, onClose, children, expandable = false, maxWidth = 'md' }) {
    const contentRef = useRef(null);
    const [validationError, setValidationError] = useState('');
    const [fullScreen, setFullScreen] = useState(false);
@@ -52,7 +52,7 @@ function ModalDialog({ eyebrow, title, onClose, children, expandable = false }) 
          open
          onClose={onClose}
          fullScreen={fullScreen}
-         maxWidth={fullScreen ? undefined : 'md'}
+         maxWidth={fullScreen ? undefined : maxWidth}
          fullWidth={!fullScreen}
          aria-labelledby="modal-title"
          PaperProps={{

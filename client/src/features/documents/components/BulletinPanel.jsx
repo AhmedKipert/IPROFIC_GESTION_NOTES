@@ -6,15 +6,18 @@ import {
    Button,
    Checkbox,
    InputAdornment,
+   LinearProgress,
    MenuItem,
    TextField,
    Typography,
 } from '@mui/material';
-import { FileText, ListChecks, Search } from 'lucide-react';
+import { FileDown, FileText, ListChecks, Search } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
+import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
+import { exportBulletinsZip } from '../utils/bulletinExport.js';
 import {
    TABLE_CARD_OPTIONS,
    ViewModeToggle,
@@ -37,8 +40,8 @@ function BulletinPanel({ token }) {
    const [busy, setBusy] = useState(false);
    const [viewMode, setViewMode] = useResponsiveTableViewMode();
    const [selectedIds, setSelectedIds] = useState([]);
-   const [bulkResults, setBulkResults] = useState([]);
-   const [bulkBusy, setBulkBusy] = useState(false);
+   const [previewOpen, setPreviewOpen] = useState(false);
+   const [exportProgress, setExportProgress] = useState(null);
 
    useEffect(() => {
       let active = true;
@@ -104,8 +107,13 @@ function BulletinPanel({ token }) {
    const showStudentList = Boolean(
       matriculeSearch.trim() || selectedYearId || selectedClassId
    );
+   const selectedRecords = classStudentRecords.filter((record) =>
+      selectedIds.includes(record._id)
+   );
+   const exportBusy = Boolean(exportProgress);
 
    const loadResult = async (recordId) => {
+      setPreviewOpen(true);
       setSelectedId(recordId);
       setResult(null);
       setError('');
@@ -117,9 +125,16 @@ function BulletinPanel({ token }) {
          );
       } catch (requestError) {
          setError(requestError.message);
+         setPreviewOpen(false);
       } finally {
          setBusy(false);
       }
+   };
+
+   const closePreview = () => {
+      setPreviewOpen(false);
+      setResult(null);
+      setSelectedId('');
    };
 
    const chooseYear = (yearId) => {
@@ -128,7 +143,8 @@ function BulletinPanel({ token }) {
       setSelectedId('');
       setResult(null);
       setSelectedIds([]);
-      setBulkResults([]);
+      setPreviewOpen(false);
+      setExportProgress(null);
    };
 
    const chooseClass = (classId) => {
@@ -136,7 +152,8 @@ function BulletinPanel({ token }) {
       setSelectedId('');
       setResult(null);
       setSelectedIds([]);
-      setBulkResults([]);
+      setPreviewOpen(false);
+      setExportProgress(null);
    };
 
    const print = () => {
@@ -162,28 +179,35 @@ function BulletinPanel({ token }) {
          allSelected ? [] : classStudentRecords.map((record) => record._id)
       );
 
-   const exportSelected = async () => {
-      if (!selectedIds.length) return;
-      setBulkBusy(true);
+   const exportBulletins = async (records) => {
+      if (!records.length || exportBusy) return;
+      setExportProgress({
+         phase: 'render',
+         current: 0,
+         total: records.length,
+      });
       setError('');
       try {
          const results = await Promise.all(
-            selectedIds.map(
-               (id) => apiRequest(`/results/students/${id}`, { token })
+            records.map((record) =>
+               apiRequest(`/results/students/${record._id}`, { token })
             )
          );
-         setBulkResults(results);
-         const cleanup = () => {
-            document.body.classList.remove('print-bulletin');
-            setBulkResults([]);
-         };
-         document.body.classList.add('print-bulletin');
-         window.addEventListener('afterprint', cleanup, { once: true });
-         window.setTimeout(() => window.print(), 80);
+         const yearLabel =
+            academicYears.find((year) => year._id === selectedYearId)?.label ||
+            'toutes-annees';
+         const classLabel =
+            availableClasses.find((item) => item._id === selectedClassId)?.name ||
+            'toutes-classes';
+         await exportBulletinsZip({
+            results,
+            label: `${yearLabel} ${classLabel} ${matriculeSearch.trim() || 'tous'}`,
+            onProgress: setExportProgress,
+         });
       } catch (requestError) {
          setError(requestError.message);
       } finally {
-         setBulkBusy(false);
+         setExportProgress(null);
       }
    };
 
@@ -233,6 +257,7 @@ function BulletinPanel({ token }) {
                   className="bulletin-matricule-search"
                   size="small"
                   fullWidth
+                  disabled={exportBusy}
                   label="Matricule de l’élève"
                   value={matriculeSearch}
                   onChange={(event) => {
@@ -240,7 +265,8 @@ function BulletinPanel({ token }) {
                      setSelectedId('');
                      setResult(null);
                      setSelectedIds([]);
-                     setBulkResults([]);
+                     setPreviewOpen(false);
+                      setExportProgress(null);
                   }}
                   placeholder="Saisir tout ou partie du matricule"
                   autoComplete="off"
@@ -256,6 +282,7 @@ function BulletinPanel({ token }) {
                   select
                   size="small"
                   fullWidth
+                  disabled={exportBusy}
                   label="Année scolaire"
                   value={selectedYearId}
                   onChange={(event) => chooseYear(event.target.value)}>
@@ -270,6 +297,7 @@ function BulletinPanel({ token }) {
                   select
                   size="small"
                   fullWidth
+                  disabled={exportBusy}
                   label="Classe"
                   value={selectedClassId}
                   onChange={(event) => chooseClass(event.target.value)}>
@@ -304,16 +332,28 @@ function BulletinPanel({ token }) {
                          variant="outlined"
                          startIcon={<ListChecks size={16} />}
                          onClick={toggleAll}
-                         disabled={!classStudentRecords.length}>
+                         disabled={!classStudentRecords.length || exportBusy}>
                          {allSelected ? 'Tout désélectionner' : 'Tout sélectionner'}
                       </Button>
                       <Button
                          size="small"
+                         variant="outlined"
+                         startIcon={<FileDown size={16} />}
+                         onClick={() => exportBulletins(selectedRecords)}
+                         disabled={!selectedRecords.length || exportBusy}>
+                         {exportBusy && exportProgress?.phase === 'render'
+                            ? `Préparation ${exportProgress.current}/${exportProgress.total}…`
+                            : `Exporter la sélection (${selectedRecords.length})`}
+                      </Button>
+                      <Button
+                         size="small"
                          variant="contained"
-                         startIcon={<FileText size={16} />}
-                         onClick={exportSelected}
-                         disabled={!selectedIds.length || bulkBusy}>
-                         {bulkBusy ? 'Préparation…' : `Exporter (${selectedIds.length})`}
+                         startIcon={<FileDown size={16} />}
+                         onClick={() => exportBulletins(classStudentRecords)}
+                         disabled={!classStudentRecords.length || exportBusy}>
+                         {exportBusy && exportProgress?.phase === 'zip'
+                            ? `ZIP ${exportProgress.percent || 0} %…`
+                            : `Tout exporter (${classStudentRecords.length})`}
                       </Button>
                       <ViewModeToggle
                          value={viewMode}
@@ -321,6 +361,18 @@ function BulletinPanel({ token }) {
                          label="Mode d’affichage des bulletins"
                          options={TABLE_CARD_OPTIONS}
                       />
+                      {exportBusy && (
+                         <Box sx={{ width: '100%', minWidth: 180 }}>
+                            <LinearProgress
+                               variant={
+                                  exportProgress?.phase === 'zip'
+                                     ? 'determinate'
+                                     : 'indeterminate'
+                               }
+                               value={exportProgress?.percent || 0}
+                            />
+                         </Box>
+                      )}
                    </Box>
                </Box>
                <ResponsiveTableView
@@ -335,6 +387,7 @@ function BulletinPanel({ token }) {
                                  <Checkbox
                                     className="record-card-check"
                                     size="small"
+                                    disabled={exportBusy}
                                     checked={selectedIds.includes(record._id)}
                                     onChange={() => toggleSelected(record._id)}
                                     inputProps={{ 'aria-label': `Sélectionner le bulletin de ${record.student?.firstName || ''} ${record.student?.lastName || ''}` }}
@@ -381,13 +434,13 @@ function BulletinPanel({ token }) {
                                           : 'outlined'
                                     }
                                     size="small"
-                                    disabled={busy}
+                                    disabled={busy || exportBusy}
                                     onClick={() => loadResult(record._id)}>
                                     {busy && selectedId === record._id
                                        ? 'Calcul…'
                                        : selectedId === record._id
-                                         ? 'Bulletin ouvert'
-                                         : 'Voir le bulletin'}
+                                         ? 'Aperçu ouvert'
+                                         : 'Aperçu du bulletin'}
                                  </Button>
                               </div>
                            </>
@@ -401,6 +454,7 @@ function BulletinPanel({ token }) {
                            <th className="select-cell">
                               <Checkbox
                                  size="small"
+                                 disabled={exportBusy}
                                  checked={allSelected}
                                  onChange={toggleAll}
                                  inputProps={{ 'aria-label': 'Tout sélectionner' }}
@@ -420,6 +474,7 @@ function BulletinPanel({ token }) {
                               <td className="select-cell">
                                  <Checkbox
                                     size="small"
+                                    disabled={exportBusy}
                                     checked={selectedIds.includes(record._id)}
                                     onChange={() => toggleSelected(record._id)}
                                     inputProps={{ 'aria-label': `Sélectionner le bulletin de ${record.student?.firstName || ''} ${record.student?.lastName || ''}` }}
@@ -447,13 +502,13 @@ function BulletinPanel({ token }) {
                                           : 'outlined'
                                     }
                                     size="small"
-                                    disabled={busy}
+                                    disabled={busy || exportBusy}
                                     onClick={() => loadResult(record._id)}>
                                     {busy && selectedId === record._id
                                        ? 'Calcul…'
                                        : selectedId === record._id
-                                         ? 'Bulletin ouvert'
-                                         : 'Voir le bulletin'}
+                                         ? 'Aperçu ouvert'
+                                         : 'Aperçu du bulletin'}
                                  </Button>
                               </td>
                            </tr>
@@ -487,22 +542,23 @@ function BulletinPanel({ token }) {
                </Typography>
             </Box>
          )}
-         {busy && (
-            <LoadingState message="Calcul du bulletin individuel…" />
-         )}
-         {result && !bulkResults.length && (
-            <BulletinDocument result={result} showActions onPrint={print} />
-         )}
-
-         {bulkResults.length > 0 && (
-            <div className="bulk-print-stack" aria-hidden="true">
-               {bulkResults.map((item) => (
-                  <BulletinDocument
-                     key={item._id || item.student?._id}
-                     result={item}
-                  />
-               ))}
-            </div>
+         {previewOpen && (
+            <ModalDialog
+               eyebrow="APERÇU DU BULLETIN"
+               title={
+                  result?.student
+                     ? `${result.student.firstName} ${result.student.lastName}`
+                     : 'Bulletin individuel'
+               }
+               onClose={closePreview}
+               expandable
+               maxWidth="xl">
+               {result ? (
+                  <BulletinDocument result={result} showActions onPrint={print} />
+               ) : (
+                  <LoadingState message="Calcul du bulletin individuel…" />
+               )}
+            </ModalDialog>
          )}
       </Box>
    );

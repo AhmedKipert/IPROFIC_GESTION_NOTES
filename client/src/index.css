@@ -1453,6 +1453,11 @@ tr:last-child td {
       background: transparent;
    }
 
+   body.print-bulletin .bulletin-result .print-brand .print-logo {
+      width: 64px;
+      height: 64px;
+   }
+
    .print-brand .print-institution {
       margin: 0;
       padding: 0;
@@ -4192,6 +4197,11 @@ details[open]>summary .disclosure-minus {
 
 .bulletin-result {
    margin-top: 12px;
+}
+
+.bulletin-result .print-brand .print-logo {
+   width: 72px;
+   height: 72px;
 }
 
 .bulletin-search-hint {
