@@ -1,5 +1,6 @@
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
+import { TeacherWorkspace } from '../../studies/components/TeacherWorkspace.jsx';
 
 const eyebrowSx = {
    color: 'primary.main',
@@ -34,15 +35,23 @@ function TeacherOverview({
          <Box
             component="header"
             className="teacher-overview-hero"
-            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3 }}>
+            sx={{
+               display: 'flex',
+               alignItems: 'center',
+               justifyContent: 'space-between',
+               gap: 3,
+               backgroundImage: `linear-gradient(115deg, rgba(16,58,67,.95) 0%, rgba(21,87,79,.86) 52%, rgba(23,98,79,.72) 100%), url(${bannerImage})`,
+               backgroundSize: 'cover',
+               backgroundPosition: 'center',
+            }}>
             <Box className="teacher-overview-copy">
-               <Typography component="p" sx={eyebrowSx}>
+               <Typography component="p" sx={{ ...eyebrowSx, color: '#9fe3cd' }}>
                   ESPACE ENSEIGNANT
                </Typography>
                <Typography component="h2" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
                   Bonjour {user.firstName || 'et bienvenue'}.
                </Typography>
-               <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
+               <Typography sx={{ color: 'rgba(255,255,255,.84)', fontSize: 14 }}>
                   {classCount
                      ? `${classCount} classe${classCount === 1 ? '' : 's'} affectée${classCount === 1 ? 'e' : 's'} · ${openCount} évaluation${openCount === 1 ? '' : 's'} ouverte${openCount === 1 ? '' : 's'}`
                      : 'Aucune classe affectée pour cette année scolaire.'}

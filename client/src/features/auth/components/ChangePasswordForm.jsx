@@ -10,6 +10,7 @@ import {
 } from '@mui/material';
 import { Eye, EyeOff } from 'lucide-react';
 import { updatePassword } from '../../../api.js';
+import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
 
 function ChangePasswordForm({ token, onComplete, onLogout }) {
    const [currentPassword, setCurrentPassword] = useState('');
@@ -17,6 +18,7 @@ function ChangePasswordForm({ token, onComplete, onLogout }) {
    const [showPassword, setShowPassword] = useState(false);
    const [error, setError] = useState('');
    const [busy, setBusy] = useState(false);
+   const [logoutOpen, setLogoutOpen] = useState(false);
 
    const submit = async (event) => {
       event.preventDefault();
@@ -57,7 +59,6 @@ function ChangePasswordForm({ token, onComplete, onLogout }) {
                autoComplete="current-password"
                value={currentPassword}
                onChange={(event) => setCurrentPassword(event.target.value)}
-               sx={{ mt: 2.5 }}
                InputProps={{
                   endAdornment: (
                      <InputAdornment position="end">
@@ -81,7 +82,6 @@ function ChangePasswordForm({ token, onComplete, onLogout }) {
                inputProps={{ minLength: 8 }}
                value={newPassword}
                onChange={(event) => setNewPassword(event.target.value)}
-               sx={{ mt: 2.5 }}
             />
             {error && (
                <Alert severity="error" className="mt-4" role="alert">
@@ -93,16 +93,29 @@ function ChangePasswordForm({ token, onComplete, onLogout }) {
                variant="contained"
                fullWidth
                disabled={busy}
-               sx={{ mt: 3, py: 1.4, borderRadius: 2.5 }}>
+               sx={{ mt: 1.5, py: 1.1, borderRadius: 2.5 }}>
                {busy ? 'Enregistrement…' : 'Mettre à jour le mot de passe'}
             </Button>
             <Button
                fullWidth
                color="inherit"
-               sx={{ mt: 1.5, borderRadius: 2.5 }}
-               onClick={onLogout}>
+               sx={{ mt: 0.5, borderRadius: 2.5 }}
+               onClick={() => setLogoutOpen(true)}>
                Se déconnecter
             </Button>
+            <ConfirmDialog
+               open={logoutOpen}
+               title="Se déconnecter ?"
+               description="Votre mot de passe temporaire n’a pas été modifié. Vous pourrez reprendre cette étape lors de la prochaine connexion."
+               confirmLabel="Se déconnecter"
+               cancelLabel="Continuer"
+               severity="error"
+               onClose={() => setLogoutOpen(false)}
+               onConfirm={() => {
+                  setLogoutOpen(false);
+                  onLogout();
+               }}
+            />
          </Box>
       </Box>
    );

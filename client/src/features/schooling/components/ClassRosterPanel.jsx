@@ -615,7 +615,7 @@ function ClassRosterPanel({ token, role }) {
                         )}
                      </div>
                   ) : (
-                     <div className="table-wrap">
+                     <div className="table-wrap class-roster-table">
                         <table>
                         <thead>
                            <tr>
@@ -648,18 +648,18 @@ function ClassRosterPanel({ token, role }) {
                         <tbody>
                            {classEnrollmentsPagination.pageItems.map((item) => (
                               <tr key={item._id}>
-                                 <td>{item.student?.matricule || '—'}</td>
-                                 <td>
+                                 <td data-label="Matricule">{item.student?.matricule || '—'}</td>
+                                 <td data-label="Élève">
                                     {item.student
                                        ? `${item.student.firstName} ${item.student.lastName}`
                                        : 'Élève indisponible'}
                                  </td>
-                                 <td>
+                                 <td data-label="Contact">
                                     {item.student?.email ||
                                        item.student?.phone ||
                                        '—'}
                                  </td>
-                                 <td>{item.academicYear?.label || '—'}</td>
+                                 <td data-label="Année">{item.academicYear?.label || '—'}</td>
                               </tr>
                            ))}
                            {!loadingStudents && !visibleEnrollments.length && (

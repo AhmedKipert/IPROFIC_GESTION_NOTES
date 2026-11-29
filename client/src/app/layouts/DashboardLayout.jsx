@@ -36,6 +36,9 @@ import {
    ROUTE_PANELS,
 } from '../../shared/constants/navigation.js';
 import { UniversityLogo } from '../../shared/components/ui/UniversityLogo.jsx';
+import { MobileTableCards } from '../../shared/components/ui/MobileTableCards.jsx';
+import { ErrorBoundary } from '../../shared/components/ui/ErrorBoundary.jsx';
+import { ConfirmDialog } from '../../shared/components/ui/ConfirmDialog.jsx';
 import brandBanner from '../../IPROFIC_LOGO.jpg';
 
 const EXPANDED_DRAWER_WIDTH = 268;
@@ -73,6 +76,7 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
    );
    const [loadingYear, setLoadingYear] = useState(false);
    const [yearError, setYearError] = useState('');
+   const [logoutOpen, setLogoutOpen] = useState(false);
 
    useEffect(() => {
       try {
@@ -151,6 +155,11 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
       } catch (requestError) {
          setYearError(requestError.message);
       }
+   };
+
+   const confirmLogout = () => {
+      setLogoutOpen(false);
+      onLogout();
    };
 
    const drawerContent = (
@@ -329,7 +338,7 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
          <Divider sx={{ borderColor: 'rgba(255,255,255,.14)' }} />
          <Box className="p-3" sx={{ mt: 'auto' }}>
             <ListItemButton
-               onClick={onLogout}
+               onClick={() => setLogoutOpen(true)}
                sx={{
                   borderRadius: 2.5,
                   color: '#ffd9d2',
@@ -370,6 +379,7 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
 
    return (
       <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+         <MobileTableCards />
          <Drawer
             variant="temporary"
             open={mobileOpen}
@@ -529,7 +539,7 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
                      <Tooltip title="Déconnexion">
                         <IconButton
                            aria-label="Déconnexion"
-                           onClick={onLogout}
+                           onClick={() => setLogoutOpen(true)}
                            sx={{ color: 'text.secondary' }}>
                            <LogOut size={19} />
                         </IconButton>
@@ -539,22 +549,34 @@ export function DashboardLayout({ user, dashboard, token, onLogout }) {
             </AppBar>
 
             <Box className="content-shell">
-               <Outlet
-                  context={{
-                     token,
-                     user,
-                     dashboard: overviewData,
-                     roleLabel,
-                     selectedYearId,
-                     loadingYear,
-                     yearError,
-                     changeOverviewYear,
-                     refreshOverview,
-                     navigateToPanel,
-                  }}
-               />
+               <ErrorBoundary key={location.pathname} compact resetKey={location.pathname}>
+                  <Outlet
+                     context={{
+                        token,
+                        user,
+                        dashboard: overviewData,
+                        roleLabel,
+                        selectedYearId,
+                        loadingYear,
+                        yearError,
+                        changeOverviewYear,
+                        refreshOverview,
+                        navigateToPanel,
+                     }}
+                  />
+               </ErrorBoundary>
             </Box>
          </Box>
+             <ConfirmDialog
+                open={logoutOpen}
+                title="Se déconnecter ?"
+                description="Vous devrez vous connecter à nouveau pour accéder à votre espace."
+                confirmLabel="Se déconnecter"
+                cancelLabel="Rester connecté"
+                severity="error"
+                onClose={() => setLogoutOpen(false)}
+                onConfirm={confirmLogout}
+             />
       </Box>
    );
 }

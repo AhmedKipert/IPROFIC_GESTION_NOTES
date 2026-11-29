@@ -13,11 +13,21 @@ import {
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
-import { FileSpreadsheet, FileText, LockKeyhole, Printer, Search } from 'lucide-react';
+import { FileText, LockKeyhole, Printer, Search } from 'lucide-react';
 import { gradeStatusLabels } from '../../../shared/constants/labels.js';
 import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
+import {
+   TABLE_CARD_OPTIONS,
+   ViewModeToggle,
+} from '../../../shared/components/ui/ViewModeToggle.jsx';
+import {
+   RecordCardGrid,
+   ResponsiveTableView,
+} from '../../../shared/components/ui/ResponsiveTableView.jsx';
+import { useResponsiveTableViewMode } from '../../../shared/utils/viewMode.js';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
+import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
 import { formatGradeStatus } from '../../../shared/utils/format.js';
 import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
 import { compareResultsByClassAndMerit } from '../../../shared/utils/results.js';
@@ -28,7 +38,6 @@ import {
    getResultScore,
    rankResults,
 } from '../../../shared/utils/results.js';
-import { downloadResultsWorkbook } from '../../../shared/utils/resultsExport.js';
 
 function ResultsBoardPanel({
    token,
@@ -47,9 +56,11 @@ function ResultsBoardPanel({
    const [selectedResult, setSelectedResult] = useState(null);
    const [loading, setLoading] = useState(true);
    const [isFinalizing, setIsFinalizing] = useState(false);
+   const [finalizeOpen, setFinalizeOpen] = useState(false);
    const [refreshKey, setRefreshKey] = useState(0);
    const [notice, setNotice] = useState('');
    const [error, setError] = useState('');
+   const [viewMode, setViewMode] = useResponsiveTableViewMode();
 
    useEffect(() => {
       let active = true;
@@ -254,25 +265,7 @@ function ResultsBoardPanel({
       window.print();
    };
 
-   const exportOfficialResults = () => {
-      downloadResultsWorkbook(displayedResults, {
-         academicYearLabel:
-            years.find((year) => year._id === selectedYearId)?.label || '',
-      });
-   };
-
    const finalizeSelectedResults = async () => {
-      const scope = selectedClassId
-         ? 'la classe sélectionnée'
-         : 'toutes les classes de l’année sélectionnée';
-      if (
-         !window.confirm(
-            `Valider et verrouiller définitivement toutes les notes soumises pour ${scope} ? Les notes manquantes, en brouillon ou en correction bloqueront l’opération.`
-         )
-      ) {
-         return;
-      }
-
       setError('');
       setNotice('');
       setIsFinalizing(true);
@@ -427,11 +420,17 @@ function ResultsBoardPanel({
                   </Typography>
                </Box>
                <Box className="table-actions">
+                  <ViewModeToggle
+                     value={viewMode}
+                     onChange={setViewMode}
+                     label="Mode d’affichage des résultats"
+                     options={TABLE_CARD_OPTIONS}
+                  />
                   {role === 'DIRECTEUR_ETUDES' && (
                      <Button
                         variant="contained"
                         startIcon={<LockKeyhole size={17} />}
-                        onClick={finalizeSelectedResults}
+                        onClick={() => setFinalizeOpen(true)}
                         disabled={
                            !selectedYearId ||
                            loading ||
@@ -443,13 +442,6 @@ function ResultsBoardPanel({
                         {isFinalizing ? 'Finalisation…' : 'Rendre définitifs'}
                      </Button>
                   )}
-                  <Button
-                     variant="outlined"
-                     startIcon={<FileSpreadsheet size={17} />}
-                     onClick={exportOfficialResults}
-                     disabled={!displayedResults.length}>
-                     Exporter (modèle officiel)
-                  </Button>
                   <Button
                      variant="contained"
                      startIcon={<Printer size={17} />}
@@ -492,6 +484,128 @@ function ResultsBoardPanel({
                </Typography>
             ) : (
                <>
+               <ResponsiveTableView
+                  viewMode={viewMode}
+                  cards={
+                     <RecordCardGrid
+                        items={resultsPagination.pageItems}
+                        getKey={(result) => result.enrollment}
+                        renderCard={(result, index) => (
+                           <>
+                              <div className="record-card-head">
+                                 <Avatar className="record-card-avatar">
+                                    {(result.student?.firstName || '?').charAt(0)}
+                                    {(result.student?.lastName || '').charAt(0)}
+                                 </Avatar>
+                                 <div className="record-card-heading">
+                                    <span className="record-card-title">
+                                       {result.student?.firstName}{' '}
+                                       {result.student?.lastName}
+                                    </span>
+                                    <span className="record-card-subtitle">
+                                       N° {index + 1} ·{' '}
+                                       {result.student?.matricule || '—'}
+                                    </span>
+                                 </div>
+                              </div>
+                              <div className="record-card-badges">
+                                 <Chip
+                                    size="small"
+                                    label={`Rang ${
+                                       ranksByRecord.get(
+                                          String(result.enrollment)
+                                       ) ?? '—'
+                                    }`}
+                                 />
+                                 <Chip
+                                    size="small"
+                                    label={getAppreciation(result)}
+                                    color={
+                                       getAppreciation(result) === 'Admis'
+                                          ? 'success'
+                                          : 'warning'
+                                    }
+                                    variant="outlined"
+                                 />
+                                 <Chip
+                                    size="small"
+                                    label={
+                                       result.status === 'FINAL'
+                                          ? 'Définitif'
+                                          : 'Provisoire'
+                                    }
+                                    color={
+                                       result.status === 'FINAL'
+                                          ? 'success'
+                                          : 'warning'
+                                    }
+                                    variant="outlined"
+                                 />
+                              </div>
+                              <dl className="record-card-rows">
+                                 <div className="record-card-row">
+                                    <dt>Classe</dt>
+                                    <dd>
+                                       {result.class?.name || '—'} ·{' '}
+                                       {result.class?.level || '—'}
+                                    </dd>
+                                 </div>
+                                 <div className="record-card-row">
+                                    <dt>INA</dt>
+                                    <dd>{result.student?.ina || '—'}</dd>
+                                 </div>
+                                 <div className="record-card-row">
+                                    <dt>M. annuelle</dt>
+                                    <dd>
+                                       {formatScaledResult(
+                                          getResultScore(result),
+                                          result.scale
+                                       )}
+                                    </dd>
+                                 </div>
+                                 {moduleFilter === 'ALL' ? (
+                                    <>
+                                       <div className="record-card-row">
+                                          <dt>Module 1</dt>
+                                          <dd>
+                                             {result.modules?.MODULE_1 == null
+                                                ? '—'
+                                                : result.modules.MODULE_1.toFixed(2)}
+                                          </dd>
+                                       </div>
+                                       <div className="record-card-row">
+                                          <dt>Module 2</dt>
+                                          <dd>
+                                             {result.modules?.MODULE_2 == null
+                                                ? '—'
+                                                : result.modules.MODULE_2.toFixed(2)}
+                                          </dd>
+                                       </div>
+                                    </>
+                                 ) : (
+                                    <div className="record-card-row">
+                                       <dt>Module sélectionné</dt>
+                                       <dd>
+                                          {formatScaledResult(
+                                             result.modules?.[moduleFilter],
+                                             result.scale
+                                          )}
+                                       </dd>
+                                    </div>
+                                 )}
+                              </dl>
+                              <div className="record-card-actions">
+                                 <Button
+                                    size="small"
+                                    variant="outlined"
+                                    onClick={() => setSelectedResult(result)}>
+                                    Voir le détail
+                                 </Button>
+                              </div>
+                           </>
+                        )}
+                     />
+                  }>
                <div className="table-wrap">
                   <table>
                      <thead>
@@ -596,6 +710,7 @@ function ResultsBoardPanel({
                      </tbody>
                   </table>
                </div>
+               </ResponsiveTableView>
                <Pagination pagination={resultsPagination} label="résultats" />
                </>
             )}
@@ -883,6 +998,20 @@ function ResultsBoardPanel({
                <span>Le Directeur du SEC</span>
             </div>
          </section>
+            <ConfirmDialog
+               open={finalizeOpen}
+               title="Rendre les résultats définitifs ?"
+               description="Les notes soumises seront validées et verrouillées définitivement. Cette action est irréversible."
+               confirmLabel="Valider et verrouiller"
+               severity="error"
+               busy={isFinalizing}
+               error={error}
+               onClose={() => setFinalizeOpen(false)}
+               onConfirm={async () => {
+                  setFinalizeOpen(false);
+                  await finalizeSelectedResults();
+               }}
+            />
       </Box>
    );
 }

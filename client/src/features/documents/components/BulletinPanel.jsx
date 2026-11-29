@@ -4,24 +4,27 @@ import {
    Avatar,
    Box,
    Button,
+   Checkbox,
    InputAdornment,
    MenuItem,
    TextField,
    Typography,
 } from '@mui/material';
-import { FileText, Printer, Search } from 'lucide-react';
+import { FileText, ListChecks, Search } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { usePagination } from '../../../utils/usePagination.js';
-import { gradeStatusLabels } from '../../../shared/constants/labels.js';
-import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
-import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
-import { formatScaledResult } from '../../../shared/utils/results.js';
 import {
-   getAppreciation,
-   getResultScore,
-} from '../../../shared/utils/results.js';
+   TABLE_CARD_OPTIONS,
+   ViewModeToggle,
+} from '../../../shared/components/ui/ViewModeToggle.jsx';
+import {
+   RecordCardGrid,
+   ResponsiveTableView,
+} from '../../../shared/components/ui/ResponsiveTableView.jsx';
+import { useResponsiveTableViewMode } from '../../../shared/utils/viewMode.js';
+import { BulletinDocument } from './BulletinDocument.jsx';
 
 function BulletinPanel({ token }) {
    const [studentRecords, setStudentRecords] = useState([]);
@@ -32,6 +35,10 @@ function BulletinPanel({ token }) {
    const [result, setResult] = useState(null);
    const [error, setError] = useState('');
    const [busy, setBusy] = useState(false);
+   const [viewMode, setViewMode] = useResponsiveTableViewMode();
+   const [selectedIds, setSelectedIds] = useState([]);
+   const [bulkResults, setBulkResults] = useState([]);
+   const [bulkBusy, setBulkBusy] = useState(false);
 
    useEffect(() => {
       let active = true;
@@ -120,12 +127,16 @@ function BulletinPanel({ token }) {
       setSelectedClassId('');
       setSelectedId('');
       setResult(null);
+      setSelectedIds([]);
+      setBulkResults([]);
    };
 
    const chooseClass = (classId) => {
       setSelectedClassId(classId);
       setSelectedId('');
       setResult(null);
+      setSelectedIds([]);
+      setBulkResults([]);
    };
 
    const print = () => {
@@ -133,6 +144,47 @@ function BulletinPanel({ token }) {
       document.body.classList.add('print-bulletin');
       window.addEventListener('afterprint', cleanup, { once: true });
       window.print();
+   };
+
+   const allSelected =
+      classStudentRecords.length > 0 &&
+      classStudentRecords.every((record) => selectedIds.includes(record._id));
+
+   const toggleSelected = (recordId) =>
+      setSelectedIds((current) =>
+         current.includes(recordId)
+            ? current.filter((id) => id !== recordId)
+            : [...current, recordId]
+      );
+
+   const toggleAll = () =>
+      setSelectedIds(
+         allSelected ? [] : classStudentRecords.map((record) => record._id)
+      );
+
+   const exportSelected = async () => {
+      if (!selectedIds.length) return;
+      setBulkBusy(true);
+      setError('');
+      try {
+         const results = await Promise.all(
+            selectedIds.map(
+               (id) => apiRequest(`/results/students/${id}`, { token })
+            )
+         );
+         setBulkResults(results);
+         const cleanup = () => {
+            document.body.classList.remove('print-bulletin');
+            setBulkResults([]);
+         };
+         document.body.classList.add('print-bulletin');
+         window.addEventListener('afterprint', cleanup, { once: true });
+         window.setTimeout(() => window.print(), 80);
+      } catch (requestError) {
+         setError(requestError.message);
+      } finally {
+         setBulkBusy(false);
+      }
    };
 
    const bulletinStudentRecordsPagination = usePagination(classStudentRecords, {
@@ -187,6 +239,8 @@ function BulletinPanel({ token }) {
                      setMatriculeSearch(event.target.value);
                      setSelectedId('');
                      setResult(null);
+                     setSelectedIds([]);
+                     setBulkResults([]);
                   }}
                   placeholder="Saisir tout ou partie du matricule"
                   autoComplete="off"
@@ -244,11 +298,114 @@ function BulletinPanel({ token }) {
                         bulletin individuel.
                      </Typography>
                   </Box>
+                   <Box className="roster-bulk-actions">
+                      <Button
+                         size="small"
+                         variant="outlined"
+                         startIcon={<ListChecks size={16} />}
+                         onClick={toggleAll}
+                         disabled={!classStudentRecords.length}>
+                         {allSelected ? 'Tout désélectionner' : 'Tout sélectionner'}
+                      </Button>
+                      <Button
+                         size="small"
+                         variant="contained"
+                         startIcon={<FileText size={16} />}
+                         onClick={exportSelected}
+                         disabled={!selectedIds.length || bulkBusy}>
+                         {bulkBusy ? 'Préparation…' : `Exporter (${selectedIds.length})`}
+                      </Button>
+                      <ViewModeToggle
+                         value={viewMode}
+                         onChange={setViewMode}
+                         label="Mode d’affichage des bulletins"
+                         options={TABLE_CARD_OPTIONS}
+                      />
+                   </Box>
                </Box>
+               <ResponsiveTableView
+                  viewMode={viewMode}
+                  cards={
+                     <RecordCardGrid
+                        items={bulletinStudentRecordsPagination.pageItems}
+                        getKey={(record) => record._id}
+                        renderCard={(record) => (
+                           <>
+                              <div className="record-card-head">
+                                 <Checkbox
+                                    className="record-card-check"
+                                    size="small"
+                                    checked={selectedIds.includes(record._id)}
+                                    onChange={() => toggleSelected(record._id)}
+                                    inputProps={{ 'aria-label': `Sélectionner le bulletin de ${record.student?.firstName || ''} ${record.student?.lastName || ''}` }}
+                                 />
+                                 <Avatar className="record-card-avatar">
+                                    {(record.student?.firstName || '?').charAt(0)}
+                                    {(record.student?.lastName || '').charAt(0)}
+                                 </Avatar>
+                                 <div className="record-card-heading">
+                                    <span className="record-card-title">
+                                       {record.student?.firstName}{' '}
+                                       {record.student?.lastName}
+                                    </span>
+                                    <span className="record-card-subtitle">
+                                       {record.student?.matricule || '—'}
+                                    </span>
+                                 </div>
+                              </div>
+                              <dl className="record-card-rows">
+                                 <div className="record-card-row">
+                                    <dt>Année</dt>
+                                    <dd>{record.academicYear?.label || '—'}</dd>
+                                 </div>
+                                 <div className="record-card-row">
+                                    <dt>Classe</dt>
+                                    <dd>
+                                       {record.class?.name || '—'}
+                                       {record.class?.level
+                                          ? ` · ${record.class.level}`
+                                          : ''}
+                                    </dd>
+                                 </div>
+                                 <div className="record-card-row">
+                                    <dt>Programme</dt>
+                                    <dd>{record.program?.name || '—'}</dd>
+                                 </div>
+                              </dl>
+                              <div className="record-card-actions">
+                                 <Button
+                                    className="bulletin-view-button"
+                                    variant={
+                                       selectedId === record._id
+                                          ? 'contained'
+                                          : 'outlined'
+                                    }
+                                    size="small"
+                                    disabled={busy}
+                                    onClick={() => loadResult(record._id)}>
+                                    {busy && selectedId === record._id
+                                       ? 'Calcul…'
+                                       : selectedId === record._id
+                                         ? 'Bulletin ouvert'
+                                         : 'Voir le bulletin'}
+                                 </Button>
+                              </div>
+                           </>
+                        )}
+                     />
+                  }>
                <div className="table-wrap">
                   <table>
                      <thead>
                         <tr>
+                           <th className="select-cell">
+                              <Checkbox
+                                 size="small"
+                                 checked={allSelected}
+                                 onChange={toggleAll}
+                                 inputProps={{ 'aria-label': 'Tout sélectionner' }}
+                              />
+                           </th>
                            <th>Matricule</th>
                            <th>Élève</th>
                            <th>Année scolaire</th>
@@ -260,6 +417,14 @@ function BulletinPanel({ token }) {
                      <tbody>
                         {bulletinStudentRecordsPagination.pageItems.map((record) => (
                            <tr key={record._id}>
+                              <td className="select-cell">
+                                 <Checkbox
+                                    size="small"
+                                    checked={selectedIds.includes(record._id)}
+                                    onChange={() => toggleSelected(record._id)}
+                                    inputProps={{ 'aria-label': `Sélectionner le bulletin de ${record.student?.firstName || ''} ${record.student?.lastName || ''}` }}
+                                 />
+                              </td>
                               <td>{record.student?.matricule || '—'}</td>
                               <td>
                                  {record.student?.firstName}{' '}
@@ -295,7 +460,7 @@ function BulletinPanel({ token }) {
                         ))}
                         {!classStudentRecords.length && (
                            <tr>
-                              <td colSpan="6" className="empty-cell">
+                              <td colSpan="7" className="empty-cell">
                                  Aucun élève ne correspond à cette recherche.
                                  Vérifiez le matricule ou élargissez les
                                  filtres.
@@ -305,6 +470,7 @@ function BulletinPanel({ token }) {
                      </tbody>
                   </table>
                </div>
+               </ResponsiveTableView>
                <Pagination pagination={bulletinStudentRecordsPagination} label="bulletins" />
             </Box>
          ) : (
@@ -324,129 +490,18 @@ function BulletinPanel({ token }) {
          {busy && (
             <LoadingState message="Calcul du bulletin individuel…" />
          )}
-         {result && (
-            <div className="panel result-panel print-document bulletin-result">
-               <div className="print-brand">
-                  <UniversityLogo className="print-logo" />
-                  <p className="print-institution">IPROFIC Nelson Mandela</p>
-               </div>
-               <div className="panel-heading">
-                  <div>
-                     <p className="eyebrow">
-                        {result.academicYear?.label} · {result.program?.name}
-                     </p>
-                     <h3>Bulletin individuel</h3>
-                     <p>
-                        {result.student?.firstName} {result.student?.lastName} ·{' '}
-                        {result.student?.matricule} ·{' '}
-                        {result.student?.ina
-                           ? `INA ${result.student.ina}`
-                           : 'INA non renseigné'}{' '}
-                        · {result.class?.name}
-                     </p>
-                  </div>
-                  <div className="result-actions">
-                     <span
-                        className={`status-pill ${result.status === 'FINAL' ? 'status-active' : 'status-pending'}`}>
-                        {result.status === 'FINAL' ? 'Définitif' : 'Provisoire'}
-                     </span>
-                     <Button
-                        className="print-button"
-                        variant="contained"
-                        startIcon={<Printer size={17} />}
-                        onClick={print}>
-                        Imprimer au format A4
-                     </Button>
-                  </div>
-               </div>
-               {result.status === 'PROVISIONAL' && (
-                  <p className="form-note">
-                     Document provisoire : des notes sont manquantes ou en
-                     attente de validation.
-                  </p>
-               )}
-               <div className="table-wrap">
-                  <table>
-                     <thead>
-                        <tr>
-                           <th>Matière</th>
-                           <th>Coef. matière</th>
-                           <th>Moyenne matière / barème global</th>
-                           <th>Module</th>
-                           <th>Coef. évaluation</th>
-                           <th>Oral / barème général</th>
-                           <th>Écrit / barème général</th>
-                           <th>Composition / barème général</th>
-                           <th>Moyenne évaluation</th>
-                           <th>Statut de la note</th>
-                        </tr>
-                     </thead>
-                     <tbody>
-                        {result.subjects?.flatMap((subject) => {
-                           const evaluations = subject.evaluations?.length
-                              ? subject.evaluations
-                              : [null];
-                           return evaluations.map((item, index) => (
-                              <tr
-                                 key={`${subject.subject?._id || subject.subject}-${item?.evaluation || index}`}>
-                                 <td>{subject.subject?.name || '—'}</td>
-                                 <td>{subject.coefficient}</td>
-                                 <td>
-                                    {formatScaledResult(
-                                       subject.normalizedAverage,
-                                       result.scale
-                                    )}
-                                 </td>
-                                 <td>
-                                    {item
-                                       ? formatEvaluationPeriod(item.period)
-                                       : 'Aucune évaluation'}
-                                 </td>
-                                 <td>{item?.weight ?? '—'}</td>
-                                 <td>
-                                    {item?.components?.oral ?? '—'} /{' '}
-                                    {subject.scale}
-                                 </td>
-                                 <td>
-                                    {item?.components?.written ?? '—'} /{' '}
-                                    {subject.scale}
-                                 </td>
-                                 <td>
-                                    {item?.components?.composition ?? '—'} /{' '}
-                                    {subject.scale}
-                                 </td>
-                                 <td>
-                                    {formatScaledResult(
-                                       item?.score,
-                                       subject.scale
-                                    )}
-                                 </td>
-                                 <td>
-                                    {item
-                                       ? gradeStatusLabels[item.status] ||
-                                         item.status
-                                       : 'Évaluation absente'}
-                                 </td>
-                              </tr>
-                           ));
-                        })}
-                     </tbody>
-                  </table>
-               </div>
-               <p className="result-average">
-                  {Number.isFinite(getResultScore(result))
-                     ? getResultScore(result).toFixed(2)
-                     : '—'}{' '}
-                  <span>/ {result.scale || '—'}</span>
-               </p>
-               <p className="form-note result-summary-line">
-                  Moyenne annuelle (moyenne des deux modules) · Appréciation :{' '}
-                  <strong>{getAppreciation(result)}</strong>
-               </p>
-               <p className="form-note">
-                  Décision :{' '}
-                  {result.decision || 'En attente de validation complète'}
-               </p>
+         {result && !bulkResults.length && (
+            <BulletinDocument result={result} showActions onPrint={print} />
+         )}
+
+         {bulkResults.length > 0 && (
+            <div className="bulk-print-stack" aria-hidden="true">
+               {bulkResults.map((item) => (
+                  <BulletinDocument
+                     key={item._id || item.student?._id}
+                     result={item}
+                  />
+               ))}
             </div>
          )}
       </Box>

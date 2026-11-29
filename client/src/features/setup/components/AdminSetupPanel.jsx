@@ -13,6 +13,16 @@ import { apiRequest } from '../../../api.js';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
 import { ManagementTabs } from '../../../shared/components/ui/ManagementTabs.jsx';
 import { formatAcademicYearStatus } from '../../../shared/utils/format.js';
+import {
+   TABLE_CARD_OPTIONS,
+   ViewModeToggle,
+} from '../../../shared/components/ui/ViewModeToggle.jsx';
+import {
+   RecordCardGrid,
+   ResponsiveTableView,
+} from '../../../shared/components/ui/ResponsiveTableView.jsx';
+import { useResponsiveTableViewMode } from '../../../shared/utils/viewMode.js';
+import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
 
 function AdminSetupPanel({ token, role }) {
    const [years, setYears] = useState([]);
@@ -42,6 +52,8 @@ function AdminSetupPanel({ token, role }) {
    const [error, setError] = useState('');
    const [notice, setNotice] = useState('');
    const [busy, setBusy] = useState(false);
+   const [viewMode, setViewMode] = useResponsiveTableViewMode();
+   const [pendingRun, setPendingRun] = useState(null);
 
    const refresh = useCallback(async () => {
       const [yearData, programData, classData] = await Promise.all([
@@ -58,21 +70,38 @@ function AdminSetupPanel({ token, role }) {
       refresh().catch((requestError) => setError(requestError.message));
    }, [refresh]);
 
-   const run = async (request, success) => {
-      setBusy(true);
-      setError('');
-      setNotice('');
-      try {
-         await request();
-         setNotice(success);
-         await refresh();
-         setActiveForm('');
-      } catch (requestError) {
-         setError(requestError.message);
-      } finally {
-         setBusy(false);
-      }
-   };
+    const executeRun = async (request, success) => {
+       setBusy(true);
+       setError('');
+       setNotice('');
+       try {
+          await request();
+          setNotice(success);
+          await refresh();
+          setActiveForm('');
+       } catch (requestError) {
+          setError(requestError.message);
+       } finally {
+          setBusy(false);
+       }
+    };
+
+    const STATUS_SUCCESS = /activ(é|ée)|clôturée|désactiv(é|ée)/i;
+
+    const run = async (request, success) => {
+       if (STATUS_SUCCESS.test(success)) {
+          setPendingRun({ request, success });
+          return;
+       }
+       await executeRun(request, success);
+    };
+
+    const confirmPendingRun = async () => {
+       const pending = pendingRun;
+       setPendingRun(null);
+       if (pending) await executeRun(pending.request, pending.success);
+    };
+
 
    const availablePrograms = programs.filter((program) => program.isActive);
 
@@ -443,7 +472,97 @@ function AdminSetupPanel({ token, role }) {
                         Années scolaires
                      </Typography>
                   </Box>
+                  <ViewModeToggle
+                     value={viewMode}
+                     onChange={setViewMode}
+                     label="Mode d’affichage du catalogue"
+                     options={TABLE_CARD_OPTIONS}
+                  />
                </Box>
+               <ResponsiveTableView
+                  viewMode={viewMode}
+                  cards={
+                     <RecordCardGrid
+                        items={years}
+                        getKey={(year) => year._id}
+                        renderCard={(year) => (
+                           <>
+                              <div className="record-card-head">
+                                 <div className="record-card-heading">
+                                    <span className="record-card-title">
+                                       {year.label}
+                                    </span>
+                                    <span className="record-card-subtitle">
+                                       Année scolaire
+                                    </span>
+                                 </div>
+                              </div>
+                              <div className="record-card-badges">
+                                 <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    label={formatAcademicYearStatus(year.status)}
+                                    color={
+                                       year.status === 'ACTIVE'
+                                          ? 'success'
+                                          : year.status === 'CLOSED'
+                                            ? 'default'
+                                            : 'warning'
+                                    }
+                                 />
+                              </div>
+                              <div className="record-card-actions">
+                                 {year.status === 'PENDING' ? (
+                                    <Button
+                                       size="small"
+                                       disabled={busy}
+                                       onClick={() =>
+                                          run(
+                                             () =>
+                                                apiRequest(
+                                                   `/academic-years/${year._id}/status`,
+                                                   {
+                                                      token,
+                                                      method: 'PATCH',
+                                                      body: { status: 'ACTIVE' },
+                                                   }
+                                                ),
+                                             'Année activée.'
+                                          )
+                                       }>
+                                       Activer
+                                    </Button>
+                                 ) : year.status === 'ACTIVE' ? (
+                                    <Button
+                                       size="small"
+                                       color="warning"
+                                       disabled={busy}
+                                       onClick={() =>
+                                          run(
+                                             () =>
+                                                apiRequest(
+                                                   `/academic-years/${year._id}/status`,
+                                                   {
+                                                      token,
+                                                      method: 'PATCH',
+                                                      body: { status: 'CLOSED' },
+                                                   }
+                                                ),
+                                             'Année clôturée.'
+                                          )
+                                       }>
+                                       Clôturer
+                                    </Button>
+                                 ) : (
+                                    <span className="muted">
+                                       Consultation uniquement
+                                    </span>
+                                 )}
+                              </div>
+                           </>
+                        )}
+                     />
+                  }>
                <div className="table-wrap">
                   <table>
                      <thead>
@@ -522,6 +641,7 @@ function AdminSetupPanel({ token, role }) {
                      </tbody>
                   </table>
                </div>
+               </ResponsiveTableView>
             </div>
          )}
          {activeCatalog === 'programs' && (
@@ -535,7 +655,72 @@ function AdminSetupPanel({ token, role }) {
                         Programmes
                      </Typography>
                   </Box>
+                  <ViewModeToggle
+                     value={viewMode}
+                     onChange={setViewMode}
+                     label="Mode d’affichage du catalogue"
+                     options={TABLE_CARD_OPTIONS}
+                  />
                </Box>
+               <ResponsiveTableView
+                  viewMode={viewMode}
+                  cards={
+                     <RecordCardGrid
+                        items={programs}
+                        getKey={(program) => program._id}
+                        renderCard={(program) => (
+                           <>
+                              <div className="record-card-head">
+                                 <div className="record-card-heading">
+                                    <span className="record-card-title">
+                                       {program.name}
+                                    </span>
+                                    <span className="record-card-subtitle">
+                                       Code {program.code || '—'}
+                                    </span>
+                                 </div>
+                              </div>
+                              <div className="record-card-badges">
+                                 <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    label={program.isActive ? 'Actif' : 'Inactif'}
+                                    color={
+                                       program.isActive ? 'success' : 'default'
+                                    }
+                                 />
+                              </div>
+                              <div className="record-card-actions">
+                                 <Button
+                                    size="small"
+                                    disabled={busy}
+                                    onClick={() =>
+                                       run(
+                                          () =>
+                                             apiRequest(
+                                                `/programs/${program._id}/status`,
+                                                {
+                                                   token,
+                                                   method: 'PATCH',
+                                                   body: {
+                                                      isActive: !program.isActive,
+                                                   },
+                                                }
+                                             ),
+                                          program.isActive
+                                             ? 'Programme désactivé.'
+                                             : 'Programme activé.'
+                                       )
+                                    }>
+                                    {program.isActive
+                                       ? 'Désactiver'
+                                       : 'Activer'}
+                                 </Button>
+                              </div>
+                           </>
+                        )}
+                     />
+                  }>
                <div className="table-wrap">
                   <table>
                      <thead>
@@ -599,6 +784,7 @@ function AdminSetupPanel({ token, role }) {
                      </tbody>
                   </table>
                </div>
+               </ResponsiveTableView>
             </div>
          )}
          {activeCatalog === 'classes' && (
@@ -612,7 +798,84 @@ function AdminSetupPanel({ token, role }) {
                         Classes
                      </Typography>
                   </Box>
+                  <ViewModeToggle
+                     value={viewMode}
+                     onChange={setViewMode}
+                     label="Mode d’affichage du catalogue"
+                     options={TABLE_CARD_OPTIONS}
+                  />
                </Box>
+               <ResponsiveTableView
+                  viewMode={viewMode}
+                  cards={
+                     <RecordCardGrid
+                        items={classes}
+                        getKey={(schoolClass) => schoolClass._id}
+                        renderCard={(schoolClass) => (
+                           <>
+                              <div className="record-card-head">
+                                 <div className="record-card-heading">
+                                    <span className="record-card-title">
+                                       {schoolClass.name} · {schoolClass.level}
+                                    </span>
+                                    <span className="record-card-subtitle">
+                                       {schoolClass.academicYear?.label} ·{' '}
+                                       {schoolClass.program?.name}
+                                    </span>
+                                 </div>
+                              </div>
+                              <div className="record-card-badges">
+                                 <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    label={
+                                       schoolClass.isActive
+                                          ? 'Active'
+                                          : 'Inactive'
+                                    }
+                                    color={
+                                       schoolClass.isActive
+                                          ? 'success'
+                                          : 'default'
+                                    }
+                                 />
+                              </div>
+                              <div className="record-card-actions">
+                                 <Button
+                                    size="small"
+                                    disabled={
+                                       busy ||
+                                       schoolClass.academicYear?.status ===
+                                          'CLOSED'
+                                    }
+                                    onClick={() =>
+                                       run(
+                                          () =>
+                                             apiRequest(
+                                                `/classes/${schoolClass._id}/status`,
+                                                {
+                                                   token,
+                                                   method: 'PATCH',
+                                                   body: {
+                                                      isActive:
+                                                         !schoolClass.isActive,
+                                                   },
+                                                }
+                                             ),
+                                          schoolClass.isActive
+                                             ? 'Classe désactivée.'
+                                             : 'Classe activée.'
+                                       )
+                                    }>
+                                    {schoolClass.isActive
+                                       ? 'Désactiver'
+                                       : 'Activer'}
+                                 </Button>
+                              </div>
+                           </>
+                        )}
+                     />
+                  }>
                <div className="table-wrap">
                   <table>
                      <thead>
@@ -685,8 +948,20 @@ function AdminSetupPanel({ token, role }) {
                      </tbody>
                   </table>
                </div>
+               </ResponsiveTableView>
             </div>
          )}
+         <ConfirmDialog
+            open={Boolean(pendingRun)}
+            title="Confirmer ce changement de statut ?"
+            description={pendingRun?.success}
+            confirmLabel="Confirmer"
+            severity={/clôturée|désactiv/i.test(pendingRun?.success || '') ? 'error' : 'success'}
+            busy={busy}
+            error={error}
+            onClose={() => setPendingRun(null)}
+            onConfirm={confirmPendingRun}
+         />
       </Box>
    );
 }

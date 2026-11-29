@@ -16,8 +16,18 @@ import { usePagination } from '../../../utils/usePagination.js';
 import { ROLE_LABELS } from '../../../shared/constants/roles.js';
 import { STAFF_ROLES } from '../../../shared/constants/domain.js';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
+import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
 import { ManagementTabs } from '../../../shared/components/ui/ManagementTabs.jsx';
 import { formatUserStatus } from '../../../shared/utils/format.js';
+import {
+   TABLE_CARD_OPTIONS,
+   ViewModeToggle,
+} from '../../../shared/components/ui/ViewModeToggle.jsx';
+import {
+   RecordCardGrid,
+   ResponsiveTableView,
+} from '../../../shared/components/ui/ResponsiveTableView.jsx';
+import { useResponsiveTableViewMode } from '../../../shared/utils/viewMode.js';
 
 const eyebrowSx = {
    color: 'primary.main',
@@ -38,10 +48,12 @@ function UsersPanel({ token, currentUserId }) {
    const [temporaryPassword, setTemporaryPassword] = useState('');
    const [statusFilter, setStatusFilter] = useState('all');
    const [search, setSearch] = useState('');
+   const [viewMode, setViewMode] = useResponsiveTableViewMode();
    const [error, setError] = useState('');
    const [notice, setNotice] = useState('');
    const [busy, setBusy] = useState(false);
    const [deleteTarget, setDeleteTarget] = useState(null);
+   const [statusTarget, setStatusTarget] = useState(null);
 
    const refresh = useCallback(async () => {
       setUsers(await apiRequest('/users', { token }));
@@ -115,6 +127,14 @@ function UsersPanel({ token, currentUserId }) {
       }
    };
 
+   const requestStatusChange = (user) => setStatusTarget(user);
+
+   const confirmStatusChange = async () => {
+      const target = statusTarget;
+      setStatusTarget(null);
+      if (target) await updateStatus(target);
+   };
+
    const normalizedSearch = search.trim().toLocaleLowerCase('fr');
    const staffUsers = users.filter((user) => user.role !== 'ELEVE');
    const visibleUsers = staffUsers.filter(
@@ -155,6 +175,12 @@ function UsersPanel({ token, currentUserId }) {
                   </Typography>
                </Box>
                <Box className="users-panel-actions">
+                  <ViewModeToggle
+                     value={viewMode}
+                     onChange={setViewMode}
+                     label="Mode d’affichage des comptes"
+                     options={TABLE_CARD_OPTIONS}
+                  />
                   <Button
                      variant="outlined"
                      startIcon={<RefreshCw size={17} />}
@@ -291,47 +317,94 @@ function UsersPanel({ token, currentUserId }) {
             )}
 
             {deleteTarget && (
-               <ModalDialog
-                  eyebrow="SUPPRESSION DE COMPTE"
-                  title={`${deleteTarget.firstName} ${deleteTarget.lastName}`}
+               <ConfirmDialog
+                  open
+                  title="Supprimer ce compte ?"
+                  description={
+                     <>
+                        Le compte <strong>{deleteTarget.email}</strong> sera supprimé et son accès retiré. Les notes, résultats et dossiers scolaires restent conservés.
+                     </>
+                  }
+                  confirmLabel="Supprimer le compte"
+                  severity="error"
+                  busy={busy}
+                  error={error}
                   onClose={() => {
                      setDeleteTarget(null);
                      setError('');
-                  }}>
-                  <Typography>
-                     Supprimer le compte <strong>{deleteTarget.email}</strong> ?
-                     Son accès sera retiré.
-                  </Typography>
-                  <Typography className="muted" sx={{ fontSize: 13, mt: 1 }}>
-                     Les notes, les résultats et les dossiers scolaires restent
-                     conservés. Seul le compte utilisateur est supprimé.
-                  </Typography>
-                  {error && (
-                     <Alert severity="error" className="mt-4">
-                        {error}
-                     </Alert>
-                  )}
-                  <Box className="modal-actions" sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, mt: 3 }}>
-                     <Button
-                        variant="outlined"
-                        onClick={() => {
-                           setDeleteTarget(null);
-                           setError('');
-                        }}>
-                        Annuler
-                     </Button>
-                     <Button
-                        variant="contained"
-                        color="error"
-                        startIcon={<Trash2 size={17} />}
-                        disabled={busy}
-                        onClick={deleteAccount}>
-                        {busy ? 'Suppression…' : 'Supprimer le compte'}
-                     </Button>
-                  </Box>
-               </ModalDialog>
+                  }}
+                  onConfirm={deleteAccount}
+               />
             )}
 
+            <ResponsiveTableView
+               viewMode={viewMode}
+               cards={
+                  <RecordCardGrid
+                     items={usersPagination.pageItems}
+                     getKey={(user) => user._id}
+                     renderCard={(user) => (
+                        <>
+                           <div className="record-card-head">
+                              <Box className="record-card-avatar">
+                                 <ShieldCheck size={16} />
+                              </Box>
+                              <div className="record-card-heading">
+                                 <span className="record-card-title">
+                                    {user.firstName} {user.lastName}
+                                 </span>
+                                 <span className="record-card-subtitle">
+                                    {user.email}
+                                 </span>
+                              </div>
+                           </div>
+                           <div className="record-card-badges">
+                              <Chip
+                                 size="small"
+                                 label={ROLE_LABELS[user.role] || user.role}
+                                 variant="outlined"
+                              />
+                              <Chip
+                                 size="small"
+                                 label={formatUserStatus(user.status)}
+                                 color={
+                                    user.status === 'ACTIVE'
+                                       ? 'success'
+                                       : 'default'
+                                 }
+                                 variant="outlined"
+                              />
+                           </div>
+                           <div className="record-card-actions">
+                              {user._id === currentUserId ? (
+                                 <Typography className="muted" sx={{ fontSize: 12 }}>
+                                    Compte actuel
+                                 </Typography>
+                              ) : (
+                                 <>
+                                    <Button
+                                       size="small"
+                                       onClick={() => requestStatusChange(user)}>
+                                       {user.status === 'ACTIVE'
+                                          ? 'Désactiver'
+                                          : 'Activer'}
+                                    </Button>
+                                    <Button
+                                       size="small"
+                                       color="error"
+                                       onClick={() => {
+                                          setError('');
+                                          setDeleteTarget(user);
+                                       }}>
+                                       Supprimer
+                                    </Button>
+                                 </>
+                              )}
+                           </div>
+                        </>
+                     )}
+                  />
+               }>
             <Box className="table-wrap">
                <table>
                   <thead>
@@ -382,7 +455,7 @@ function UsersPanel({ token, currentUserId }) {
                                  </Typography>
                               ) : (
                                  <Box className="row-actions">
-                                    <Button size="small" onClick={() => updateStatus(user)}>
+                                    <Button size="small" onClick={() => requestStatusChange(user)}>
                                        {user.status === 'ACTIVE'
                                           ? 'Désactiver'
                                           : 'Activer'}
@@ -413,8 +486,19 @@ function UsersPanel({ token, currentUserId }) {
                   </tbody>
                </table>
             </Box>
+            </ResponsiveTableView>
             <Pagination pagination={usersPagination} label="comptes" />
          </Box>
+         <ConfirmDialog
+            open={Boolean(statusTarget)}
+            title={statusTarget?.status === 'ACTIVE' ? 'Désactiver ce compte ?' : 'Réactiver ce compte ?'}
+            description={`Le compte ${statusTarget?.email || ''} ${statusTarget?.status === 'ACTIVE' ? 'ne pourra plus se connecter' : 'retrouvera son accès'}.`}
+            confirmLabel={statusTarget?.status === 'ACTIVE' ? 'Désactiver' : 'Réactiver'}
+            severity={statusTarget?.status === 'ACTIVE' ? 'error' : 'success'}
+            error={error}
+            onClose={() => setStatusTarget(null)}
+            onConfirm={confirmStatusChange}
+         />
       </Box>
    );
 }

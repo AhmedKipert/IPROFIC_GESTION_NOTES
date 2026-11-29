@@ -4,41 +4,29 @@ import {
    Avatar,
    Box,
    Button,
+   Checkbox,
    InputAdornment,
    MenuItem,
    TextField,
    Typography,
 } from '@mui/material';
-import { FileText, Printer, Search } from 'lucide-react';
+import { FileText, ListChecks, Printer, Search } from 'lucide-react';
 import { apiRequest } from '../../../api.js';
-import { UniversityLogo } from '../../../shared/components/ui/UniversityLogo.jsx';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
-
-const ATTESTATION_TYPES = [
-   { id: 'inscription', label: 'Attestation d’inscription', fees: '3.200.000' },
-   { id: 'reinscription', label: 'Attestation de réinscription', fees: '3.600.000' },
-   { id: 'scolarite', label: 'Attestation de scolarité' },
-   { id: 'finCycle', label: 'Attestation de fin de cycle' },
-];
-
-const pad = (value) => String(value).padStart(2, '0');
-
-const formatFrenchDate = (value) => {
-   if (!value) return '……/……/…………';
-   const date = value instanceof Date ? value : new Date(value);
-   if (Number.isNaN(date.getTime())) return '……/……/…………';
-   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
-};
-
-const studentWords = (gender) => {
-   const male = gender === 'M';
-   return {
-      born: male ? 'Né' : 'Née',
-      student: male ? 'étudiant' : 'étudiante',
-      enrolled: male ? 'inscrit' : 'inscrite',
-      reenrolled: male ? 'réinscrit' : 'réinscrite',
-   };
-};
+import {
+   TABLE_CARD_OPTIONS,
+   ViewModeToggle,
+} from '../../../shared/components/ui/ViewModeToggle.jsx';
+import {
+   RecordCardGrid,
+   ResponsiveTableView,
+} from '../../../shared/components/ui/ResponsiveTableView.jsx';
+import { useResponsiveTableViewMode } from '../../../shared/utils/viewMode.js';
+import {
+   ATTESTATION_TYPES,
+   AttestationDocument,
+   formatFrenchDate,
+} from './AttestationDocument.jsx';
 
 function AttestationPanel({ token }) {
    const [records, setRecords] = useState([]);
@@ -47,10 +35,13 @@ function AttestationPanel({ token }) {
    const [search, setSearch] = useState('');
    const [selectedId, setSelectedId] = useState('');
    const [type, setType] = useState('inscription');
+   const [viewMode, setViewMode] = useResponsiveTableViewMode();
    const [issueDate, setIssueDate] = useState(formatFrenchDate(new Date()));
    const [fees, setFees] = useState('3.200.000');
    const [parents, setParents] = useState('');
    const [pv, setPv] = useState('');
+   const [selectedIds, setSelectedIds] = useState([]);
+   const [bulkRecords, setBulkRecords] = useState([]);
 
    useEffect(() => {
       let active = true;
@@ -113,138 +104,37 @@ function AttestationPanel({ token }) {
       window.print();
    };
 
-   const words = studentWords(selected?.student?.gender);
-   const fullName = selected
-      ? `${selected.student?.firstName || ''} ${selected.student?.lastName || ''}`.trim().toUpperCase()
-      : '';
-   const program = selected?.program?.name || 'FILIERE';
-   const year = selected?.academicYear?.label || 'ANNEE ACADEMIQUE';
-   const level = selected?.class?.level || 'CLASSE';
-   const ina = selected?.student?.ina || '…………………………';
-   const matricule = selected?.student?.matricule || '……………………';
+   const allSelected =
+      filteredRecords.length > 0 &&
+      filteredRecords.every((record) => selectedIds.includes(record._id));
 
-   const renderBody = () => {
-      if (!selected) return null;
-
-      if (type === 'inscription' || type === 'reinscription') {
-         const isReinscription = type === 'reinscription';
-         return (
-            <>
-               <p className="attestation-intro">
-                  Je soussigné, <strong>SOUMAH Amadou</strong>, Coordinateur et
-                  Gestionnaire Financier de l’École de Santé IPROFIC NELSON
-                  MANDELA, atteste que
-               </p>
-               <p className="attestation-name">{fullName}</p>
-               <p>
-                  {words.born} le :{' '}
-                  {formatFrenchDate(selected.student?.dateOfBirth)} à{' '}
-                  {selected.student?.placeOfBirth || '……………………'} (Guinée)
-               </p>
-               <p>
-                  Est {isReinscription ? words.reenrolled : words.enrolled} en
-                  classe de : <strong>{level}</strong>
-               </p>
-               <p>Filière : {program}</p>
-               <p>Identifiant nationale de l’Apprenant (INA) : {ina}</p>
-               <p>Matricule interne : {matricule}</p>
-               <p>
-                  Depuis le{' '}
-                  {formatFrenchDate(selected.administrativeInfo?.registrationDate)}{' '}
-                  pour l’année académique {year}
-               </p>
-               <p>La formation dispensée est d’une durée de 3 ans.</p>
-               <p>Frais de Scolarité : {fees} GNF l’année</p>
-            </>
-         );
-      }
-
-      if (type === 'scolarite') {
-         return (
-            <>
-               <p className="attestation-intro">
-                  Je soussigné, <strong>SOUMAH Amadou</strong>, Coordinateur /
-                  Gestionnaire Financier de l’École de Santé IPROFIC NELSON
-                  MANDELA, atteste que
-               </p>
-               <p className="attestation-name">{fullName}</p>
-               <p>
-                  {words.born} le :{' '}
-                  {formatFrenchDate(selected.student?.dateOfBirth)} à{' '}
-                  {selected.student?.placeOfBirth || '……………………'} (Guinée)
-               </p>
-               <p>
-                  A régulièrement suivi sa formation avec assiduité et
-                  satisfaction au sein de notre établissement.
-               </p>
-               {studentRecords.length ? (
-                  studentRecords.map((record) => (
-                     <p key={record._id}>
-                        La {record.class?.level || level} au titre de l’année
-                        académique {record.academicYear?.label || year}
-                     </p>
-                  ))
-               ) : (
-                  <p>La {level} au titre de l’année académique {year}</p>
-               )}
-               <p>Filière : {program}</p>
-               <p>
-                  Au cours de son parcours, {words.student} a également accompli
-                  trois (3) mois de stages cliniques au sein d’une structure
-                  sanitaire partenaire.
-               </p>
-               <p>Identifiant nationale de l’Apprenant (INA) : {ina}</p>
-               <p>Matricule interne : {matricule}</p>
-            </>
-         );
-      }
-
-      return (
-         <>
-            <p className="attestation-intro">LE CONSEIL DE L’INSTITUT</p>
-            <p>
-               DÉCERNE LA PRÉSENTE ATTESTATION DE FIN DE CYCLE À L’ÉLÈVE :
-            </p>
-            <p className="attestation-name">{fullName}</p>
-            <p>
-               {words.born} le :{' '}
-               {formatFrenchDate(selected.student?.dateOfBirth)} à{' '}
-               {selected.student?.placeOfBirth || '……………………'}
-            </p>
-            <p>Fils/fille de : {parents || '……………………………………..'}</p>
-            <p>Filière : {program.toUpperCase()}</p>
-            <p>Session : {year}</p>
-            <p>
-               INA : {ina} — PV : {pv || '………………………………………………'}
-            </p>
-            <p>
-               Pour avoir validé avec succès les épreuves d’examen de fin de
-               cycle {program}.
-            </p>
-         </>
+   const toggleSelected = (recordId) =>
+      setSelectedIds((current) =>
+         current.includes(recordId)
+            ? current.filter((id) => id !== recordId)
+            : [...current, recordId]
       );
+
+   const toggleAll = () =>
+      setSelectedIds(
+         allSelected ? [] : filteredRecords.map((record) => record._id)
+      );
+
+   const exportSelected = () => {
+      const chosen = filteredRecords.filter((record) =>
+         selectedIds.includes(record._id)
+      );
+      if (!chosen.length) return;
+      setBulkRecords(chosen);
+      const cleanup = () => {
+         document.body.classList.remove('print-bulletin');
+         setBulkRecords([]);
+      };
+      document.body.classList.add('print-bulletin');
+      window.addEventListener('afterprint', cleanup, { once: true });
+      window.setTimeout(() => window.print(), 80);
    };
 
-   const renderSignatures = () => {
-      if (type === 'finCycle') {
-         return (
-            <div className="attestation-signatures attestation-signatures-triple">
-               <span>Le Coordinateur</span>
-               <span>Le Chef de Filière</span>
-               <span>Le Directeur des Etudes</span>
-               <strong>M. Amadou SOUMAH</strong>
-               <strong>Dr Papus DELAMOU</strong>
-               <strong>Le Directeur des Etudes</strong>
-            </div>
-         );
-      }
-      return (
-         <div className="attestation-signatures">
-            <span>Le Coordinateur / Gestionnaire Financier</span>
-            <strong>Amadou SOUMAH</strong>
-         </div>
-      );
-   };
 
    return (
       <Box component="section" className="bulletin-workspace attestation-workspace">
@@ -377,19 +267,121 @@ function AttestationPanel({ token }) {
                            {filteredRecords.length === 1 ? '' : 's'}
                         </Typography>
                      </Box>
-                     <Button
-                        variant="contained"
-                        startIcon={<Printer size={17} />}
-                        onClick={printAttestation}
-                        disabled={!selected}
-                        className="print-button">
-                        Imprimer l’attestation
-                     </Button>
+                     <Box className="roster-bulk-actions">
+                        <Button
+                           size="small"
+                           variant="outlined"
+                           startIcon={<ListChecks size={16} />}
+                           onClick={toggleAll}
+                           disabled={!filteredRecords.length}>
+                           {allSelected ? 'Tout désélectionner' : 'Tout sélectionner'}
+                        </Button>
+                        <Button
+                           size="small"
+                           variant="contained"
+                           startIcon={<FileText size={16} />}
+                           onClick={exportSelected}
+                           disabled={!selectedIds.length}>
+                           {`Exporter (${selectedIds.length})`}
+                        </Button>
+                        <ViewModeToggle
+                           value={viewMode}
+                           onChange={setViewMode}
+                           label="Mode d’affichage des élèves"
+                           options={TABLE_CARD_OPTIONS}
+                        />
+                        <Button
+                           variant="contained"
+                           startIcon={<Printer size={17} />}
+                           onClick={printAttestation}
+                           disabled={!selected}
+                           className="print-button">
+                           Imprimer l’attestation
+                        </Button>
+                     </Box>
                   </Box>
+                  <ResponsiveTableView
+                     viewMode={viewMode}
+                     cards={
+                        <RecordCardGrid
+                           items={filteredRecords}
+                           getKey={(record) => record._id}
+                           renderCard={(record) => (
+                              <>
+                                 <div className="record-card-head">
+                                    <Checkbox
+                                       className="record-card-check"
+                                       size="small"
+                                       checked={selectedIds.includes(record._id)}
+                                       onChange={() => toggleSelected(record._id)}
+                                       inputProps={{ 'aria-label': `Sélectionner ${record.student?.firstName || ''} ${record.student?.lastName || ''}` }}
+                                    />
+                                    <Avatar className="record-card-avatar">
+                                       {(record.student?.firstName || '?').charAt(0)}
+                                       {(record.student?.lastName || '').charAt(0)}
+                                    </Avatar>
+                                    <div className="record-card-heading">
+                                       <span className="record-card-title">
+                                          {record.student?.firstName}{' '}
+                                          {record.student?.lastName}
+                                       </span>
+                                       <span className="record-card-subtitle">
+                                          INA {record.student?.ina || '—'}
+                                       </span>
+                                    </div>
+                                 </div>
+                                 <dl className="record-card-rows">
+                                    <div className="record-card-row">
+                                       <dt>Matricule</dt>
+                                       <dd>{record.student?.matricule || '—'}</dd>
+                                    </div>
+                                    <div className="record-card-row">
+                                       <dt>Classe</dt>
+                                       <dd>
+                                          {record.class?.level ||
+                                             record.class?.name ||
+                                             '—'}
+                                       </dd>
+                                    </div>
+                                    <div className="record-card-row">
+                                       <dt>Filière</dt>
+                                       <dd>{record.program?.name || '—'}</dd>
+                                    </div>
+                                    <div className="record-card-row">
+                                       <dt>Année</dt>
+                                       <dd>{record.academicYear?.label || '—'}</dd>
+                                    </div>
+                                 </dl>
+                                 <div className="record-card-actions">
+                                    <Button
+                                       size="small"
+                                       variant={
+                                          selected?._id === record._id
+                                             ? 'contained'
+                                             : 'outlined'
+                                       }
+                                       onClick={() => setSelectedId(record._id)}>
+                                       {selected?._id === record._id
+                                          ? 'Sélectionné'
+                                          : 'Sélectionner'}
+                                    </Button>
+                                 </div>
+                              </>
+                           )}
+                        />
+                     }>
                   <div className="table-wrap">
                      <table>
                         <thead>
                            <tr>
+                              <th className="select-cell">
+                                 <Checkbox
+                                    size="small"
+                                    checked={allSelected}
+                                    onChange={toggleAll}
+                                    inputProps={{ 'aria-label': 'Tout sélectionner' }}
+                                 />
+                              </th>
                               <th>Élève</th>
                               <th>INA</th>
                               <th>Matricule</th>
@@ -407,6 +399,14 @@ function AttestationPanel({ token }) {
                                        ? 'attestation-row-selected'
                                        : ''
                                  }>
+                                 <td className="select-cell">
+                                    <Checkbox
+                                       size="small"
+                                       checked={selectedIds.includes(record._id)}
+                                       onChange={() => toggleSelected(record._id)}
+                                       inputProps={{ 'aria-label': `Sélectionner ${record.student?.firstName || ''} ${record.student?.lastName || ''}` }}
+                                    />
+                                 </td>
                                  <td>
                                     <Button
                                        size="small"
@@ -425,39 +425,37 @@ function AttestationPanel({ token }) {
                         </tbody>
                      </table>
                   </div>
+                  </ResponsiveTableView>
                </Box>
 
-               {selected && (
-                  <div className="panel result-panel print-document attestation-print-document">
-                     <div className="attestation-header">
-                        <UniversityLogo className="print-logo" />
-                        <div>
-                           <p>REPUBLIQUE DE GUINEE</p>
-                           <p>TRAVAIL - JUSTICE - SOLIDARITE</p>
-                           <p>MINISTERE DE L'ENSEIGNEMENT TECHNIQUE, DE LA FORMATION PROFESSIONNELLE ET DE L'EMPLOI</p>
-                           <h3>IPROFIC NELSON MANDELA</h3>
-                           <p>École de Santé</p>
-                        </div>
-                     </div>
-                     <p className="attestation-contact-top">
-                        TEL : +224 624 39 81 28 / 621 52 05 19 / 624 63 80 99 —
-                        Mail : iproficmadela@gmail.com
-                     </p>
-                     <h4 className="attestation-title">
-                        {ATTESTATION_TYPES.find((item) => item.id === type)?.label}
-                     </h4>
-                     <div className="attestation-body">{renderBody()}</div>
-                     <p className="attestation-closing">
-                        En foi de quoi, la présente attestation est délivrée pour
-                        servir et valoir ce que de droit.
-                     </p>
-                     <p className="attestation-date">Conakry, le {issueDate}</p>
-                     {renderSignatures()}
-                     <p className="attestation-footer">
-                        Tel : +224 624 398 128 / 622 197 689 / 622 228 874 — Fb :
-                        iprofic — Mail : iproficmadela@gmail.com — Adresse : Sis à
-                        Matoto / Conakry
-                     </p>
+               {selected && !bulkRecords.length && (
+                  <AttestationDocument
+                     record={selected}
+                     type={type}
+                     issueDate={issueDate}
+                     fees={fees}
+                     parents={parents}
+                     pv={pv}
+                     studentRecords={studentRecords}
+                  />
+               )}
+
+               {bulkRecords.length > 0 && (
+                  <div className="bulk-print-stack" aria-hidden="true">
+                     {bulkRecords.map((record) => (
+                        <AttestationDocument
+                           key={record._id}
+                           record={record}
+                           type={type}
+                           issueDate={issueDate}
+                           fees={fees}
+                           parents={parents}
+                           pv={pv}
+                           studentRecords={records.filter(
+                              (item) => item.student?._id === record.student?._id
+                           )}
+                        />
+                     ))}
                   </div>
                )}
             </>

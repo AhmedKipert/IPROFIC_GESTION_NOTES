@@ -14,6 +14,16 @@ import { calculateGradeScore, isGradeEditable, pickPreferredEvaluation } from '.
 import { usePagination } from '../../../utils/usePagination.js';
 import { MatriculeFilter } from '../../../shared/components/ui/MatriculeFilter.jsx';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
+import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
+import {
+   TABLE_CARD_OPTIONS,
+   ViewModeToggle,
+} from '../../../shared/components/ui/ViewModeToggle.jsx';
+import {
+   RecordCardGrid,
+   ResponsiveTableView,
+} from '../../../shared/components/ui/ResponsiveTableView.jsx';
+import { useResponsiveTableViewMode } from '../../../shared/utils/viewMode.js';
 import { formatGradeStatus } from '../../../shared/utils/format.js';
 import { formatEvaluationStatus } from '../../../shared/utils/format.js';
 import { formatEvaluationPeriod } from '../../../shared/utils/format.js';
@@ -36,11 +46,13 @@ function TeacherWorkspace({
    const [selectedId, setSelectedId] = useState('');
    const [rosterOpen, setRosterOpen] = useState(false);
    const [matriculeFilter, setMatriculeFilter] = useState('');
+   const [viewMode, setViewMode] = useResponsiveTableViewMode();
    const [roster, setRoster] = useState([]);
    const [loadingRoster, setLoadingRoster] = useState(false);
    const [error, setError] = useState('');
    const [notice, setNotice] = useState('');
    const [savingId, setSavingId] = useState('');
+   const [submitOpen, setSubmitOpen] = useState(false);
    const rosterRequestId = useRef(0);
 
    const classes = useMemo(() => {
@@ -326,65 +338,71 @@ function TeacherWorkspace({
                </Typography>
             </Box>
          </Box>
+         <aside className="teacher-class-list">
+            <Box className="teacher-class-heading">
+               <Typography component="p" sx={eyebrowSx}>
+                  ÉTAPE 1 · MES CLASSES
+               </Typography>
+               <Chip
+                  size="small"
+                  variant="outlined"
+                  label={`${classes.length} affectée${classes.length === 1 ? 'e' : 's'}`}
+               />
+               <ViewModeToggle
+                  value={viewMode}
+                  onChange={setViewMode}
+                  label="Mode d’affichage des notes"
+                  options={TABLE_CARD_OPTIONS}
+               />
+            </Box>
+            {classes.length ? (
+               classes.map((schoolClass) => (
+                  <Button
+                     type="button"
+                     key={schoolClass._id}
+                     className={`evaluation-choice ${selectedClassId === schoolClass._id ? 'evaluation-selected' : ''}`}
+                     onClick={() => {
+                        setSelectedClassId(schoolClass._id);
+                        rosterRequestId.current += 1;
+                        setSelectedId('');
+                        setRosterOpen(false);
+                        setLoadingRoster(false);
+                        setRoster([]);
+                        setMatriculeFilter('');
+                        setError('');
+                        setNotice('');
+                     }}
+                     sx={{
+                        textTransform: 'none',
+                        textAlign: 'left',
+                        justifyContent: 'flex-start',
+                        p: 1.5,
+                        borderRadius: 2.5,
+                     }}>
+                     <span>
+                        <strong>{schoolClass.name}</strong>
+                        <small>
+                           {schoolClass.level || 'Niveau non renseigné'} ·{' '}
+                           {schoolClass.academicYear?.label ||
+                              'Année non renseignée'}{' '}
+                           · Ouvrir la classe
+                        </small>
+                     </span>
+                     <Chip
+                        size="small"
+                        variant="outlined"
+                        label={`${schoolClass.assignments.length} mat.`}
+                        sx={{ ml: 'auto' }}
+                     />
+                  </Button>
+               ))
+            ) : (
+               <p className="muted">
+                  Aucune classe ne vous est affectée pour cette année.
+               </p>
+            )}
+         </aside>
          <div className="teacher-workspace-layout">
-            <aside className="teacher-class-list">
-               <Box className="teacher-class-heading">
-                  <Typography component="p" sx={eyebrowSx}>
-                     ÉTAPE 1 · MES CLASSES
-                  </Typography>
-                  <Chip
-                     size="small"
-                     variant="outlined"
-                     label={`${classes.length} affectée${classes.length === 1 ? 'e' : 's'}`}
-                  />
-               </Box>
-               {classes.length ? (
-                  classes.map((schoolClass) => (
-                     <Button
-                        type="button"
-                        key={schoolClass._id}
-                        className={`evaluation-choice ${selectedClassId === schoolClass._id ? 'evaluation-selected' : ''}`}
-                        onClick={() => {
-                           setSelectedClassId(schoolClass._id);
-                           rosterRequestId.current += 1;
-                           setSelectedId('');
-                           setRosterOpen(false);
-                           setLoadingRoster(false);
-                           setRoster([]);
-                           setMatriculeFilter('');
-                           setError('');
-                           setNotice('');
-                        }}
-                        sx={{
-                           textTransform: 'none',
-                           textAlign: 'left',
-                           justifyContent: 'flex-start',
-                           p: 1.5,
-                           borderRadius: 2.5,
-                        }}>
-                        <span>
-                           <strong>{schoolClass.name}</strong>
-                           <small>
-                              {schoolClass.level || 'Niveau non renseigné'} ·{' '}
-                              {schoolClass.academicYear?.label ||
-                                 'Année non renseignée'}{' '}
-                              · Ouvrir la classe
-                           </small>
-                        </span>
-                        <Chip
-                           size="small"
-                           variant="outlined"
-                           label={`${schoolClass.assignments.length} mat.`}
-                           sx={{ ml: 'auto' }}
-                        />
-                     </Button>
-                  ))
-               ) : (
-                  <p className="muted">
-                     Aucune classe ne vous est affectée pour cette année.
-                  </p>
-               )}
-            </aside>
 
             <div>
                {selectedClass && (
@@ -498,7 +516,7 @@ function TeacherWorkspace({
                                     !completeRoster ||
                                     !hasSubmittableGrades
                                  }
-                                 onClick={submitGrades}>
+                                 onClick={() => setSubmitOpen(true)}>
                                  Soumettre les notes
                               </Button>
                            </Box>
@@ -561,11 +579,129 @@ function TeacherWorkspace({
                            {loadingRoster && (
                               <LoadingState message="Chargement de la liste des élèves…" />
                            )}
-                           <div className="table-wrap">
-                              <table>
-                                 <thead>
-                                    <tr>
-                                       <th>Matricule</th>
+                           <ResponsiveTableView
+                              viewMode={viewMode}
+                              cards={
+                                 <RecordCardGrid
+                                    items={rosterPagination.pageItems}
+                                    getKey={(row) => row.enrollment}
+                                    renderCard={(row) => {
+                                       const components = row.grade?.components || {};
+                                       const disabled =
+                                          selected.status !== 'OPEN' ||
+                                          !isGradeEditable(row.grade);
+                                       const gradeInput = (component, label) => (
+                                          <TextField
+                                             size="small"
+                                             type="number"
+                                             value={components[component] ?? ''}
+                                             disabled={disabled}
+                                             onChange={(event) =>
+                                                changeGradeComponent(
+                                                   row.enrollment,
+                                                   component,
+                                                   event.target.value
+                                                )
+                                             }
+                                             inputProps={{
+                                                className:
+                                                   'score-input grade-component-input',
+                                                min: 0,
+                                                max: selected.scale,
+                                                step: 'any',
+                                                inputMode: 'decimal',
+                                                'aria-label': `${label} de ${row.student?.firstName || ''} ${row.student?.lastName || ''}`,
+                                             }}
+                                             sx={{ width: 90 }}
+                                          />
+                                       );
+                                       const average = calculateGradeScore(
+                                          components,
+                                          selected.componentWeights
+                                       );
+                                       return (
+                                          <>
+                                             <div className="record-card-head">
+                                                <div className="record-card-heading">
+                                                   <span className="record-card-title">
+                                                      {row.student?.firstName}{' '}
+                                                      {row.student?.lastName}
+                                                   </span>
+                                                   <span className="record-card-subtitle">
+                                                      {row.student?.matricule}
+                                                   </span>
+                                                </div>
+                                             </div>
+                                             <dl className="record-card-rows">
+                                                <div className="record-card-row">
+                                                   <dt>Oral / {selected.scale}</dt>
+                                                   <dd>{gradeInput('oral', 'Note orale')}</dd>
+                                                </div>
+                                                <div className="record-card-row">
+                                                   <dt>Écrit / {selected.scale}</dt>
+                                                   <dd>{gradeInput('written', 'Note écrite')}</dd>
+                                                </div>
+                                                <div className="record-card-row">
+                                                   <dt>
+                                                      Composition / {selected.scale}
+                                                   </dt>
+                                                   <dd>
+                                                      {gradeInput(
+                                                         'composition',
+                                                         'Note de composition'
+                                                      )}
+                                                   </dd>
+                                                </div>
+                                                <div className="record-card-row">
+                                                   <dt>Moyenne</dt>
+                                                   <dd>
+                                                      <strong className="grade-average-preview">
+                                                         {average === null
+                                                            ? '—'
+                                                            : average.toFixed(2)}
+                                                      </strong>
+                                                   </dd>
+                                                </div>
+                                                <div className="record-card-row">
+                                                   <dt>État</dt>
+                                                   <dd>
+                                                      {formatGradeStatus(
+                                                         row.grade?.status
+                                                      )}
+                                                   </dd>
+                                                </div>
+                                             </dl>
+                                             <div className="record-card-actions">
+                                                {row.grade?.status === 'LOCKED' ? (
+                                                   <span className="muted">
+                                                      Note verrouillée · demande via
+                                                      la direction
+                                                   </span>
+                                                ) : (
+                                                   <Button
+                                                      size="small"
+                                                      startIcon={<Save size={15} />}
+                                                      disabled={
+                                                         disabled ||
+                                                         savingId === row.enrollment
+                                                      }
+                                                      onClick={() => saveGrade(row)}>
+                                                      {savingId === row.enrollment
+                                                         ? 'Enregistrement…'
+                                                         : 'Enregistrer'}
+                                                   </Button>
+                                                )}
+                                             </div>
+                                          </>
+                                       );
+                                    }}
+                                 />
+                              }>
+                              <div className="table-wrap">
+                                 <table>
+                                    <thead>
+                                       <tr>
+                                          <th>Matricule</th>
                                        <th>Élève</th>
                                        <th>Oral / {selected.scale}</th>
                                        <th>Écrit / {selected.scale}</th>
@@ -736,12 +872,26 @@ function TeacherWorkspace({
                                  </tbody>
                               </table>
                            </div>
+                           </ResponsiveTableView>
                         </div>
                      )}
                   </div>
                )}
             </div>
          </div>
+            <ConfirmDialog
+               open={submitOpen}
+               title="Soumettre les notes ?"
+               description="Les notes de cette évaluation seront envoyées au Directeur des études pour contrôle. Vérifiez qu’aucune note n’est manquante ou non enregistrée."
+               confirmLabel="Soumettre les notes"
+               severity="warning"
+               error={error}
+               onClose={() => setSubmitOpen(false)}
+               onConfirm={async () => {
+                  setSubmitOpen(false);
+                  await submitGrades();
+               }}
+            />
       </Box>
    );
 }

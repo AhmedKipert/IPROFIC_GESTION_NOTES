@@ -62,7 +62,7 @@ function LoginForm({ onLogin }) {
             <Typography className="eyebrow" sx={{ ...eyebrowSx, color: '#7ad3bd' }}>
                ESPACE ACADÉMIQUE
             </Typography>
-            <Typography component="h1" sx={{ fontSize: 32, fontWeight: 800, letterSpacing: '-.02em' }}>
+            <Typography component="h1" sx={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.02em' }}>
                IPROFIC Nelson Mandela
             </Typography>
             <Typography className="muted-light" sx={{ maxWidth: 420 }}>
@@ -96,7 +96,6 @@ function LoginForm({ onLogin }) {
                   autoComplete="username"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  sx={{ mt: 2.5 }}
                />
 
                {!forgotMode && (
@@ -109,8 +108,7 @@ function LoginForm({ onLogin }) {
                      autoComplete="current-password"
                      value={password}
                      onChange={(event) => setPassword(event.target.value)}
-                     sx={{ mt: 2.5 }}
-                     InputProps={{
+                        InputProps={{
                         endAdornment: (
                            <InputAdornment position="end">
                               <IconButton
@@ -142,7 +140,7 @@ function LoginForm({ onLogin }) {
                   fullWidth
                   disabled={busy}
                   endIcon={<ArrowRight size={18} />}
-                  sx={{ mt: 3, py: 1.4, borderRadius: 2.5, fontWeight: 700 }}>
+                  sx={{ mt: 1.5, py: 1.1, borderRadius: 2.5, fontWeight: 700 }}>
                   {busy
                      ? 'Veuillez patienter…'
                      : forgotMode
@@ -150,7 +148,7 @@ function LoginForm({ onLogin }) {
                        : 'Se connecter'}
                </Button>
 
-               <Box className="auth-switch-actions" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, mt: 2 }}>
+               <Box className="auth-switch-actions" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, mt: 1 }}>
                   {!forgotMode ? (
                      <Button
                         size="small"

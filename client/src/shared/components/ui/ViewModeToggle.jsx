@@ -1,15 +1,29 @@
 import { ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
-import { LayoutGrid, List as ListIcon } from 'lucide-react';
+import { LayoutGrid, List as ListIcon, Table2 } from 'lucide-react';
 
-/** Bascule Grille / Liste partagée par les annuaires. */
+const GRID_LIST_OPTIONS = [
+   { value: 'grid', label: 'Vue grille', Icon: LayoutGrid },
+   { value: 'list', label: 'Vue liste', Icon: ListIcon },
+];
+
+/** Options partagées pour les écrans qui affichent un tableau de données. */
+const TABLE_CARD_OPTIONS = [
+   { value: 'table', label: 'Vue tableau', Icon: Table2 },
+   { value: 'cards', label: 'Vue cartes', Icon: LayoutGrid },
+];
+
+/** Bascule d’affichage partagée (grille/liste par défaut, tableau/cartes en option). */
 function ViewModeToggle({
    value,
    onChange,
    label = "Mode d'affichage",
    size = 'small',
+   options = GRID_LIST_OPTIONS,
+   className = '',
 }) {
    return (
       <ToggleButtonGroup
+         className={`view-mode-toggle ${className}`.trim()}
          exclusive
          size={size}
          value={value}
@@ -33,18 +47,18 @@ function ViewModeToggle({
                },
             },
          }}>
-         <ToggleButton value="grid" aria-label="Vue grille">
-            <Tooltip title="Vue grille">
-               <LayoutGrid size={16} />
-            </Tooltip>
-         </ToggleButton>
-         <ToggleButton value="list" aria-label="Vue liste">
-            <Tooltip title="Vue liste">
-               <ListIcon size={16} />
-            </Tooltip>
-         </ToggleButton>
+         {options.map(({ value: optionValue, label: optionLabel, Icon }) => (
+            <ToggleButton
+               key={optionValue}
+               value={optionValue}
+               aria-label={optionLabel}>
+               <Tooltip title={optionLabel}>
+                  <Icon size={16} />
+               </Tooltip>
+            </ToggleButton>
+         ))}
       </ToggleButtonGroup>
    );
 }
 
-export { ViewModeToggle };
+export { TABLE_CARD_OPTIONS, ViewModeToggle };

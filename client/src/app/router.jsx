@@ -15,6 +15,7 @@ import { DashboardLayout } from './layouts/DashboardLayout.jsx';
 import { ProtectedRoute } from '../shared/components/ProtectedRoute.jsx';
 import { RoleRoute } from '../shared/components/RoleRoute.jsx';
 import { LoadingScreen } from '../shared/components/LoadingScreen.jsx';
+import { ErrorPage } from '../shared/components/ui/ErrorPage.jsx';
 import { ROUTE_ROLES } from '../shared/constants/navigation.js';
 
 const named = (loader, name) => loader.then((module) => ({ default: module[name] }));
@@ -130,6 +131,8 @@ export function AppRoutes() {
    return (
       <Suspense fallback={<LoadingScreen message="Chargement de la page…" />}>
          <Routes>
+            <Route path="/404" element={<ErrorPage status={404} />} />
+            <Route path="/erreur-serveur" element={<ErrorPage status={500} />} />
             <Route
                path="/connexion"
                element={
@@ -174,9 +177,13 @@ export function AppRoutes() {
                         />
                      );
                   })}
+               <Route
+                  path="*"
+                  element={<ErrorPage status={404} compact />}
+               />
             </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<ErrorPage status={404} />} />
          </Routes>
       </Suspense>
    );

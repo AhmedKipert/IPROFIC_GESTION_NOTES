@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { DisclosureIcon } from '../../../shared/components/ui/DisclosureIcon.jsx';
 import { ModalDialog } from '../../../shared/components/ui/ModalDialog.jsx';
+import { ConfirmDialog } from '../../../shared/components/ui/ConfirmDialog.jsx';
 import { ManagementTabs } from '../../../shared/components/ui/ManagementTabs.jsx';
 import { MatriculeFilter } from '../../../shared/components/ui/MatriculeFilter.jsx';
 import { LoadingState } from '../../../shared/components/ui/LoadingState.jsx';
@@ -69,6 +70,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
    const [gradeReviewTarget, setGradeReviewTarget] = useState(null);
    const [gradeReviewReason, setGradeReviewReason] = useState('');
    const [evaluationToClose, setEvaluationToClose] = useState(null);
+   const [confirmAction, setConfirmAction] = useState(null);
    const [subjectForm, setSubjectForm] = useState({
       name: '',
       code: '',
@@ -520,6 +522,52 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
          setBulkReviewing(false);
       }
    };
+
+    const askConfirmation = (config) => setConfirmAction(config);
+
+    const askReviewVisibleGrades = () =>
+       askConfirmation({
+          title: 'Valider toutes les notes affichées ?',
+          description: `${visibleGrades.filter((grade) => grade.status === 'SUBMITTED').length} note(s) soumise(s) seront validées et rendues définitives.`,
+          confirmLabel: 'Valider les notes',
+          severity: 'warning',
+          run: reviewVisibleGrades,
+       });
+
+    const askReviewClassGrades = () =>
+       askConfirmation({
+          title: 'Valider toute la classe ?',
+          description:
+             'Toutes les notes soumises de la classe sélectionnée seront validées et rendues définitives.',
+          confirmLabel: 'Valider la classe',
+          severity: 'warning',
+          run: reviewClassGrades,
+       });
+
+    const askGradeValidation = (grade) =>
+       askConfirmation({
+          title: 'Valider cette note ?',
+          description: `La note de ${grade.student?.firstName || ''} ${grade.student?.lastName || ''} sera validée et rendue définitive.`,
+          confirmLabel: 'Valider la note',
+          severity: 'warning',
+          run: () => review(grade, 'VALIDATED'),
+       });
+
+    const askGradeLock = (grade) =>
+       askConfirmation({
+          title: 'Verrouiller cette note ?',
+          description:
+             'La note sera verrouillée. Toute modification ultérieure nécessitera une demande de correction.',
+          confirmLabel: 'Verrouiller',
+          severity: 'error',
+          run: () => lock(grade),
+       });
+
+    const runConfirmedAction = async () => {
+       const action = confirmAction;
+       setConfirmAction(null);
+       if (action?.run) await action.run();
+    };
 
    const closeEvaluation = async (evaluation) => {
       setEvaluationToClose(evaluation);
@@ -1844,7 +1892,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                            type="button"
                            startIcon={<Check size={16} />}
                            disabled={bulkReviewing || gradeLoading}
-                           onClick={reviewClassGrades}>
+                           onClick={askReviewClassGrades}>
                            {bulkReviewing
                               ? 'Validation…'
                               : 'Valider toute la classe'}
@@ -1861,7 +1909,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                               (grade) => grade.status === 'SUBMITTED'
                            )
                         }
-                        onClick={reviewVisibleGrades}>
+                        onClick={askReviewVisibleGrades}>
                         {bulkReviewing
                            ? 'Validation…'
                            : `Tout valider (${visibleGrades.filter((grade) => grade.status === 'SUBMITTED').length})`}
@@ -2035,7 +2083,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                                           startIcon={<Check size={15} />}
                                           disabled={busyGradeId === grade._id}
                                           onClick={() =>
-                                             review(grade, 'VALIDATED')
+                                             askGradeValidation(grade)
                                           }>
                                           {busyGradeId === grade._id
                                              ? 'Traitement…'
@@ -2058,7 +2106,7 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                                        className="text-button"
                                        startIcon={<LockKeyhole size={15} />}
                                        disabled={busyGradeId === grade._id}
-                                       onClick={() => lock(grade)}>
+                                       onClick={() => askGradeLock(grade)}>
                                        {busyGradeId === grade._id
                                           ? 'Traitement…'
                                           : 'Verrouiller la note'}
@@ -2179,38 +2227,28 @@ function StudiesPanel({ token, initialDataView = 'evaluations' }) {
                </Box>
             </ModalDialog>
          )}
-         {evaluationToClose && (
-            <ModalDialog
-               eyebrow="ÉVALUATIONS"
-               title="Clôturer cette évaluation ?"
-               onClose={() => setEvaluationToClose(null)}>
-               {error && (
-                  <Alert severity="error" sx={{ mb: 2 }}>
-                     {error}
-                  </Alert>
-               )}
-               <Typography component="p" className="muted">
-                  L’évaluation « {evaluationToClose.name} » ne pourra plus
-                  recevoir de nouvelles notes.
-               </Typography>
-               <Box
-                  className="modal-actions"
-                  sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, mt: 3 }}>
-                  <Button
-                     variant="outlined"
-                     onClick={() => setEvaluationToClose(null)}
-                     startIcon={<X size={17} />}>
-                     Annuler
-                  </Button>
-                  <Button
-                     variant="contained"
-                     startIcon={<LockKeyhole size={17} />}
-                     onClick={confirmCloseEvaluation}>
-                     Clôturer
-                  </Button>
-               </Box>
-            </ModalDialog>
-         )}
+          {evaluationToClose && (
+             <ConfirmDialog
+                open
+                title="Clôturer cette évaluation ?"
+                description={`L’évaluation « ${evaluationToClose.name} » ne pourra plus recevoir de nouvelles notes.`}
+                confirmLabel="Clôturer"
+                severity="error"
+                error={error}
+                onClose={() => setEvaluationToClose(null)}
+                onConfirm={confirmCloseEvaluation}
+             />
+          )}
+          <ConfirmDialog
+             open={Boolean(confirmAction)}
+             title={confirmAction?.title}
+             description={confirmAction?.description}
+             confirmLabel={confirmAction?.confirmLabel}
+             severity={confirmAction?.severity}
+             error={error}
+             onClose={() => setConfirmAction(null)}
+             onConfirm={runConfirmedAction}
+          />
       </Box>
    );
 }

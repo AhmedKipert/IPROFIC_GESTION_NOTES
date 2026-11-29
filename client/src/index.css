@@ -4754,23 +4754,52 @@ details[open]>summary .disclosure-minus {
 .overview-shortcut-grid {
    display: grid;
    grid-template-columns: repeat(4, minmax(0, 1fr));
-   gap: 10px;
+   gap: 12px;
 }
 
 .overview-shortcut {
+   --shortcut-accent: #176b5b;
+   --shortcut-soft: #e6f4ef;
+   position: relative;
    display: grid;
    min-width: 0;
-   min-height: 82px;
-   grid-template-columns: 37px minmax(0, 1fr) 18px;
+   min-height: 90px;
+   grid-template-columns: 44px minmax(0, 1fr) 18px;
    align-items: center;
-   gap: 10px;
-   padding: 13px;
+   gap: 12px;
+   overflow: hidden;
+   padding: 15px;
    border: 1px solid #e2ebe6;
-   border-radius: 13px;
+   border-radius: 15px;
    background: #fff;
+   color: inherit;
+   font: inherit;
    text-align: left;
    cursor: pointer;
    transition: border-color .16s, transform .16s, box-shadow .16s;
+}
+
+.overview-shortcut::before {
+   position: absolute;
+   inset: 0 0 auto;
+   height: 3px;
+   background: var(--shortcut-accent);
+   content: '';
+}
+
+.overview-shortcut:nth-child(2) {
+   --shortcut-accent: #407895;
+   --shortcut-soft: #e9f2f8;
+}
+
+.overview-shortcut:nth-child(3) {
+   --shortcut-accent: #b58c3d;
+   --shortcut-soft: #fbf3e2;
+}
+
+.overview-shortcut:nth-child(4) {
+   --shortcut-accent: #6d5ca8;
+   --shortcut-soft: #f0edf9;
 }
 
 .overview-shortcut:hover {
@@ -5078,7 +5107,10 @@ details[open]>summary .disclosure-minus {
 }
 
 .teacher-class-list .evaluation-choice {
+   min-width: 0;
    min-height: 78px;
+   overflow: hidden;
+   gap: 8px;
    border-radius: 5px;
    padding: 12px;
    border: 1px solid #e1e9e4;
@@ -5086,12 +5118,18 @@ details[open]>summary .disclosure-minus {
    transition: border-color 0.18s ease, background 0.18s ease;
 }
 
+.teacher-class-list .evaluation-choice>span {
+   min-width: 0;
+}
+
 .teacher-class-list .evaluation-choice strong {
+   overflow-wrap: anywhere;
    color: #224b45;
    font-size: var(--text-base);
 }
 
 .teacher-class-list .evaluation-choice small {
+   overflow-wrap: anywhere;
    line-height: 1.45;
 }
 
@@ -5191,6 +5229,8 @@ details[open]>summary .disclosure-minus {
 }
 
 .teacher-workspace .table-wrap {
+   width: 100%;
+   max-width: 100%;
    margin-top: 12px;
    overflow: auto;
    -webkit-overflow-scrolling: touch;
@@ -5289,12 +5329,8 @@ details[open]>summary .disclosure-minus {
       padding: 15px 0 0;
    }
 
-   .teacher-workspace-layout {
-      grid-template-columns: minmax(0, 1fr);
-   }
-
    .teacher-class-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
    }
 
    .teacher-class-heading {
@@ -6740,8 +6776,14 @@ body {
 }
 
 @media print {
-   .pagination {
+   .pagination,
+   .view-mode-toggle,
+   .responsive-table-cards {
       display: none !important;
+   }
+
+   .responsive-table-table {
+      display: block !important;
    }
 }
 
@@ -7119,6 +7161,282 @@ body {
       box-shadow: 0 6px 14px -8px rgba(21, 87, 79, .9);
    }
 
+   .view-mode-toggle {
+      flex: 0 0 auto;
+   }
+
+   .responsive-table {
+      min-width: 0;
+   }
+
+   .responsive-table-table,
+   .responsive-table-cards {
+      min-width: 0;
+   }
+
+   .responsive-table[data-view='table'] .responsive-table-cards,
+   .responsive-table[data-view='cards'] .responsive-table-table {
+      display: none;
+   }
+
+   .record-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+   }
+
+   .record-card {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #e2ebe6;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #fff, #f7fbf9);
+      box-shadow: var(--shadow-panel);
+      overflow-wrap: anywhere;
+   }
+
+   .record-card-head {
+      display: flex;
+      min-width: 0;
+      align-items: flex-start;
+      gap: 10px;
+   }
+
+   .record-card-avatar {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 11px;
+      background: #d6eee7;
+      color: #15574f;
+      font-size: 12px;
+      font-weight: 800;
+   }
+
+   .record-card-heading {
+      display: grid;
+      flex: 1;
+      gap: 2px;
+      min-width: 0;
+   }
+
+   .record-card-title {
+      color: #173334;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.3;
+   }
+
+   .record-card-subtitle {
+      color: #5f736c;
+      font-size: 12px;
+   }
+
+   .record-card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+   }
+
+   .record-card-rows {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+   }
+
+   .record-card-row {
+      display: flex;
+      min-width: 0;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+   }
+
+   .record-card-row dt {
+      flex: 0 0 auto;
+      color: #5f736c;
+      font-weight: 700;
+   }
+
+   .record-card-row dd {
+      min-width: 0;
+      margin: 0;
+      color: #173334;
+      text-align: right;
+      overflow-wrap: anywhere;
+   }
+
+   .record-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+   }
+
+   .record-card-empty {
+      padding: 20px;
+      color: #5f736c;
+      text-align: center;
+   }
+
+   @media (max-width: 640px) {
+      .content-shell {
+         padding: 18px 12px 40px;
+      }
+
+      .panel {
+         padding: 14px;
+      }
+
+      .panel-heading,
+      .table-actions,
+      .results-search-row,
+      .bulletin-hero,
+      .form-row,
+      .workspace-actions,
+      .users-panel-actions {
+         flex-wrap: wrap;
+      }
+
+      .table-actions > *,
+      .results-search-row > *,
+      .users-panel-actions > * {
+         max-width: 100%;
+      }
+
+      .results-search-row .MuiTextField-root,
+      .management-search .MuiTextField-root {
+         width: 100%;
+         min-width: 0 !important;
+      }
+
+      .overview-hero {
+         align-items: stretch;
+         flex-direction: column;
+         gap: 12px;
+      }
+
+      .overview-hero-controls {
+         width: 100%;
+         justify-content: flex-start;
+      }
+
+      .overview-hero .overview-year-picker {
+         width: 100%;
+         min-width: 0 !important;
+      }
+
+      .overview-hero .overview-hero-cta {
+         width: 100%;
+         white-space: normal !important;
+         text-align: center;
+      }
+
+      .metric-grid {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+         gap: 8px;
+      }
+
+      .metric-card p,
+      .student-records span,
+      .student-records strong,
+      .class-catalogue-row-copy,
+      .student-card-meta,
+      .record-card-title,
+      .record-card-subtitle {
+         overflow-wrap: anywhere;
+      }
+
+      .student-records p {
+         flex-wrap: wrap;
+         gap: 4px 12px;
+      }
+
+      .teacher-overview-hero {
+         flex-direction: column;
+         align-items: stretch;
+         gap: 12px;
+      }
+
+      .teacher-overview-hero .teacher-year-picker {
+         width: 100%;
+         min-width: 0 !important;
+      }
+
+      .teacher-overview-stats {
+         display: grid;
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .table-wrap {
+         max-width: 100%;
+         overflow-x: auto;
+         -webkit-overflow-scrolling: touch;
+      }
+
+      .table-wrap.auto-card-table table,
+      .table-wrap.auto-card-table tbody,
+      .table-wrap.auto-card-table tr,
+      .table-wrap.auto-card-table td {
+         display: block;
+         width: 100%;
+      }
+
+      .table-wrap.auto-card-table thead {
+         display: none;
+      }
+
+      .table-wrap.auto-card-table tbody {
+         display: grid;
+         gap: 10px;
+      }
+
+      .table-wrap.auto-card-table tbody tr {
+         padding: 12px;
+         border: 1px solid #e2ebe6;
+         border-radius: 12px;
+         background: #fff;
+         box-shadow: var(--shadow-panel);
+      }
+
+      .table-wrap.auto-card-table tbody td {
+         display: flex;
+         align-items: baseline;
+         justify-content: space-between;
+         gap: 12px;
+         padding: 5px 0;
+         border: 0;
+      }
+
+      .table-wrap.auto-card-table tbody td::before {
+         content: attr(data-label);
+         flex: 0 0 auto;
+         color: #5f736c;
+         font-weight: 700;
+      }
+
+      .table-wrap.auto-card-table tbody td:only-child::before {
+         display: none;
+      }
+
+      .record-card-grid {
+         grid-template-columns: 1fr;
+      }
+
+      .bulletin-hero .MuiTypography-root {
+         min-width: 0;
+      }
+
+      .view-mode-toggle {
+         align-self: flex-start;
+      }
+   }
+
    ::selection {
       background: #c9e8dd;
       color: #103a43;
@@ -7150,33 +7468,35 @@ body {
    }
 
    .attestation-header {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
+      position: relative;
       text-align: center;
    }
 
-   .attestation-header p {
-      margin: 2px 0;
+   .attestation-header-banner {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px 8px 0 0;
+   }
+
+   .attestation-contact-top {
+      margin: 8px 0 0;
       color: #556a64;
-      font-size: 11px;
-   }
-
-   .attestation-header h3 {
-      margin: 4px 0 2px;
-      color: #173c36;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: .05em;
-   }
-
-   .attestation-contact-top,
-   .attestation-footer {
-      margin: 12px 0;
-      color: #667b75;
       font-size: 10px;
-      text-align: center;
+   }
+
+   .attestation-footer-band {
+      margin-top: 24px;
+      padding: 18px 16px 12px;
+      background: #1f4d78;
+      clip-path: polygon(0 94%, 100% 0, 100% 100%, 0 100%);
+   }
+
+   .attestation-footer {
+      margin: 0;
+      color: #fff;
+      font-size: 10px;
+      text-align: right;
    }
 
    .attestation-title {
@@ -7257,15 +7577,17 @@ body {
 }
 
 @media print {
-   .attestation-print-document {
+   body.print-bulletin .attestation-print-document {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
+      top: -14mm;
+      left: -14mm;
+      width: calc(100% + 28mm);
+      min-height: 297mm;
       margin: 0;
-      padding: 0;
+      padding: 33mm 14mm 52mm;
       border: 0;
       box-shadow: none;
+      box-sizing: border-box;
       color: #111;
       font-family: 'Times New Roman', serif;
       font-size: 11pt;
@@ -7273,35 +7595,56 @@ body {
    }
 
    .attestation-header {
-      justify-content: center;
-      gap: 12px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid #173c36;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 0;
+      border: 0;
    }
 
-   .attestation-header .print-logo {
-      width: 56px;
-      height: 56px;
+   .attestation-header-banner {
+      display: block;
+      width: 100%;
+      height: auto;
    }
 
-   .attestation-header p {
+   body.print-bulletin .attestation-header .attestation-contact-top {
+      position: absolute;
+      top: 4mm;
+      left: 14mm;
+      right: 14mm;
       margin: 0;
-      color: #111;
-      font-size: 9pt;
-   }
-
-   .attestation-header h3 {
-      margin: 2px 0;
-      color: #111;
-      font-size: 16pt;
-   }
-
-   .attestation-contact-top,
-   .attestation-footer {
-      margin: 10px 0;
-      color: #111;
+      color: #fff;
       font-size: 8pt;
+      font-weight: 700;
       text-align: center;
+   }
+
+   body.print-bulletin .attestation-footer-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 42mm;
+      margin: 0;
+      padding: 0;
+      background: #1f4d78;
+      clip-path: polygon(0 94%, 100% 0, 100% 100%, 0 100%);
+   }
+
+   body.print-bulletin .attestation-footer {
+      position: absolute;
+      right: 14mm;
+      bottom: 8mm;
+      width: 62%;
+      margin: 0;
+      color: #fff;
+      font-size: 8pt;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: right;
+      text-decoration: underline;
    }
 
    .attestation-title {
@@ -7367,5 +7710,208 @@ body {
       display: flex;
       justify-content: space-between;
       margin-top: 24px;
+   }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Sélection multiple, export groupé et annuaire mobile               */
+/* ------------------------------------------------------------------ */
+@media screen {
+   .bulk-print-stack {
+      display: none;
+   }
+
+   .roster-bulk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+   }
+
+   .record-card-check {
+      flex: 0 0 auto;
+      margin-right: -6px;
+   }
+
+   .select-cell {
+      width: 44px;
+      min-width: 44px;
+   }
+}
+
+@media print {
+   body.print-bulletin .bulk-print-stack {
+      display: block !important;
+   }
+
+   .bulk-print-stack .result-panel:last-child {
+      page-break-after: auto;
+   }
+}
+
+@media screen and (max-width: 640px) {
+   .class-roster-table {
+      overflow-x: visible;
+   }
+
+   .class-roster-table table,
+   .class-roster-table tbody,
+   .class-roster-table tr,
+   .class-roster-table td {
+      display: block;
+      width: 100%;
+   }
+
+   .class-roster-table thead {
+      display: none;
+   }
+
+   .class-roster-table tbody {
+      display: grid;
+      gap: 10px;
+   }
+
+   .class-roster-table tbody tr {
+      padding: 12px;
+      border: 1px solid #e2ebe6;
+      border-radius: 12px;
+      background: #fff;
+   }
+
+   .class-roster-table tbody td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      border: 0;
+      overflow-wrap: anywhere;
+   }
+
+   .class-roster-table tbody td::before {
+      content: attr(data-label);
+      flex: 0 0 auto;
+      color: #7a8f87;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+   }
+
+   .class-roster-table tbody td.empty-cell {
+      display: block;
+      color: var(--muted-ink);
+   }
+
+   .class-roster-table tbody td.empty-cell::before {
+      content: none;
+   }
+
+   .roster-bulk-actions {
+      justify-content: flex-start;
+      width: 100%;
+   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Connexion compacte : aucun défilement sur les écrans courants        */
+/* ------------------------------------------------------------------ */
+@media screen {
+   .auth-layout {
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+   }
+
+   .auth-aside {
+      padding: clamp(24px, 4vw, 64px);
+   }
+
+   .auth-aside .eyebrow {
+      margin-top: 28px;
+   }
+
+   .auth-aside h1 {
+      margin: 10px 0;
+      font-size: clamp(24px, 2.4vw, 34px);
+      letter-spacing: -.03em;
+   }
+
+   .muted-light {
+      font-size: 15px;
+      line-height: 1.55;
+   }
+
+   .aside-foot {
+      bottom: 22px;
+      font-size: 12px;
+   }
+
+   .auth-main {
+      padding: 24px;
+      overflow: hidden;
+   }
+
+   .auth-card {
+      gap: 9px;
+      width: min(100%, 400px);
+      padding: 26px;
+   }
+
+   .auth-card h2 {
+      font-size: 24px;
+   }
+
+   .auth-card .muted {
+      margin-bottom: 8px;
+      font-size: 13px;
+   }
+
+   .auth-card input {
+      min-height: 40px;
+   }
+
+   .auth-card .MuiButton-root:not(.MuiIconButton-root) {
+      min-height: 42px;
+   }
+}
+
+@media screen and (max-width: 900px) {
+   .auth-aside {
+      min-height: auto;
+      padding: 28px 24px;
+   }
+
+   .auth-aside .eyebrow {
+      margin-top: 0;
+   }
+
+   .auth-aside h1 {
+      font-size: 24px;
+   }
+
+   .muted-light {
+      font-size: 13px;
+   }
+
+   .auth-main {
+      padding: 20px;
+   }
+
+   .auth-card {
+      padding: 22px;
+   }
+}
+
+@media screen and (max-height: 680px) {
+   .auth-layout {
+      height: auto;
+      min-height: 100dvh;
+      overflow-y: auto;
+   }
+
+   .auth-main {
+      overflow: visible;
    }
 }

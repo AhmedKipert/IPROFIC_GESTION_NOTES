@@ -162,9 +162,11 @@ function StudentImportDialog({
                   sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: 1.5 }}>
                   <Button
                      component="label"
+                     size="small"
                      variant="outlined"
-                     startIcon={<FileSpreadsheet size={17} />}>
-                     Choisir un fichier
+                     startIcon={<FileSpreadsheet size={15} />}
+                     sx={{ textTransform: 'none', minHeight: 30, px: 1.25, fontSize: 13 }}>
+                     Parcourir…
                      <input
                         hidden
                         type="file"
@@ -173,11 +175,13 @@ function StudentImportDialog({
                      />
                   </Button>
                   <Button
-                     variant="outlined"
-                     onClick={() =>
-                        downloadCsv('modele-import-eleves.csv', IMPORT_TEMPLATE)
-                     }>
-                     Télécharger le modèle
+                      size="small"
+                      variant="outlined"
+                      onClick={() =>
+                         downloadCsv('modele-import-eleves.csv', IMPORT_TEMPLATE)
+                      }
+                      sx={{ textTransform: 'none', minHeight: 30, px: 1.25, fontSize: 13 }}>
+                      Télécharger le modèle
                   </Button>
                </Box>
                {fileName && (
